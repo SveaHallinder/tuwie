@@ -13,7 +13,7 @@ async function api(id='',method='GET',status){
  return r.json()
 }
 const params=new URLSearchParams(location.hash.slice(1))
-let action=params.has('invite_token')?'invite':params.has('recovery_token')?'recovery':'login'
+let action=params.has('email_change_token')?'email_change':params.has('invite_token')?'invite':params.has('recovery_token')?'recovery':'login'
 let link=params.get(action+'_token')
 if(link)history.replaceState(null,'','/admin')
 const headers={'X-Tuwie':'admin'}
@@ -30,7 +30,11 @@ function mode(next){
  $('heading').textContent=setup?'Välj lösenord':forgot?'Glömt lösenord?':'Din ateljé'
  $('submit').textContent=setup?'Spara och logga in →':forgot?'Skicka länk →':'Logga in →'
  $('forgot').textContent=next==='login'?'Glömt lösenord?':'Till inloggningen'
- $('warning').textContent=''
+ if(next==='email_change'){
+  $('heading').textContent='Bekräfta mejladress'
+  $('submit').textContent='Bekräfta och logga in →'
+ }
+ $('warning').textContent=next==='email_change'?'Ange din nya jobbmejl och ditt nuvarande lösenord.':''
 }
 async function account(data){
  const r=await fetch('/.netlify/functions/session',{method:data?'POST':'GET',headers:{...headers,'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify(data)})
@@ -54,11 +58,12 @@ $('login').onsubmit=async e=>{
  $('submit').disabled=$('forgot').disabled=true
  $('warning').textContent='Ett ögonblick …'
  try{
- const ok=await account({action,email,password,token:link})
+ const ok=await account({action,email,password,token:action==='login'||action==='forgot'?undefined:link})
  if(action==='forgot'){
   if(!ok)throw Error('Kunde inte skicka länken. Försök igen senare.')
   mode('login');$('warning').textContent='Om adressen har tillgång får du en länk via mejl.';return
  }
+ if(!ok&&action==='email_change')throw Error('Kontrollera jobbmejl och lösenord. Om adressen redan är ändrad, gå till inloggningen.')
  if(!ok)throw Error(action==='login'?'Kontrollera mejladress och lösenord.':'Länken kunde inte användas. Prova Glömt lösenord.')
  await enter()
  }catch(err){$('warning').textContent=err.message}finally{$('submit').disabled=$('forgot').disabled=false}

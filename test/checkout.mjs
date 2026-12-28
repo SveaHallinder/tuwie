@@ -40,7 +40,7 @@ const realFetch=globalThis.fetch
 const authHeaders={'X-Tuwie':'admin',cookie:'__Host-tuwie=test.mock.jwt'}
 globalThis.fetch=async url=>{
  assert.equal(url,'https://tuwie.se/.netlify/identity/user')
- return Response.json({id:'4e52a018-8e3f-40c3-bc24-2e5be8d0db70',confirmed_at:'today',email:'svea.hallinder@gmail.com'})
+ return Response.json({id:'4e52a018-8e3f-40c3-bc24-2e5be8d0db70',confirmed_at:'today',email:'svea@tuwie.se'})
 }
 const checks=await route(new Request(env.SHOP_ORIGIN+'/?admin&readiness',{headers:authHeaders}),env)
 assert.equal((await checks.json()).checks.every(v=>v[1]),true)
