@@ -1,0 +1,20 @@
+--- a/test/checkout.mjs
++++ b/test/checkout.mjs
+@@ -9,7 +9,7 @@
+ globalThis.TuwieConfig=Object.fromEntries(Object.keys(TuwieConfig).map(k=>[k,k==='seller'?'Svea Hallinder':'demo']))
+ const data={approval:{proof:true,terms:true,version:'1'},uid:'a'.repeat(32),items:[{image:'data:image/png;base64,'+png.toString('base64'),size:3,qty:3}]}
+ const env={SHOP_ORIGIN:'https://demo.invalid',SHOP_OPEN:'yes',SHOP_APPROVED:'yes',SHOP_VAT:'included',SHOP_REG:'demo',SHOP_STRIPE:'sk_live_fake',SHOP_WEBHOOK:'whsec_fake',PREPRI_LIVE:'yes',PREPRI_APPROVED:'yes',PREPRI_HOST_SHA256:'a'.repeat(64)}
+-for(const k of ['CUSTOMER','PRODUCT','USER','DELIVERY','LOGIN','PASSWORD'])env['PREPRI_'+k]='1'
++env.PREPRI_PASSWORD='fake'
+ for(const k of ['FROM','EMAIL','PHONE','ADDRESS','SELLER','RETENTION','TRANSFERS','RESEND'])env['SHOP_'+k]='demo'
+ const db={records:new Map(),async get(k){return this.records.get(k)?.data},async getMetadata(k){return this.records.get(k)},async setJSON(k,data,{onlyIfNew,metadata}={}){if(onlyIfNew&&this.records.has(k))return {modified:false};this.records.set(k,{data,metadata});return {modified:true}}}
+ const request=(q='',body)=>new Request(env.SHOP_ORIGIN+'/'+q,{headers:{origin:env.SHOP_ORIGIN},method:body?'POST':'GET',body})
+@@ -62,7 +62,7 @@
+ for(const [status,state] of [[-1,'cancelled'],[0,'received'],[1,'printing'],[2,'packed'],[99,'mismatch']]){
+  const result=await lookup(ref,opts,async (url,options)=>{
+  assert.ok(url.endsWith('/orderbyreference/'+ref))
+- assert.equal(options.headers.CustomerId,'1')
++ assert.equal(options.headers.CustomerId,'63')
+  return Response.json({status,reference:ref,statusChanged:'2026-01-01T10:00:00Z'})})
+  assert.equal(result.state,state)
+ }

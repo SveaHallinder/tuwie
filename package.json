@@ -1,0 +1,8 @@
+{
+  "name":"tuwie-markbladet",
+  "private":true,
+  "type":"module",
+  "scripts":{"test":"node --test test/markbladet.mjs","preview":"node scripts/markbladet.mjs preview different"},
+  "dependencies":{"pdf-lib":"1.17.1","pngjs":"7.0.0","ssh2-sftp-client":"12.1.1"},
+  "devDependencies":{"ssh2":"1.17.0"}
+}
