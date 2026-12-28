@@ -21,7 +21,7 @@ function basketItem(s,i){
  const motif=s.photo?'Egen bild':s.icons===6?'Utan motiv':options.icons[s.icons]
  return '<div class="itemBuy"><div class="sampleBuy">'+label(s)+'</div><div>'+
   row(title.outerHTML,'<b>'+rowPrice(s,i)+'</b>')+
-  '<small class="basketSpec"><span>'+packs(s)+' paket · '+135*packs(s)+' namnlappar · '+measures[s.sizes]+'</span><span>'+motif+'</span></small>'+
+  '<small class="basketSpec"><span>'+packs(s)+' paket · '+135*packs(s)+' namnlappar</span><span>'+measures[s.sizes]+' · '+motif+'</span></small>'+
   '<div class="controlsBuy">'+btn('edit'+i,'Ändra')+btn('del'+i,'Ta bort')+'</div></div></div>'
 }
 const list=change=>cart.map((s,i)=>change?basketItem(s,i):product(s,i,false)).join('')
