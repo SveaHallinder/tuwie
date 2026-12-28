@@ -36,7 +36,7 @@ with sync_playwright() as pw:
      if r.request.method=='POST':
       sent.append(r.request.post_data_json)
       return r.fulfill(json=dict(id=uid,url='https://checkout.stripe.com/demo'))
-     return r.fulfill(json=dict(live=live))
+     return r.fulfill(json=dict(live=live,seller='Exempelbutik'))
     return r.continue_()
    p.route('**/*',respond)
    try:
@@ -60,6 +60,9 @@ with sync_playwright() as pw:
     assert p.is_disabled(button)
     assert 'Demo Q' in p.inner_text('.summaryBuy')
     assert price in p.inner_text('.summaryBuy')
+    assert ('39,80 kr' if n==1 else '69,80 kr') in p.inner_text('.summaryBuy')
+    if live and not trial:assert 'Exempelbutik' in p.inner_text('#checkoutSeller')
+    if not live:assert not p.is_checked('#saveDemo')
     if not live:p.click('[data-act=fill]')
     p.check('#proofOk');assert p.is_disabled(button)
     p.check('#termsOk');assert p.is_enabled(button)

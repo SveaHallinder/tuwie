@@ -1,5 +1,7 @@
 window.refreshLabel=()=>{
- $('proof').innerHTML=$('flat').innerHTML=label(state)
+ const artwork=label(state)
+ $('proof').innerHTML=$('flat').innerHTML=artwork
+ for(const thumb of $('objects').querySelectorAll('.miniLabel'))thumb.innerHTML=artwork
  $('flat').setAttribute('aria-label','Förhandsvisning')
  $('add').disabled=false
 }
@@ -37,7 +39,15 @@ function edges(){
 strip.addEventListener('scroll',edges)
 new ResizeObserver(edges).observe(strip)
 $('name').addEventListener('focus',()=>{if($('name').value==='Alma Lind')$('name').select()})
-$('objects').querySelectorAll('button').forEach(el=>{const i=Number(el.dataset.scene);el.insertAdjacentHTML('afterbegin',i<3?'<img alt="" loading="lazy" decoding="async" src="storlekar/'+(i+1)+'_240.webp" srcset="storlekar/'+(i+1)+'_240.webp 240w, storlekar/'+(i+1)+'_720.webp 720w" sizes="(max-width: 820px) 1px, 10vw">':'<span class="sampleTiny"></span>')})
+$('objects').querySelectorAll('button').forEach(el=>{
+ const i=Number(el.dataset.scene)
+ const {src,srcset}=productPhotos[i]||{
+  src:'storlekar/'+(i+1)+'_240.webp',
+  srcset:'storlekar/'+(i+1)+'_240.webp 240w, storlekar/'+(i+1)+'_720.webp 720w'
+ }
+ const img=`<img alt="" loading="lazy" decoding="async" src="${src}" srcset="${srcset}" sizes="(max-width:820px) 1px, 10vw">`
+ el.insertAdjacentHTML('afterbegin',productPhotos[i]?'<span aria-hidden="true" class="miniScene">'+img+'<span class="miniLabel"></span></span>':img)
+})
 $('fonts').querySelectorAll('button').forEach(el=>el.insertAdjacentHTML('afterbegin','<span>Aa</span>'))
 
 

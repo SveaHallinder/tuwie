@@ -10,7 +10,7 @@
  const months=Number(String(globalThis.TuwieConfig?.consentMonths||12).replace(/[^0-9]/g,''))||12
  let choice
  try{choice=JSON.parse(localStorage.getItem(key))}catch{}
- if(choice?.version===1&&(!choice.time||Date.now()>=choice.expires)){
+ if(choice&&(!choice.time||!Number.isFinite(choice.expires)||Date.now()>=choice.expires)){
   choice=null
   try{localStorage.removeItem(key)}catch{}
  }

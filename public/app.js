@@ -27,14 +27,95 @@ const font=['Solway,serif','Inter,sans-serif','monospace','Cormorant,serif','Tom
 let state={name:'Alma Lind',colors:0,icons:17,fonts:0,sizes:0,qty:0},cart=[],edit=-1
 try{cart=JSON.parse(sessionStorage.tuwie135||localStorage.tuwie135||localStorage.lillaCart||'[]').map(s=>({...s,packs:s.packs===2?2:1,sizes:0,qty:0}))}catch{}
 const ctx=document.createElement('canvas').getContext('2d')
+let selectedRow=0
+function rowStyle(s,i){
+ if(!i)return s
+ return {...s,textColor:s.textColor2===undefined?s.textColor:s.textColor2,textScale:s.textScale2??s.textScale}
+}
+function rowPatch(key,value){
+ const other=key+'2'
+ if(selectedRow===2)return {[other]:value}
+ if(selectedRow===1)return {[key]:value,[other]:rowStyle(state,1)[key]??(key==='textColor'?null:100)}
+ return {[key]:value,[other]:undefined}
+}
+for(const button of $('rowChoice').children){
+ button.onclick=()=>{selectedRow=Number(button.dataset.row);refreshText()}
+}
+const validInk=value=>typeof value==='string' && /^#[0-9a-f]{6}$/i.test(value)
+const textInk=s=>validInk(s.textColor)?s.textColor:s.colors>=15?'#ffffff':'#16243d'
+const scaleOf=s=>Number.isFinite(s.textScale)?Math.min(120,Math.max(60,s.textScale)):100
+function luminance(hex){
+ const channels=hex.slice(1).match(/../g).map(pair=>{
+  const c=parseInt(pair,16)/255
+  return c<=.04045?c/12.92:((c+.055)/1.055)**2.4
+ })
+ return channels[0]*.2126+channels[1]*.7152+channels[2]*.0722
+}
+const inkChoices={'Marinblå':'#16243d','Svart':'#151515','Skogsgrön':'#225549','Blå':'#255da0','Plommon':'#613974','Hallon':'#a52654','Rost':'#a44427','Vit':'#ffffff'}
+for(const [name,color] of Object.entries(inkChoices)){
+ const b=document.createElement('button')
+ b.type='button'
+ b.title=name
+ b.setAttribute('aria-label',name)
+ b.dataset.ink=color
+ b.style.backgroundColor=color
+ b.onclick=()=>change(rowPatch('textColor',color))
+ $('inks').append(b)
+}
+$('inks').insertAdjacentHTML('beforeend','<label title="Egen färg"><svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg><input type="color" id="customInk" aria-label="Egen textfärg"></label>')
+$('autoInk').onclick=()=>change(rowPatch('textColor',null))
+$('resetScale').onclick=()=>change(rowPatch('textScale',100))
+function bindAdjustment(id,key,read){
+ const input=$(id)
+ let adjusting=false
+ input.oninput=()=>{
+  const patch=rowPatch(key,read(input.value))
+  if(!adjusting){adjusting=true;change(patch)}
+  else{Object.assign(state,patch);refreshText()}
+ }
+ input.onchange=input.onblur=()=>{adjusting=false}
+}
+bindAdjustment('customInk','textColor',String)
+bindAdjustment('textScale','textScale',Number)
+function refreshText(){
+ const two=!!state.second?.trim()
+ if(!two)selectedRow=0
+ $('rowTools').hidden=!two
+ for(const button of $('rowChoice').children)button.setAttribute('aria-pressed',Number(button.dataset.row)===selectedRow)
+ const second=rowStyle(state,1),current=selectedRow===2?second:state
+ const both=two&&selectedRow===0
+ const mixedInk=both&&(state.textColor??null)!==(second.textColor??null)
+ const mixedSize=both&&scaleOf(state)!==scaleOf(second)
+ const ink=textInk(current),scale=scaleOf(current)
+ $('inkTitle').textContent=mixedInk?'Textfärg · olika':'Textfärg'
+ $('autoInk').setAttribute('aria-pressed',!mixedInk&&!validInk(current.textColor))
+ for(const b of $('inks').querySelectorAll('button'))b.setAttribute('aria-pressed',!mixedInk&&b.dataset.ink===current.textColor)
+ $('customInk').value=ink
+ $('customInk').parentElement.classList.toggle('picked',!mixedInk&&validInk(current.textColor)&&!Object.values(inkChoices).includes(ink))
+ const bgLight=luminance(palette[state.colors]||'#ffffff')
+ $('inkHint').hidden=(both?[state,second]:[current]).every(style=>{
+  const light=luminance(textInk(style))
+  return (Math.max(light,bgLight)+.05)/(Math.min(light,bgLight)+.05)>=3
+ })
+ $('textScale').value=scale
+ $('scaleHint').textContent='Varje rad anpassas så att hela texten får plats.'
+ $('scaleValue').value=mixedSize?'Olika':scale+' %'
+ $('preview').innerHTML=label(state)
+ window.refreshLabel?.()
+}
 function label(s){
 let name=s.name.trim()||'Ditt namn',f=font[s.fonts],w=108*30/13,withIcon=!!s.photo||s.icons!==6
 if(s.photo&&s.full)return fullLabel(s,w)
 ctx.font='600 52px '+f
 let rows=[name];if(s.second?.trim())rows.push(s.second.trim())
-let x=w/2+(withIcon?(s.side?-40:40):0),ink=s.colors>=15?'#fff':'#16243d'
+let x=w/2+(withIcon?(s.side?-40:40):0)
 let txt=rows.map((line,i)=>{
-let size=Math.min(rows.length>1?38:52,52*(w-(withIcon?122:40))/Math.max(ctx.measureText(line).width,1))
+const limit=52*(w-(withIcon?122:40))/Math.max(ctx.measureText(line).width,1)
+const normal=Math.min(rows.length>1?38:52,limit)
+const style=rowStyle(s,i),ink=textInk(style)
+const desired=normal*scaleOf(style)/100
+const size=Math.min(desired,limit,rows.length>1?40:63)
+if(s===state&&(!selectedRow||selectedRow===i+1)&&size<desired) $('scaleHint').textContent='Texten har nått maxstorleken på minst en rad.'
 return '<text x="'+x+'" y="'+(rows.length===1?55:i?77:33)+'" dominant-baseline="central" text-anchor="middle" fill="'+ink+'" font-weight="600" font-size="'+size+'" font-family="'+f+'">'+line.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</text>'}).join('')
 return '<svg class="label" role="img" aria-label="Namnlapp" viewBox="0 0 '+w+' 108">'+bg(s,w,108)+(withIcon?'<g transform="translate('+(s.side?w-89:15)+' 17) scale(1.15)">'+illustration(s)+'</g>':'')+txt+'</svg>'
 }
@@ -45,9 +126,9 @@ $('directPrice').textContent=price(state)
 document.querySelector('.bundle b').textContent=addedPrice(1,packCount()-(edit<0?0:packs(cart[edit])))+' kr'
 $('directCount').textContent=packs(state)*135+' namnlappar'
 
-$('preview').innerHTML=label(state)
+refreshText()
 for(let key in options)if(!['icons','sizes','qty'].includes(key))Array.from($(key).children).forEach((b,i)=>b.setAttribute('aria-pressed',(state[key]||0)===i))
-window.refreshLabel?.();syncUI();$('add').textContent=(edit<0?'Lägg i varukorgen':'Spara ändringar')+' · '+price(state)
+syncUI();$('add').textContent=(edit<0?'Lägg i varukorgen':'Spara ändringar')+' · '+price(state)
 }
 for(let key in options)if(!['icons','sizes','qty'].includes(key))options[key].forEach((v,i)=>{
 let b=document.createElement('button');b.title=v;b.setAttribute('aria-label',v);b.textContent=v
@@ -64,7 +145,7 @@ function nameError(message){
  if(message)$('name').focus()
 }
 $('name').oninput=e=>{state.name=e.target.value;nameError('');draw()}
-function design(s,index=-1){window.stepTo?.(false,false);historyList=[];state={...s};resetUI();edit=index;$('name').value=s.name;nameError('');$('modal').close();location.hash='#design';draw();scrollTo(0,0)}
+function design(s,index=-1){selectedRow=0;window.stepTo?.(false,false);historyList=[];state={...s};resetUI();edit=index;$('name').value=s.name;nameError('');$('modal').close();location.hash='#design';draw();scrollTo(0,0)}
 
 function save(){
 $('bag').setAttribute('aria-label',cart.length?'Varukorg, '+packCount()+' paket':'Varukorg')
@@ -87,11 +168,18 @@ $('modal').showModal();$('modal').scrollTop=0
 }
 function route(){window.stepTo?.(false,false);let d=location.hash==='#design';$('studio').hidden=!d;$('home').hidden=d;scrollTo(0,0);if(['#guide','#questions','#motiv','#inspiration','#egen'].includes(location.hash))document.querySelector(location.hash).scrollIntoView()}
 onhashchange=route;route();save()
+const productPhotos={
+ 1:{src:'motiv2.webp?v=2',srcset:'storlekar/motiv2_384.webp?v=2 384w, motiv2.webp?v=2 800w',sizes:'(max-width:820px) 240vw, 100vw'},
+ 3:{src:'lapp.webp',srcset:'storlekar/lapp_720.webp 720w, lapp.webp 1200w',sizes:'(max-width:820px) min(112vw,410px), 50vw'}
+}
 function object(i){
  const scene=document.querySelector('.photo')
  scene.dataset.view=i
  scene.querySelector('picture')?.remove()
- if(i!==3){
+ if(productPhotos[i]){
+  const {src,srcset,sizes}=productPhotos[i]
+  scene.insertAdjacentHTML('afterbegin',`<picture><img alt="" loading="lazy" decoding="async" src="${src}" srcset="${srcset}" sizes="${sizes}"></picture>`)
+ }else{
   const n=i+1
   const medium='storlekar/'+n+'_720.webp 720w'
   const mobile=(n===1?'storlekar/1_480.webp 480w, ':'')+medium

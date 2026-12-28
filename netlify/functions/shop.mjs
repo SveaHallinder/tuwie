@@ -7,7 +7,7 @@ import {getStore} from '@netlify/blobs'
 import Stripe from 'stripe'
 import {createHash} from 'node:crypto'
 import {normalize,dispatch,pressReady,lookup} from '../../lib/press.mjs'
-import {policies} from '../../lib/policies.mjs'
+import {policies,sellerReady} from '../../lib/policies.mjs'
 const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}})
 const hash=s=>createHash('sha256').update(s).digest()
 function readiness(e,origin){
@@ -15,8 +15,11 @@ function readiness(e,origin){
  ['Butikens adress',origin===e.SHOP_ORIGIN],
 
  ['Stripe och betalningsbesked',!!(e.SHOP_STRIPE?.startsWith('sk_live_')&&e.SHOP_WEBHOOK?.startsWith('whsec_'))],
+ ['Svensk momssats i Stripe',/^txr_[a-zA-Z0-9]+$/.test(e.SHOP_STRIPE_VAT_RATE||'')],
  ['Ordermejl',!!(e.SHOP_RESEND&&e.SHOP_FROM&&e.SHOP_EMAIL)],
- ['Säljaruppgifter och moms',!!(e.SHOP_SELLER&&e.SHOP_ADDRESS&&e.SHOP_PHONE&&e.SHOP_VAT==='included'&&e.SHOP_REG)],
+ ['Säljare och kontaktuppgifter',!!(e.SHOP_SELLER&&e.SHOP_ADDRESS&&e.SHOP_PHONE&&e.SHOP_EMAIL)],
+ ['Moms 25 % ingår i priserna',e.SHOP_VAT==='included'],
+ [e.SHOP_VAT_STATUS==='pending'?'Inväntar momsbeslut · organisationsnummer för säljstart':'Organisationsnummer och momsnummer',sellerReady(e)],
  ['Integritet och lagring',!!(e.SHOP_RETENTION&&e.SHOP_TRANSFERS)],
  ['Markbladets uppgifter och godkänt prov',!!pressReady(e)],
  ['Markbladet har bekräftat skarp produktion',e.PREPRI_LIVE==='yes'],
@@ -38,7 +41,7 @@ export async function paid(db,s,e,send=mail,print=dispatch){
  const ship=s.collected_information?.shipping_details,email=s.customer_details?.email
  if(ship?.address?.country!=='SE'||!email)throw Error()
  const number='TW'+id.slice(0,14).toUpperCase(),key='paid/'+id
- const info={id,number,total:s.amount_total/100,approval:draft.approval,time:Date.now(),status:'Ny',lines:TuwieHistory.prices(draft).map(price=>({size:3,qty:3,price})),paid:true}
+ const info={id,number,vatOre:draft.vatOre,total:s.amount_total/100,approval:draft.approval,time:Date.now(),status:'Ny',lines:TuwieHistory.prices(draft).map(price=>({size:3,qty:3,price})),paid:true}
  await db.setJSON(key,{...info,terms:draft.terms,ship:{name:ship.name,address:ship.address},email},{onlyIfNew:true,metadata:info})
  const o={...draft,...await db.get(key,{type:'json'})}
  const jobs=await Promise.allSettled(['mail','print'].map(async task=>{
@@ -161,12 +164,17 @@ export async function route(req,e,store=()=>getStore({name:'tuwie-purchases',con
  if(session.status!=='open'||!session.url)throw Error()
  return reply({url:session.url,id})
  }
+ const client=stripe()
+ const rate=await client.taxRates.retrieve(e.SHOP_STRIPE_VAT_RATE)
+ if(!rate.active||!rate.livemode||!rate.inclusive||rate.percentage!==25||rate.country!=='SE'||rate.id!==e.SHOP_STRIPE_VAT_RATE)
+  return reply({error:'Kontrollera svensk moms i Stripe.'},503)
  const acceptance={proof:true,terms:true,version:Tuwie.version,termsDigest:hash(JSON.stringify(policies(e,true).terms)).toString('hex'),acceptedAt:new Date().toISOString()}
  await db.setJSON('approval/'+id,acceptance,{onlyIfNew:true})
  const accepted=await db.get('approval/'+id,{type:'json'})
- const session=await stripe().checkout.sessions.create({mode:'payment',payment_method_types:['card'],shipping_address_collection:{allowed_countries:['SE']},locale:'sv',metadata:{tuwie:id,proof:'yes',custom_terms:'yes',terms_version:accepted.version,terms_digest:accepted.termsDigest,accepted_at:accepted.acceptedAt},line_items:[{price_data:{currency:'sek',unit_amount:Tuwie.cost(images.length)*100,tax_behavior:'inclusive',product_data:{name:'Tuwie · '+images.length+' paket · '+images.length*135+' namnlappar',description:'30 × 13 mm · Tre ark i A5 per paket · Moms och brevfrakt i Sverige ingår'}},quantity:1}],success_url:u.origin+'/?tack='+id,cancel_url:u.origin+'/?avbruten=1#design'},{idempotencyKey:'checkout/'+id})
- if(!session.url||!session.livemode)throw Error()
- await db.setJSON(key,{session:session.id,images,prices:images.map((_,i)=>TuwiePricing.line(i)),approval:accepted,terms:policies(e,true).terms},{onlyIfNew:true})
+ const session=await client.checkout.sessions.create({mode:'payment',payment_method_types:['card'],shipping_address_collection:{allowed_countries:['SE']},locale:'sv',metadata:{tuwie:id,vat_sek_ore:String(Tuwie.vatOre(payload.total)),vat_percent:'25',proof:'yes',custom_terms:'yes',terms_version:accepted.version,terms_digest:accepted.termsDigest,accepted_at:accepted.acceptedAt},line_items:[{tax_rates:[rate.id],price_data:{currency:'sek',unit_amount:Tuwie.cost(images.length)*100,tax_behavior:'inclusive',product_data:{name:'Tuwie · '+images.length+' paket · '+images.length*135+' namnlappar',description:'30 × 13 mm · Tre ark i A5 per paket · 25 % moms och brevfrakt i Sverige ingår'}},quantity:1}],success_url:u.origin+'/?tack='+id,cancel_url:u.origin+'/?avbruten=1#design'},{idempotencyKey:'checkout/'+id})
+ if(!session.url||!session.livemode||session.amount_total!==payload.total*100||
+    session.total_details?.amount_tax!==Tuwie.vatOre(payload.total))throw Error()
+ await db.setJSON(key,{session:session.id,images,vatOre:Tuwie.vatOre(payload.total),prices:images.map((_,i)=>TuwiePricing.line(i)),approval:accepted,terms:policies(e,true).terms},{onlyIfNew:true})
  if((await db.get(key,{type:'json'}))?.session!==session.id)throw Error()
  return reply({url:session.url,id})
 }

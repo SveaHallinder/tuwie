@@ -4,7 +4,7 @@ const stripeTrial=trialParams.get('stripeprov')==='1'
 const trialOrder=trialParams.get('testorder')
 const trialHeaders={'X-Tuwie':'admin','Content-Type':'application/json'}
 const trialUrl=shopUrl+'?admin&sandbox'
-let selling=false
+let selling=false,shopSeller=''
 const shopData=fetch(shopUrl,{cache:'no-store',signal:AbortSignal.timeout(12000)}).then(r=>r.ok?r.json():null).catch(()=>null)
 const policyLinks='<a href="/kopvillkor" target="_blank" rel="noopener">Köpvillkor <svg class="ico ico-arrow-ne" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a> · <a href="/integritetspolicy" target="_blank" rel="noopener">Integritetspolicy <svg class="ico ico-arrow-ne" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>'
 function receiptHtml(n,seller,email,total){
@@ -18,12 +18,13 @@ shopData.then(data=>{
   return
  }
  if(!data?.live)return
+ shopSeller=data.seller||''
  selling=true
  const info=document.querySelector('.footPay span')
  if(info)info.lastChild.textContent=' Trygg betalning via Stripe'
  document.querySelector('#questions details:last-child').innerHTML='<summary>Hur betalar jag?</summary><p>Du betalar med kort hos Stripe. Vi skickar din orderbekräftelse via mejl.</p>'
  document.querySelector('#studio p.pre').textContent='Kontrollera stavning och bild före köp.'
- for(const el of document.querySelectorAll('#studio small'))if(el.textContent.includes('Vid testköp'))el.textContent='Bilden sparas i varukorgen på enheten. Vid köp skickar vi den färdiga designen till tryckeriet.'
+ for(const el of document.querySelectorAll('#studio small'))if(el.textContent.includes('Vid testköp'))el.textContent='Använd bara bilder du får dela. Undvik känsliga uppgifter. När du går till betalning sparas designen hos Tuwie. Efter betalning skickas den till tryckeriet och visas i dina ordermejl.'
 })
 async function startPayment(approval){
  const items=[]

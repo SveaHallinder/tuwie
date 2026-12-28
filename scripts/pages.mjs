@@ -1,11 +1,15 @@
 import {writeFileSync} from 'node:fs'
 import {policies} from '../lib/policies.mjs'
-const {terms,privacy}=policies({},false)
+// Only the approved public contact fields belong in the static fallback.
+const contact=process.env.CONTEXT==='production'?Object.fromEntries(
+ ['SHOP_SELLER','SHOP_ADDRESS','SHOP_EMAIL','SHOP_PHONE'].map(k=>[k,process.env[k]])
+):{}
+const {terms,privacy}=policies(contact,false)
 const cookies=[
  ['Nödvändiga funktioner','Varukorgen (tuwie135) och uppgifter om pågående betalning (tuwiePending) sparas i flikens sessionslagring. Stäng fliken för att avsluta sessionen. En befintlig varukorg från en äldre version flyttas till sessionslagring.'],
  ['Favoriter och inställningar','Dina valda motivnummer (lillaFav) finns kvar lokalt tills du rensar dem. Du kan rensa varukorg och favoriter i sidfoten på startsidan. Vi sparar dina cookieval (tuwieConsent) lokalt i tolv månader. Du kan ändra dem när som helst via Cookieinställningar.'],
  ['Analys och marknadsföring','Vi använder just nu inga verktyg för analys eller marknadsföring.'],
- ['Betalning och administration','Den vanliga testkassan kontaktar inte Stripe. På Stripes egen betalsida gäller deras information om kakor. För inloggade administratörer används en säker sessionskaka (__Host-tuwie) i högst en timme.'],
+ ['Betalning och administration','Den vanliga testkassan kontaktar inte Stripe. Vid riktiga köp och separata betaltester i admin öppnas Stripes kassa. På Stripes egen betalsida gäller deras information om kakor. För inloggade administratörer används en säker sessionskaka (__Host-tuwie) i högst en timme.'],
  ['Frågor','Du når oss på kontakt@tuwie.se.']
 ]
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
