@@ -1,1219 +1,151 @@
-/* Tuwie unified storefront design system.
-   Palette: bg #FAF8F3, ink #31271F / #352D26, secondary #62584F, surface #F2EDE4 / var(--tile) */
+/* Gemensamt för butiken och informationssidorna. */
+@font-face{font-family:Newsreader;src:url(/Newsreader.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Switzer;src:url(/Switzer-Variable.woff2) format("woff2");font-weight:400 500;font-display:swap}
+
 :root{
- --bg:#FAF8F3;
- --ink:#31271F;
- --pine:#352D26;
- --pine-hover:#473C33;
- --pine-press:#28211C;
- --muted:#62584F;
- --placeholder:#706354;
- --field-border:#85786C;
- --divider:rgba(53,45,38,.14);
- --tile:#F2EDE4;
- --focus:#654D39;
- --ease:ease-out;
- --gutter-x:72px;
- --section-y:clamp(72px,7vw,104px);
- --max-w:1440px;
- --pad-x:max(var(--gutter-x), calc((100% - var(--max-w)) / 2 + var(--gutter-x)));
- --t-display:clamp(54px,6.1vw,102px);
- --t-h2:clamp(40px,3.55vw,54px);
- --t-h3:30px;
- --t-lead:18px;
- --t-body:16px;
- --t-small:14px;
- --r-control:4px;
- --r-card:5px;
- --touch:44px;
- --space:8px;
- --card-shadow:0 2px 8px rgba(53,45,38,.04);
- --line:var(--divider);
+ --paper:#faf8f3;
+ --surface:#f2ede4;
+ --ink:#352d26;
+ --muted:#62584f;
+ --error:#a3402f;
+ --line:rgb(53 45 38 / 16%);
+ --gutter:72px;
+ --section:128px;
+ --top:72px;
+ --ease:cubic-bezier(.2,0,0,1);
+ --display:400 72px/76px Newsreader,Georgia,serif;
+ --heading:400 44px/50px Newsreader,Georgia,serif;
+ --sub:400 24px/30px Newsreader,Georgia,serif;
+ --body:400 16px/24px Switzer,Arial,sans-serif;
+ --small:400 14px/20px Switzer,Arial,sans-serif;
+}
+@media(max-width:1100px){
+ :root{--gutter:32px;--section:96px}
 }
 @media(max-width:820px){
  :root{
-  --gutter-x:20px;
-  --section-y:60px;
-  --t-display:clamp(40px,12.4vw,62px);
-  --t-h2:clamp(32px,8.9vw,42px);
-  --t-h3:24px;
-  --t-lead:16px;
+  --gutter:20px;--section:64px;--top:56px;
+  --display:400 44px/48px Newsreader,Georgia,serif;
+  --heading:400 32px/38px Newsreader,Georgia,serif;
+  --sub:400 20px/26px Newsreader,Georgia,serif;
  }
 }
-
-/* Base surface, focus & motion */
-html,body{background:var(--bg);color:var(--ink)}
-body{font:400 var(--t-body)/1.5 Switzer,Arial,sans-serif;-webkit-font-smoothing:antialiased}
-p{color:var(--muted);line-height:1.5;max-width:60ch;text-wrap:pretty}
-h1,h2,h3{color:var(--ink);text-wrap:balance}
-
-:is(button,a,input,select,summary):focus-visible{
- outline:2px solid var(--focus);
- outline-offset:3px;
+*,:before,:after{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,h3,p,ul,ol,fieldset{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font:var(--body);font-synthesis:none;font-variant-numeric:tabular-nums}
+b,strong{font-weight:500}
+h1,h2,h3{text-wrap:balance}
+h1,h2{font:var(--heading);letter-spacing:-.02em}
+h3{font:var(--sub)}
+p{max-width:60ch;text-wrap:pretty;color:var(--muted)}
+small{display:block;color:var(--muted);font:var(--small)}
+button,input,fieldset,a{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;min-width:0}
+button,a,summary{cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.42;cursor:default}
+a{color:inherit;text-decoration:none}
+.link,p a,.policyPage>a,.legalLinks a,.legalLinks button,.quiet,.backBuy,.moreBuy,.policyLinks a,.policyBox a,.tools button{
+ text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px
 }
-
-/* Tap targets */
-:is(header,#home,#studio,.tuwieFoot,#modal,.policyBox) :is(button,input,select,a,summary),
-#purchase.drawerBuy button{
- min-width:var(--touch);
- min-height:var(--touch);
-}
-
-/* Unified inline SVG icons */
-.ico{display:inline-block;flex:none;vertical-align:middle}
-.ico-arrow,.ico-arrow-ne,.ico-arrow-back{transition:transform 180ms var(--ease)}
-
-/* Tabular numerals for prices, counts & pagination */
-#direct strong,.bundle b,.pager,#collectionPage,#position,
-#purchase .pair span:last-child,#purchase .pair b,#count{
- font-variant-numeric:tabular-nums;
-}
-
-/* 1. BUTTONS — One primary style + one secondary style + clean text links */
-.cta,
-.coast .intro .cta,
-.guide .cta,
-.personal .cta,
-#studio #dock .cta,
-#purchase .cta,
-#tiles .cta{
- display:inline-flex;
- align-items:center;
- justify-content:center;
- gap:12px;
- height:52px;
- min-height:52px;
- padding:0 32px;
- border-radius:var(--r-control);
- background:var(--pine);
- color:#FAF8F3;
- border:0;
- box-shadow:none;
- font:500 15px/1 Switzer,Arial,sans-serif;
- white-space:nowrap;
- transition:background-color 180ms var(--ease),transform 180ms var(--ease),color 180ms var(--ease);
-}
-.cta:hover,
-.coast .intro .cta:hover,
-.guide .cta:hover,
-.personal .cta:hover,
-#studio #dock .cta:hover,
-#purchase .cta:hover,
-#tiles .cta:hover{
- background:var(--pine-hover);
- color:#FAF8F3;
-}
-.cta:active,
-.coast .intro .cta:active,
-.guide .cta:active,
-.personal .cta:active,
-#studio #dock .cta:active,
-#purchase .cta:active,
-#tiles .cta:active{
- background:var(--pine-press);
- transform:scale(.98);
-}
-/* Texten räcker i knapparna. Behåll pilarna vid sidval och bakåtnavigering. */
-:is(.cta,#see) .ico-arrow{display:none}
-
-/* Secondary button style (calm outline) */
-#purchase .moreBuy,
-#studio #choose{
- display:inline-flex;
- align-items:center;
- justify-content:center;
- gap:8px;
- height:48px;
- min-height:48px;
- padding:0 20px;
- border-radius:var(--r-control);
- border:1px solid rgba(53,45,38,.28);
- background:transparent;
- color:var(--ink);
- font:500 16px/1 Switzer,Arial,sans-serif;
- white-space:nowrap;
- transition:background-color 180ms var(--ease),border-color 180ms var(--ease),transform 180ms var(--ease);
-}
-#purchase .moreBuy:hover,
-#studio #choose:hover{
- background:rgba(53,45,38,.05);
- border-color:var(--pine);
- color:var(--ink);
-}
-#purchase .moreBuy:active,
-#studio #choose:active{transform:scale(.98)}
-
-/* Clean text links with SVG icons */
-#see,#backEdit,.backBuy,.tuwieFoot a:not(.footSignature),.clearSearch{
- display:inline-flex;
- align-items:center;
- gap:8px;
-}
-#see{
- border:0;
- text-decoration:underline;
- text-underline-offset:4px;
- text-decoration-thickness:1px;
- font:400 var(--t-small)/1.4 Switzer,Arial,sans-serif;
- color:var(--ink);
- flex-shrink:0;
-}
-#backEdit,.backBuy{
- font:500 var(--t-small)/1.4 Switzer,Arial,sans-serif;
- color:var(--muted);
-}
-#backEdit:hover,.backBuy:hover{color:var(--ink)}
-
-/* 2. HEADER — Shared grid width */
-.strip{
- background:var(--pine);
- color:#FAF8F3;
- font:400 14px/1.3 Switzer,Arial,sans-serif;
- padding:8px var(--gutter-x);
-}
-header{
- height:72px;
- padding-inline:var(--pad-x);
- border-bottom:1px solid var(--divider);
- background:var(--bg);
-}
-body:has(#studio:not([hidden])) header{border-bottom:1px solid var(--divider)}
-header nav{font:400 14px/1 Switzer,Arial,sans-serif;gap:28px}
+button,a{transition:color 180ms var(--ease),background-color 180ms var(--ease),transform 180ms var(--ease)}
 @media(hover:hover){
- header nav :is(a,button):hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+ a:hover,button:enabled:hover{color:var(--muted)}
 }
+:focus:not(:focus-visible),[tabindex="-1"]:focus{outline:none}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+svg,img,.label{display:block}
+img{max-width:100%;height:auto}
+.label{width:100%;overflow:visible}
+.sr,.srBuy{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cta{
+ display:inline-flex;align-items:center;justify-content:center;height:52px;padding:0 32px;
+ font:var(--body);font-weight:500;color:var(--paper);background:var(--ink);border-radius:10px;
+ text-decoration:none;white-space:nowrap
+}
+.cta:hover,.cta:enabled:hover{background:var(--muted);color:var(--paper)}
+.cta:active,button:enabled:active{transform:scale(.98)}
+input{accent-color:var(--ink)}
+input:not([type]),input:is([type=text],[type=email],[type=search]){
+ display:block;width:100%;height:52px;border:1px solid var(--muted);border-radius:10px;
+ font:var(--body);padding:0 16px;background:var(--paper);color:var(--ink)
+}
+input::placeholder{color:var(--muted);opacity:.85}
+input:is([type=checkbox],[type=radio]){width:16px;height:16px;flex:none;cursor:pointer}
+input[aria-invalid=true]{border-color:var(--error)}
+input[aria-invalid=true]:focus{outline-color:var(--error)}
+label:has(+input){display:block;font:var(--small);font-weight:500;margin-bottom:8px}
+label small{display:inline}
+summary{list-style:none}
+summary::-webkit-details-marker{display:none}
+summary{display:flex;align-items:center;gap:16px}
+summary:after,summary:before{content:"";flex:none;width:16px;height:1px;background:currentColor}
+summary:before{order:2;transform:rotate(90deg);transition:transform 200ms var(--ease)}
+summary:after{order:1;margin-left:auto;margin-right:-32px}
+details[open] summary:before{transform:none}
+@supports (interpolate-size:allow-keywords){
+ details{interpolate-size:allow-keywords}
+ details::details-content{height:0;overflow:clip;transition:height 200ms var(--ease),content-visibility 200ms allow-discrete}
+ details[open]::details-content{height:auto}
+}
+header,.mastBuy{
+ display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+ height:var(--top);padding-inline:var(--gutter);font:var(--small)
+}
+header nav,header button,#menu button,.stageActions,.stageActions button,.pager,.pager button,.chipline>button{
+ display:flex;align-items:center;gap:24px
+}
+header nav:last-child{justify-self:end;gap:16px}
+header button,.stageActions button,.pager button,.chipline>button,.close,.xBuy{justify-content:center;min-height:44px;min-width:32px;gap:4px}
+header svg,.stageActions svg,.pager svg,.chipline>button svg,.heart svg,.close svg,.xBuy svg{width:20px;height:20px}
+.logo,.word,.footSignature{display:block;background:var(--ink);mask:url(/tuwie-mark.png) center/contain no-repeat;width:120px;height:40px}
+#mobile{display:none}
+#count:empty{display:none}
+@media(max-width:1100px){header nav{gap:16px}header nav:first-child a:last-child{display:none}}
 @media(max-width:820px){
- header{height:60px}
- header .logo{width:96px}
- header nav:last-child{gap:0}
- header nav:first-child{margin-left:-10px}
- header nav:last-child{margin-right:-10px}
- #modal:has(#content>nav){
-  margin:0;
-  width:100%;
-  height:100dvh;
-  max-width:none;
-  max-height:none;
-  border-radius:0;
-  padding:0 var(--gutter-x) 32px;
-  background:var(--bg);
- }
- #modal:has(#content>nav) .close{
-  position:absolute;
-  inset:8px auto auto 10px;
-  display:grid;
-  place-items:center;
-  background:none;
- }
- #modal:has(#content>nav) h2{
-  display:grid;
-  place-items:center;
-  height:60px;
-  margin-bottom:32px;
-  border-bottom:1px solid var(--divider);
-  font:500 15px Switzer,Arial,sans-serif;
- }
- #content>nav{gap:0}
- #content>nav a{
-  padding:14px 0;
-  font:450 clamp(30px,8.5vw,40px)/1.15 Boska,Georgia,serif;
-  border-bottom:1px solid var(--divider);
- }
-}
-header nav a,header nav button{font-weight:400;color:var(--ink)}
-@media(min-width:821px){
- header nav:last-child{gap:8px}
- header nav a{display:inline-flex;align-items:center}
-}
-@media(min-width:821px) and (max-width:1100px){header nav{font-size:14px;gap:16px}}
-@media(max-width:359px){header .logo{width:74px}}
-#bag{justify-content:center;gap:0}
-#bag svg,#love svg,#mobile svg{width:24px;height:24px}
-#count:not(:empty){top:2px;right:0;font-size:14px;font-weight:500;pointer-events:none}
-
-/* Rubriker i Boska, brödtext i Switzer */
-.coast .intro h1{
- font:430 var(--t-display)/.99 Boska,Georgia,serif;
- letter-spacing:-.025em;
- margin:0;
- color:var(--ink);
-}
-#home h2,#studio h1,#modal h2,#purchase.drawerBuy h2{
- font:450 var(--t-h2)/1.08 Boska,Georgia,serif;
- letter-spacing:-.022em;
- color:var(--ink);
-}
-.coast .intro h1 em,#home h2 em,#studio h1 em,#purchase h2 em,.try em{
- font:inherit;
- font-style:normal;
-}
-.coast .intro h1 em,.tuwieFoot .footIntro em{font-synthesis:style;font-style:italic}
-h2+p,h1+p{margin-top:12px}
-
-/* Strandbilden och texten delar första raden. Fördelarna får en egen rad. */
-.coast{
- display:grid;
- grid-template-columns:100%;
- grid-template-rows:auto auto;
- align-items:stretch;
- min-height:0;
- max-width:1920px;
- margin-inline:auto;
- background:var(--bg);
-}
-.coast .campaign,.coast .intro{grid-area:1/1}
-.coast .campaign{
- position:relative;
- min-width:0;
- background:var(--tile);
-}
-.coast .campaign picture,.coast .campaign picture img{
- position:absolute;
- inset:0;
- width:100%;
- height:100%;
- object-fit:cover;
- object-position:68% 19%;
-}
-.coast .campaign:after{content:none}
-.coast .intro{
- position:relative;
- width:100%;
- min-height:clamp(500px,43vw,780px);
- display:flex;
- flex-direction:column;
- align-items:flex-start;
- justify-content:center;
- padding:56px min(9vw,var(--pad-x));
- text-align:left;
- color:var(--ink);
-}
-#home .coast .intro p{
- font:400 var(--t-lead)/1.5 Switzer,Arial,sans-serif;
- color:inherit;
- max-width:36ch;
- margin:20px 0 0;
- text-wrap:balance;
-}
-#home .coast .intro .cta{margin-top:32px;min-width:220px}
-.packPrices{
- display:flex;
- align-items:center;
- gap:12px;
- font:400 var(--t-small)/1.4 Switzer,Arial,sans-serif;
- margin-top:16px;
- font-variant-numeric:tabular-nums;
-}
-.packPrices b{font-weight:500}
-.packPrices span+span::before{content:"·";margin-right:12px}
-.careBar{
- display:grid;
- grid-template-columns:repeat(4,minmax(0,1fr));
- margin:0;
- padding:24px var(--pad-x);
- color:var(--ink);
- background:var(--tile);
- list-style:none;
-}
-.careBar li{
- display:flex;
- align-items:center;
- justify-content:center;
- gap:12px;
- font:400 15px/1.4 Switzer,Arial,sans-serif;
-}
-.careBar svg{width:23px;height:23px;flex:none;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
-@media(min-width:821px) and (max-width:1100px){
- .coast .intro{min-height:clamp(420px,46vw,500px);padding:40px 5vw}
- .coast .campaign picture img{object-position:58% 22%}
- #home .coast .intro p{max-width:35vw;font-size:16px}
- .careBar{padding-inline:3vw}
- .careBar li{gap:8px;font-size:14px}
-}
-@media(max-width:820px){
- .coast .campaign{overflow:hidden}
- .coast .campaign picture img{height:max(116%,min(149vw,760px));object-position:87% top}
- /* Behåll kontrasten för den vita prisraden över strandgräset. */
- .coast .campaign:after{
-  content:"";
-  top:auto;
-  height:180px;
-  background:linear-gradient(transparent,rgba(33,24,16,.68));
- }
- .coast .intro{
-  min-height:clamp(390px,min(129vw,100svh - 194px),660px);
-  align-items:center;
-  text-align:center;
-  padding:clamp(24px,7.5vw,48px) 16px 24px;
- }
- #home .coast .intro p{margin:12px 0 0;max-width:100%}
- #home .coast .intro .cta{margin-top:auto;flex:none;width:auto}
- #home .coast .intro .cta:not(:hover):not(:active){background:var(--bg);color:var(--pine)}
- .packPrices{color:var(--bg);margin-top:12px}
- .careBar{padding:20px var(--gutter-x)}
- .careBar li{gap:8px;font-size:14px}
- .careBar svg{width:20px;height:20px}
-}
-@media(max-width:700px){
- .careBar{grid-template-columns:1fr 1fr;gap:16px 8px}
- .careBar li{justify-content:flex-start}
-}
-@media(max-width:374px){
- .careBar{padding-inline:12px}
- .careBar li{gap:5px}
- .careBar svg{width:17px;height:17px}
- #home .coast .intro p{font-size:14px}
-}
-@media(max-width:340px){
- .careBar li{align-items:flex-start;text-align:left}
- .careBar li span span{display:block}
-}
-@media(max-width:340px) and (max-height:600px){
- .coast .intro{padding-block:16px}
- #home .coast .intro p{margin-top:8px}
-}
-
-/* 6. UNIFORM SECTION WIDTH & VERTICAL RHYTHM */
-.collection,#inspiration,.try,.personal{
- padding:var(--section-y) var(--pad-x);
- max-width:none;
-}
-.guide{background:var(--bg)}
-.guide .wrap,
-#questions.wrap{
- padding:var(--section-y) var(--pad-x);
- max-width:none;
- margin:0;
-}
-
-/* Filter som textflikar i både butiken och designern */
-.collection .row{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
-#home #filters{
- margin:24px 0 32px;
- gap:clamp(20px,2.1vw,36px);
- flex-wrap:nowrap;
- min-height:44px;
- border-bottom:1px solid var(--divider);
-}
-#home #filters button,#studio #chips button{
- flex:none;
- position:relative;
- padding:0;
- min-height:44px;
- border:0;
- border-radius:0;
- background:transparent;
- font:400 14px/1 Switzer,Arial,sans-serif;
- color:var(--muted);
- white-space:nowrap;
-}
-#home #filters button[aria-pressed=true],#studio #chips button[aria-pressed=true]{
- color:var(--ink);
- font-weight:500;
-}
-#home #filters button::after,#studio #chips button::after{
- content:"";
- position:absolute;
- inset:auto 0 0;
- height:1px;
- background:currentColor;
- opacity:0;
- transition:opacity 180ms ease-out;
-}
-#home #filters button[aria-pressed=true]::after,#studio #chips button[aria-pressed=true]::after{opacity:1}
-@media(hover:hover){
- #home #filters button[aria-pressed=false]:hover::after,#studio #chips button[aria-pressed=false]:hover::after{opacity:.45}
-}
-#tiles{
- display:grid;
- grid-template-columns:repeat(6,minmax(0,1fr));
- gap:20px;
-}
-#tiles>div{position:relative;min-width:0}
-#tiles .choose{
- display:block;
- position:relative;
- width:100%;
- text-align:center;
- font:400 var(--t-small)/1.35 Switzer,Arial,sans-serif;
- color:var(--ink);
- pointer-events:none;
-}
-#tiles .choose:after{
- content:"";
- position:absolute;
- inset:0;
- pointer-events:auto;
- clip-path:polygon(0 0,calc(100% - 48px) 0,calc(100% - 48px) 48px,100% 48px,100% 100%,0 100%);
-}
-/* One shared warm tile background instead of 6 pastels */
-#tiles .choose span,
-#tiles>div:nth-child(n) span{
- display:grid;
- place-items:center;
- aspect-ratio:4/5;
- background:var(--tile);
- border-radius:var(--r-card);
- margin-bottom:12px;
-}
-#tiles .choose img{
- width:72%;
- height:auto;
- object-fit:contain;
-}
-#tiles .motifName{
- display:block;
- font-weight:400;
- font-size:var(--t-small);
- line-height:1.3;
- min-height:2.6em;
- word-break:normal;
- overflow-wrap:normal;
- hyphens:auto;
- -webkit-hyphens:auto;
- text-wrap:balance;
-}
-/* Hjärtat behåller en tryckyta på 44 px. */
-#tiles .heart{
- position:absolute;
- top:0;
- right:0;
- width:44px;
- height:44px;
- display:grid;
- place-items:center;
- color:var(--ink);
-}
-#tiles .heart svg{width:18px;height:18px}
-#tiles .heart[aria-pressed=true] svg{fill:#B44346;stroke:#B44346}
-
-.pager{
- justify-content:center;
- gap:16px;
- font:400 var(--t-small)/1 Switzer,Arial,sans-serif;
- color:var(--muted);
- margin-top:20px;
-}
-.pager button{
- display:grid;
- place-items:center;
- width:44px;
- height:44px;
- border-radius:0;
- border:0;
- background:transparent;
- color:var(--ink);
- transition:background-color 180ms var(--ease),border-color 180ms var(--ease);
-}
-.pager button:hover:not(:disabled){color:var(--muted)}
-.pager button:disabled{opacity:.32;cursor:default}
-
-/* Samma antal kolumner som motiv per sida i butik.js. */
-@media(min-width:821px) and (max-width:1000px){
- #tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
- #home #filters{gap:16px}
-}
-@media(max-width:820px){
- #home #filters{
-  margin:12px calc(-1 * var(--gutter-x)) 20px;
-  padding-inline:var(--gutter-x);
-  gap:20px;
-  scroll-padding-inline:var(--gutter-x);
-  mask-image:linear-gradient(to left,transparent,#000 var(--gutter-x));
- }
- #tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}
- #tiles .choose span,#tiles>div:nth-child(n) span{aspect-ratio:4/5;margin-bottom:8px}
- #tiles .choose img{width:72%;margin-top:10%}
- #tiles .motifName{font-size:14px;min-height:2.6em}
- .collection .row{flex-wrap:wrap;gap:8px}
-}
-
-@media(max-width:374px){
- .collection .row h2{font-size:30px}
-}
-@media(max-width:340px){
- .collection .row{display:block}
-}
-/* 8. INSPIRATION (#inspiration — "Vad vill du märka?") — Product photos & clean descenders */
-#inspiration{
- padding-top:0;
- background:var(--bg);
- text-align:left;
-}
-
-#looks{
- display:grid;
- grid-template-columns:repeat(4,minmax(0,1fr));
- gap:clamp(16px,1.67vw,24px);
- margin:32px 0 0;
- padding:0;
- overflow:visible;
- scroll-snap-type:none;
-}
-#looks .lookCard{
- display:flex;
- flex-direction:column;
- text-align:left;
- width:100%;
- padding:0;
-}
-#looks .lookStage{
- display:grid;
- place-items:center;
- position:relative;
- width:100%;
- aspect-ratio:4/5;
- border-radius:var(--r-card);
- overflow:hidden;
- padding:0;
- margin-bottom:0;
- transition:transform 180ms var(--ease);
-}
-#looks .lookStage{background:var(--tile);box-shadow:none}
-#looks .lookTitle{
- display:block;
- overflow:visible;
- border-radius:0;
- margin:12px 0 0;
- font:450 var(--t-h3)/1.2 Boska,Georgia,serif;
- letter-spacing:-.01em;
-}
-#looks .lookCard:hover .lookTitle{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-@media(min-width:1101px){
- #looks .landscape{grid-column:span 2}
- #looks .landscape .lookStage{aspect-ratio:16/9}
-}
-@media(max-width:1100px){
- #looks{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 16px}
- #looks .lookPhoto.matlada-noah{transform:scale(1.08);transform-origin:50% 70%}
-}
-@media(max-width:679px){
- #looks{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 16px}
-}
-@media(max-width:599px){
- #looks{gap:20px 12px;margin-top:24px}
- #looks .lookTitle{font-size:clamp(18px,5.6vw,24px);margin-top:8px}
-}
-
-/* 9. TRY WITH A NAME (.try) */
-.try{
- background:var(--tile);
- display:grid;
- grid-template-columns:1fr 1fr;
- align-items:center;
- gap:48px;
-}
-.try h2 label{display:block;font:inherit;margin:0 0 24px;color:inherit;cursor:text}
-#quick{
- max-width:420px;
- width:100%;
- height:56px;
- background:none;
- border-radius:0;
- border:0;
- border-bottom:1px solid var(--field-border);
- padding:0;
- font:400 18px/1.5 Switzer,Arial,sans-serif;
- color:var(--ink);
-}
-#quick::placeholder,#studio input::placeholder{color:var(--placeholder);opacity:1}
-@media(min-width:1000px){
- .try>div:first-child,.personal>div:first-child{margin-left:clamp(24px,6vw,104px)}
- .try,.personal{column-gap:24px}
-}
-@media(min-width:821px){
- .try,.personal{padding-block:64px}
-}
-@media(max-width:820px){
- .try{grid-template-columns:1fr;gap:32px}
- #quick{max-width:none}
-}
-
-/* 10. GUIDE (#guide — "Så får du lappen att sitta") — Care label photos + Switzer 16/500 steps */
-.guide .split{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:clamp(48px,6vw,96px);
- align-items:center;
-}
-.guide .laundry{
- display:grid;
- grid-template-columns:4fr 5fr;
- align-items:end;
- gap:16px;
-}
-.guide .laundry img{
- display:block;
- width:100%;
- height:auto;
- aspect-ratio:4/5;
- object-fit:cover;
- border-radius:var(--r-card);
-}
-.guide .laundry img:first-child{margin-top:52%}
-.guide .laundry img:last-child{align-self:start}
-@media(max-width:820px){
- .guide .laundry{gap:12px}
-}
-.guide .steps{list-style:none;padding:0;margin:24px 0}
-.guide .steps li{
- display:grid;
- grid-template-columns:32px 1fr;
- gap:16px;
- align-items:baseline;
- margin:0;
- padding:16px 0;
- border-top:1px solid var(--divider);
- color:var(--ink);
- text-wrap:pretty;
-}
-.guide .steps li::before{
- content:counter(guide,decimal-leading-zero);
- width:auto;
- height:auto;
- display:block;
- position:static;
- background:none;
- border:0;
- color:var(--muted);
- font:450 24px/1 Boska,Georgia,serif;
-}
-.guide .cta{margin-top:0}
-@media(max-width:820px){
- .guide .split{grid-template-columns:1fr;gap:32px}
- .guide .cta{width:100%}
-}
-
-/* 11. PERSONAL PHOTO (.personal) & FAQ (#questions) */
-.personal{
- background:var(--tile);
- display:grid;
- grid-template-columns:1fr 1fr;
- align-items:center;
- gap:48px;
-}
-#home .personal .cta{
- min-height:44px;
- height:auto;
- margin-top:16px;
- padding:0;
- background:none;
- color:var(--ink);
- text-decoration:underline;
- text-underline-offset:5px;
- text-decoration-thickness:1px;
-}
-#home .personal .cta:hover{color:var(--muted)}
-#sampleLabel{justify-self:center;width:min(88%,304px);aspect-ratio:30/13}
-#drop .demoArt{width:88px;height:auto;transform:none}
-#studio #drop{background:var(--tile);border-color:var(--field-border)}
-@media(max-width:820px){
- .personal{grid-template-columns:1fr;gap:32px}
-}
-
-#questions{
- display:grid;
- grid-template-columns:1fr 1.65fr;
- gap:48px;
- align-items:start;
- background:var(--bg);
-}
-.questionIntro img{
- display:block;
- width:min(90%,400px);
- height:auto;
- aspect-ratio:4/5;
- margin-top:32px;
- object-fit:cover;
- object-position:50% 56%;
- border-radius:var(--r-card);
-}
-#questions details{
- padding:16px 0;
- border-bottom:1px solid var(--divider);
-}
-#questions details:first-child{border-top:1px solid var(--divider)}
-#questions summary{
- font:400 var(--t-lead)/1.5 Switzer,Arial,sans-serif;
- color:var(--ink);
- align-items:center;
- text-wrap:pretty;
-}
-#questions summary .ico{width:20px;height:20px;flex-basis:20px;stroke-width:1.25}
-#questions details p{
- font:400 var(--t-body)/1.5 Switzer,Arial,sans-serif;
- color:var(--muted);
- padding:12px 24px 4px 0;
-}
-@media(max-width:820px){
- #questions{grid-template-columns:1fr;gap:24px}
- .questionIntro img{width:100%;aspect-ratio:2.4;margin-top:24px}
-}
-
-/* 12. DESIGNER */
-#studio{
- max-width:none;
- padding:32px var(--pad-x) 72px;
- grid-template-columns:1.04fr 1fr;
- gap:48px;
-}
-#studio .stage .photo{
- border-radius:var(--r-card);
-}
-#studio .stage .photo:not([data-view="3"]){background:var(--tile)}
-.stage .photo picture,.stage .photo picture img{
- position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
-}
-.stage .photo[data-view="0"] img{object-position:center 45%}
-#studio .stage .photo #preview{position:relative}
-
-.photo[data-view="0"] #preview:is(:before,:after){content:none}
-/* Aktiva steg och verktyg markeras med ett streck under texten. */
-#studio #progress,#studio #tabs,#studio #objects{
- display:grid;
- gap:0;
- border:0;
- padding:0;
- border-radius:0;
- background:none;
-}
-#studio #progress{
- grid-template-columns:repeat(2,minmax(0,1fr));
- margin:0 0 24px;
-}
-#studio #objects,#studio #tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
-#studio #objects{margin-top:12px;gap:16px}
-#studio #progress button,#studio #tabs button,#studio #objects button{
- min-width:0;
- min-height:44px;
- padding:8px 0;
- border:0;
- border-bottom:1px solid var(--divider);
- border-radius:0;
- background:none;
- box-shadow:none;
- color:var(--muted);
- font:400 var(--t-small)/1.3 Switzer,Arial,sans-serif;
-}
-#studio #tabs button{display:block}
-#studio #tabs{margin-bottom:20px}
-#studio #tabs button svg{display:none}
-#studio #objects button{padding-top:0;gap:12px}
-#studio #progress button b{
- font:inherit;
- font-variant-numeric:tabular-nums;
- border:0;
- background:none;
- width:auto;
- height:auto;
- display:inline;
- color:inherit;
-}
-#studio #progress b::before{content:"0"}
-#studio #progress [aria-current=step],
-#studio #tabs button[aria-pressed=true],
-#studio #objects button[aria-pressed=true]{
- color:var(--ink);
- font-weight:500;
- border-bottom-color:currentColor;
- background:none;
- box-shadow:none;
-}
-@media(hover:hover){
- #studio :is(#objects,#tabs,#progress) button:not(:disabled):hover{border-color:var(--field-border);color:var(--ink)}
-}
-#studio #objects :is(img,.sampleTiny,.miniScene){border-radius:var(--r-control)}
-#studio .photo[data-view="3"] :is(#pin,#enlarge){background:none}
-#studio .photo :is(#pin,#enlarge){border-radius:var(--r-control)}
-
-/* Unified labels & inputs in designer */
-#studio .names label{
- display:flex;
- align-items:baseline;
- justify-content:space-between;
- font:500 var(--t-small)/20px Switzer,Arial,sans-serif;
- color:var(--ink);
- margin-bottom:8px;
-}
-#studio .names label small{
- font:400 var(--t-small)/20px Switzer,Arial,sans-serif;
- color:var(--muted);
-}
-#studio .names input,
-#studio .find #search{
- border:1px solid var(--field-border);
- border-radius:var(--r-control);
- background:transparent;
- font:400 var(--t-body)/1 Switzer,Arial,sans-serif;
- color:var(--ink);
- transition:border-color 180ms var(--ease),box-shadow 180ms var(--ease);
-}
-#studio .names input:focus,
-#studio .find #search:focus,
-#quick:focus{
- border-color:var(--pine);
- outline:2px solid var(--focus);
- outline-offset:2px;
- box-shadow:none;
-}
-#studio #extra:has(#plus:not([hidden])) input{width:calc(100% - 52px);padding-right:12px}
-#studio #plus{right:0;display:grid;place-items:center}
-
-#studio #direct{
- border-radius:0;
- background:none;
- border-block:1px solid var(--divider);
- padding:16px 0;
-}
-#studio #direct strong,#studio .packLine strong{font-weight:500}
-#studio #direct #directPrice{font:450 26px/1.15 Boska,Georgia,serif}
-#studio #direct small{font-size:var(--t-small);color:var(--muted)}
-
-#studio .tools{
- font:400 var(--t-small)/20px Switzer,Arial,sans-serif;
- gap:8px;
-}
-/* Filter med separata bläddringsknappar */
-#studio .chipline{gap:8px;margin-top:8px}
-#studio .chipline>button{
- display:grid;
- place-items:center;
- width:44px;
- min-width:44px;
- height:44px;
- border-radius:var(--r-control);
-}
-#studio #chips{
- padding:0;
- gap:20px;
- mask-image:none;
-}
-
-/* Designer motif tiles: one shared warm bg, proper hyphenation, inner selection ring */
-#studio #icons{
- grid-template-columns:repeat(5,minmax(0,1fr));
- gap:8px;
-}
-@media(min-width:821px) and (max-width:1100px){#studio #icons{grid-template-columns:repeat(4,minmax(0,1fr))}}
-#studio #icons button,
-#studio #icons button:nth-child(n){
- background:var(--tile);
- border:1px solid transparent;
- border-radius:var(--r-card);
- aspect-ratio:auto;
- justify-content:flex-start;
- padding:8px 8px 8px;
- gap:8px;
- min-height:108px;
-}
-#studio #icons button[aria-pressed=true]{
- border-color:var(--pine);
- box-shadow:inset 0 0 0 1px var(--pine);
- background:#fff;
-}
-#studio #icons :is(img,svg){
- object-fit:contain;
- width:68%;
- height:56px;
- max-width:60px;
-}
-#studio #icons span{
- font:400 14px/1.25 Switzer,Arial,sans-serif;
- white-space:normal;
- word-break:normal;
- overflow-wrap:normal;
- hyphens:auto;
- -webkit-hyphens:auto;
- display:-webkit-box;
- -webkit-box-orient:vertical;
- -webkit-line-clamp:2;
- line-clamp:2;
- overflow:hidden;
- text-wrap:balance;
-}
-#studio .emptyMotifs{
- grid-column:1/-1;
- padding:28px 16px;
- text-align:center;
- background:var(--tile);
- border-radius:var(--r-card);
-}
-#studio .emptyMotifs p{margin:0 auto 12px;color:var(--muted)}
-#studio .clearSearch{
- text-decoration:underline;
- text-underline-offset:4px;
- font:500 var(--t-small)/1.4 Switzer,Arial,sans-serif;
- color:var(--ink);
-}
-
-#studio #colors{grid-template-columns:repeat(7,minmax(44px,1fr));gap:8px}
-#studio #colors button{width:44px;max-width:none}
-#studio #textures{grid-template-columns:repeat(6,minmax(44px,1fr));gap:8px}
-@media(max-width:410px){#studio #colors{grid-template-columns:repeat(6,minmax(44px,1fr))}}
-@media(max-width:350px){#studio #colors,#studio #textures{grid-template-columns:repeat(5,minmax(44px,1fr))}}
-
-/* Designer sticky dock: 16px side padding */
-#studio #dock{
- position:sticky;
- bottom:0;
- padding:12px 16px 16px;
- margin-inline:-16px;
- background:var(--bg);
- border-top:1px solid var(--divider);
-}
-#studio #dock:before{content:none}
-#studio #dock .cta{margin-top:0;padding-inline:16px}
-
-@media(max-width:820px){
- #studio{
-  padding:20px var(--gutter-x) 48px;
-  grid-template-columns:1fr;
-  gap:24px;
- }
- #studio .stage .photo{overflow:clip}
- #studio .stage{padding:0;margin:0;border:0;background:var(--bg)}
- #studio .work{padding:0}
- #studio #objects{margin-top:4px;gap:0}
- #studio #objects button{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:0;
- }
- #studio #progress{margin:12px 0}
- #studio #icons{grid-template-columns:repeat(4,minmax(0,1fr))}
- #studio input,#studio button{scroll-margin-block:270px 90px}
- #studio #objects button,#studio #progress button,#studio #dock button{scroll-margin-block:0}
-}
-@media(max-width:382px){
- #studio #icons{grid-template-columns:repeat(3,minmax(0,1fr))}
-}
-@media(max-height:580px){#studio .stage{position:relative}}
-
-/* 13. CART DRAWER (#purchase) — 2-line metadata, unified divider & buttons */
-#purchase.drawerBuy .topBuy{border-bottom:1px solid var(--divider)}
-#purchase.drawerBuy .baseBuy{border-top:1px solid var(--divider)}
-#purchase.drawerBuy .itemBuy{border-bottom:1px solid var(--divider)}
-#purchase.drawerBuy .pair{font-size:var(--t-body);font-weight:500;color:var(--ink);align-items:baseline}
-#purchase.drawerBuy .pair b{font-weight:500}
-#purchase.drawerBuy .itemBuy>div:last-child,
-.drawerBuy .itemBuy .pair span:first-child{min-width:0}
-.drawerBuy .itemBuy .pair span:last-child{white-space:nowrap}
-#purchase.drawerBuy .basketName{display:block;font:500 var(--t-body)/1.35 Switzer,Arial,sans-serif;color:var(--ink)}
-#purchase.drawerBuy .basketSpec{
- display:flex;
- flex-direction:column;
- gap:4px;
- margin-top:4px;
- font:400 var(--t-small)/1.4 Switzer,Arial,sans-serif;
- color:var(--muted);
-}
-#purchase.drawerBuy .feedbackBuy{
- display:flex;
- align-items:center;
- gap:8px;
- border-radius:var(--r-control);
- background:var(--tile);
- color:var(--ink);
- font-size:var(--t-small);
-}
-#purchase.drawerBuy .quiet{font-size:var(--t-small);color:var(--pine);opacity:1}
-#purchase.drawerBuy .cta{width:100%;margin-bottom:8px}
-#purchase.drawerBuy .moreBuy{width:100%}
-#purchase.drawerBuy .sampleBuy{
- border-radius:var(--r-card);
- background:var(--tile);
-}
-#purchase.drawerBuy .emptyBuy p{margin:12px auto 0;text-wrap:pretty}
-#purchase .xBuy{display:grid;place-items:center;border:0;border-radius:0}
-#purchase .summaryBuy{border-radius:var(--r-card);box-shadow:none}
-#purchase .fieldsBuy input{background:transparent}
-#purchase .fieldsBuy input,#purchase .pickBuy,#purchase .controlsBuy select,
-#purchase .demoSave,#purchase .sampleBuy,#purchase .approval{border-radius:var(--r-control)}
-#purchase.fullBuy h2{font:450 var(--t-h2)/1.1 Boska,Georgia,serif;letter-spacing:-.02em}
-#purchase .fieldsBuy label{font-size:14px;font-weight:500}
-#purchase .pickBuy:not(:has(:checked)){background:none}
-#purchase #formBuy h3,#purchase .headingBuy h3{font:450 var(--t-h3)/1.2 Boska,Georgia,serif}
-#purchase .cta{padding-inline:16px}
-
-
-/* Custom upload panel spacing */
-#studio #customSettings .choices{margin-block:8px}
-#studio #pan{display:grid;gap:8px}
-#studio #customPanel #thumb{height:auto}
-#studio #motifpanel .tools{margin-top:0}
-#studio #star{display:inline-flex;align-items:center;gap:8px}
-#studio #star[aria-pressed=true] .ico-heart{fill:#B44346;stroke:#B44346}
-
-/* 14. REDUCED MOTION — Whole storefront */
+ header nav a{display:none}
+ #mobile{display:flex;margin-left:-4px}
+ header nav:last-child{gap:4px}
+ .logo,.word{width:96px;height:32px}
+}
+.tabs{position:relative;display:flex;align-items:center;gap:24px;font:var(--small);color:var(--muted)}
+.tabs button{flex:none;padding:12px 0;white-space:nowrap}
+.tabs [aria-pressed=true]{color:var(--ink)}
+.tabs:after{
+ content:"";height:1px;position:absolute;left:0;bottom:8px;background:var(--ink);
+ width:var(--width,0px);transform:translateX(var(--left,0px));
+ transition:width 200ms var(--ease),transform 200ms var(--ease);pointer-events:none
+}
+.pager{justify-content:center;gap:16px;font:var(--small);margin-top:16px}
+dialog{
+ background:var(--paper);color:inherit;border:0;padding:32px;border-radius:12px;width:min(560px,92vw);
+ max-height:90dvh;overscroll-behavior:contain;opacity:0;
+ transition:opacity 200ms var(--ease),overlay 200ms allow-discrete,display 200ms allow-discrete
+}
+dialog[open]{opacity:1}
+dialog::backdrop{background:rgb(53 45 38 / 28%)}
+html:has(dialog[open]){overflow:hidden}
+.close,.xBuy,.policyBox form{display:flex;float:right;align-items:center}
+dialog h2{margin-bottom:24px}
+#modal .cta{margin-top:24px}
+#modal p,.policyBox p{margin-block:16px}
+#modal .bigLabel{max-width:384px;margin:32px auto}
+#menu,.drawerBuy{
+ inset:0 0 0 auto;margin:0;border-radius:0;height:100dvh;max-height:none;width:min(100%,520px);
+ max-width:none;transform:translateX(100%);opacity:1;
+ transition:transform 180ms var(--ease),overlay 180ms allow-discrete,display 180ms allow-discrete
+}
+#menu{inset:0 auto 0 0;transform:translateX(-100%);padding:0 var(--gutter) 32px;width:100%}
+#menu .close{float:none;margin-left:-4px;height:var(--top)}
+#menu nav{display:grid;gap:24px;margin-top:48px;font:var(--heading);letter-spacing:-.02em}
+#menu[open],.drawerBuy[open]{transform:none;transition-duration:240ms}
+@starting-style{
+ dialog[open]{opacity:0}
+ .drawerBuy[open]{transform:translateX(100%);opacity:1}
+ #menu[open]{transform:translateX(-100%);opacity:1}
+}
+@keyframes reveal{from{opacity:0}to{opacity:1}}
+@keyframes added{50%{transform:translateY(-4px) scale(1.08)}}
+#bag.added svg{animation:added 240ms var(--ease)}
 @media(prefers-reduced-motion:reduce){
- *,*::before,*::after{
-  animation-duration:0.01ms !important;
-  animation-iteration-count:1 !important;
-  transition-duration:0.01ms !important;
-  scroll-behavior:auto !important;
- }
+ *,*::before,*::after,details::details-content{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
-
-/* Gemensamma mått för butikens komponenter */
-:root{font-variant-numeric:tabular-nums}
-:is(#home,#studio,header,.tuwieFoot,#purchase,#modal) .ico{
- width:24px;height:24px;flex:0 0 24px;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;
-}
-:is(.cta,.backBuy,#see,.moreBuy,.linkIcon) .ico{position:relative;top:1px}
-#home .cta,#studio #dock .cta,#purchase .cta{gap:12px;justify-content:center}
-#home .personal p{margin:12px 0 0;line-height:1.5;max-width:65ch;text-wrap:pretty}
-#home h2,#studio h1,#purchase h2,.tuwieFoot h2{text-wrap:balance}
-
-#home #trio{margin:0;gap:16px}
-#home #trio button{width:min(88%,304px);aspect-ratio:30/13;border-radius:12px;padding:0}
-#home #trio button:hover{opacity:1}
-#home .label,#purchase .label,#studio #flat .label{filter:drop-shadow(0 2px 6px rgba(0,0,0,.06))}
-#home #tiles .choose img,#studio #icons img{aspect-ratio:1;object-fit:contain}
-#home #tiles .motifName{font:400 14px/20px Switzer,Arial,sans-serif;min-height:40px;overflow-wrap:anywhere;padding-top:2px}
-#home #tiles{grid-auto-rows:minmax(0,1fr)}
-#questions summary{display:flex;justify-content:space-between;align-items:center;gap:16px}
-#questions details[open] summary .ico path:last-child{display:none}
-#questions summary:after,.strip:before,.strip:after{content:none}
-#studio .stage .photo[data-view="3"],#studio .sampleTiny{background:var(--tile)}
-#studio #objects img{aspect-ratio:2;object-fit:cover}
-#studio .stage #preview .label{filter:drop-shadow(0 2px 6px rgba(0,0,0,.06))}
-#studio .names input{height:48px}
-#studio .bundle{border-radius:var(--r-control);padding:12px;gap:8px;min-height:52px;font-size:16px}
-#studio .bundle b,#studio #direct strong,#studio #directCount{white-space:nowrap}
-#studio #icons button span{font-size:14px;line-height:1.25}
-#studio #icons button img{max-width:100%}
-#studio #dock .cta{font:500 15px/1 Switzer,Arial,sans-serif}
-#studio #dock #add{white-space:normal;text-wrap:balance}
-#studio .work,#studio .stage,#studio #creative{min-width:0}
-.tuwieFoot .footIcons img{object-fit:contain;aspect-ratio:44/28}
-.tuwieFoot :is(a,button):not(.footSignature){display:inline-flex;align-items:center;gap:8px;text-align:left}
-.policyBox .cta{border-radius:var(--r-control);font:500 15px/1.25 Switzer,Arial,sans-serif;min-height:52px}
-#consentBox #preferences label{min-height:44px}
-@media(min-width:600px) and (max-width:820px){
- #home .guide .split{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:24px}
- #home .try,#home .personal{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
-}
-@media(max-width:820px){
- #studio .stage .photo{height:clamp(168px,24svh,240px)}
- #studio .bundle{font-size:14px}
- #studio #dock #add{padding-inline:12px}
-}
-@media(max-width:599px){
- #studio #icons{grid-template-columns:repeat(3,minmax(0,1fr))}
-}
-
-/* Interaktion, fokus och läsbarhet */
-.pair b,#studio #directPrice,#studio .bundle b{white-space:nowrap}
-#studio #dock #add{white-space:nowrap}
-#studio #dock{box-shadow:none}
-#studio .stage #preview{isolation:isolate}
-#studio #tabs button,#studio #objects button{overflow-wrap:normal}
-#home #questions a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;overflow-wrap:anywhere;text-underline-offset:4px}
-#purchase .approval{padding:12px}
-#purchase #finishBuy{white-space:normal;text-wrap:balance}
-#purchase .headingBuy .quiet{font-size:14px}
-#purchase .pair,.sumBuy{font-variant-numeric:tabular-nums}
-#purchase .mastBuy .word{max-width:22vw}
-#purchase .baseBuy{background:var(--bg)}
-#home #tiles .choose,#studio #icons button{align-self:start}
-#home #tiles:has(.choose){min-height:0}
-#home #tiles .choose img{object-position:center}
-#studio #icons button{min-height:112px}
-#studio #icons button span{max-width:100%;overflow-wrap:anywhere;text-wrap:balance}
-#studio #icons button img{max-height:56px}
-#studio #tabs button svg:not(.label),#studio .tools button svg{width:24px;height:24px;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-#studio #colors button,#studio #textures button{min-height:44px}
-#studio .tools button,.tuwieFoot .footIntro a{display:inline-flex;align-items:center;gap:8px}
-#home :is(.cta,#see) .ico,#studio #dock .cta .ico{margin:0}
-#home .cta:hover .ico,#studio .cta:hover .ico,#purchase .cta:hover .ico{transform:none}
-#studio .stage .photo[data-view="3"] #preview{transform:none}
-#studio #fonts button,#studio .choices button,#studio #drop{border-radius:var(--r-control)}
-#home #tiles>div:has(.heart:hover) .heart{color:var(--pine)}
-#studio .names{align-items:start}
-#studio :is(.legend,#fullNote,#notice),#studio .tools button,#studio #line2,#studio #name{line-height:1.5}
-#studio #icons button[aria-pressed=true],#studio #textures button[aria-pressed=true]{border-color:var(--pine)}
-@media(min-width:821px) and (max-width:1100px){
- #studio{grid-template-columns:1fr 1fr;gap:24px}
- #studio #colors,#studio #textures{grid-template-columns:repeat(auto-fit,minmax(44px,1fr))}
- #studio #dock #add{padding-inline:8px}
- #studio #dock #flat{display:none}
- #studio .names{grid-template-columns:1fr}
- #studio #icons{grid-template-columns:repeat(3,minmax(0,1fr))}
-}
-@media(prefers-reduced-motion:no-preference){
- :where(body) :is(button,a,summary,input,select,.ico,.pickBuy,.bundle,.approval){
-  transition:background-color 180ms ease-out,color 180ms ease-out,border-color 180ms ease-out,opacity 180ms ease-out,transform 180ms ease-out;
- }
-}
-@media(hover:hover){
- :is(a,button,summary):not(.cta,.logo,.word,.footSignature):not(:disabled):hover{opacity:.82}
- :is(input,select,.pickBuy,.bundle,.approval):not(:disabled):hover{border-color:var(--pine)}
-}
-:is(button,a,summary,select,input):not(:disabled):active{opacity:.82}
-:is(#home,#studio,#purchase,#modal) .cta:not(:disabled):active{background:#28211C;transform:scale(.98);opacity:1}
-:is(button,input,select):disabled{cursor:not-allowed;opacity:.48;pointer-events:none}
-body :is(button,a,summary,select,input):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-/* Behåll fokusmarkeringen innanför de rullbara filterraderna. */
-#home #filters button:focus-visible,#studio #chips button:focus-visible{outline-offset:-4px}
-
-/* Typskalan gäller även de paneler som öppnas efter ett val. */
-#studio #direct,#studio #side button{font-size:var(--t-body)}
-#studio #typepanel #fonts button{font-weight:500}
-#studio #typepanel #fonts button span,#studio #drop strong{font-size:clamp(24px,2vw,28px);font-weight:500}
-#studio #customPanel small,#studio #pack .pre,#studio .packDetails p{font-size:var(--t-small);line-height:1.5}
-#studio .packDetails{padding:24px;background:var(--tile);border-radius:var(--r-card)}
-#studio .packDetails .bundle{margin-top:0;background:transparent;border:1px solid var(--divider)}
-#studio .packDetails .bundle:has(:checked){background:var(--bg);border-color:var(--pine)}
-#studio .packDetails .bundle b{font-variant-numeric:tabular-nums}
-#studio .packDetails .bundle+p{margin-top:20px}
-#studio .packLine{font-size:var(--t-lead);line-height:1.5}
-@media(max-width:820px){
- #studio .packDetails{padding:16px}
-}
-
-/* Scale the sticker with the cover image, including the cropped axis.
-   Estimated references: 240 mm backpack, 70 mm bottle, 12 mm snap. */
-#studio .stage .photo{container-type:size}
-#studio .stage .photo #preview{max-width:none;transition:none}
-#studio .stage .photo[data-view="0"] img{object-position:center 42%}
-#studio .stage .photo[data-view="0"] #preview{width:max(12cqw,9.6cqh);transform:translateY(-28%)}
-#studio .stage .photo[data-view="1"] img{object-position:center 50%}
-#studio .stage .photo[data-view="1"] #preview{width:max(14.5cqw,14.5cqh);transform:translate(-50%,12%)}
-#studio .stage .photo[data-view="2"] img{object-position:center 50%}
-#studio .stage .photo[data-view="2"] #preview{width:max(13.4cqw,13.4cqh);transform:rotate(4deg)}
-#studio .photo:not([data-view="3"]) #preview .label{filter:drop-shadow(0 1px 1px #28170735)}
-#studio .stage .photo[data-view="3"]{background:var(--tile)}
-#studio .stage .photo[data-view="3"] #preview{width:min(61cqw,105cqh,344px);transform:none}
-.scaleCaption{display:none;position:absolute;bottom:16px;inset-inline:0;text-align:center;color:var(--muted);font:400 14px/1.5 Switzer,Arial,sans-serif}
-.photo[data-view="3"] .scaleCaption{display:block}
-#studio .surfaceNote{display:none;margin:0;padding:12px;text-align:center;font-size:14px;line-height:1.5;color:var(--ink);text-wrap:balance}
-#studio .photo[data-view="0"] ~ .surfaceNote{display:block}
-#objects .miniScene{display:grid;place-items:center;height:clamp(48px,5vw,86px);width:100%;border-radius:8px;background:var(--tile)}
-#objects .miniLabel{width:53%}
-#objects .miniLabel .label{filter:none}
-@media(max-width:820px){
- #studio:has(.photo[data-view="0"]) .work :is(input,button){scroll-margin-top:330px}
- #objects .miniScene{display:none}
- .scaleCaption{bottom:8px}
-}
-.sheetExample{width:100%;max-width:360px;aspect-ratio:210/148;box-shadow:var(--card-shadow)}
-.sheetExample>svg{display:block;width:100%;height:auto}
-#packSheet{margin:24px auto}
-#questions .sheetExample{margin:12px 0 20px}
-#looks .lookPhoto{position:absolute;inset:0;margin:0;border-radius:0}
-#home #looks .lookPhoto img{display:block;width:100%;height:100%;object-fit:cover;transform:none}
-/* Rikta utsnitten mot de tryckta etiketterna. */
-#looks .lookPhoto.backpack{transform:scale(1.7);transform-origin:36% 62%}
-#looks .lookPhoto.troja-alma{transform:scale(2.25);transform-origin:46% 48%}
-#looks .lookPhoto.flaska-saga{transform:scale(1.12);transform-origin:100% 38%}
-#looks .lookPhoto.pennor img{object-position:30% 50%}
-#looks .lookPhoto.matlada-noah img{object-position:80% 50%}
-@media(min-width:1101px){
- #looks .lookPhoto.matlada-noah{transform:scale(1.32);transform-origin:100% 84%}
-}
-#studio #rowTools .legend{margin-top:24px}
-#studio #inks button{border-radius:999px}
-#studio .typeRow button{min-height:44px}
-#studio #textScale{min-height:44px}
-#studio #scaleHint,#studio #inkHint{font-size:14px}
