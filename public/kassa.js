@@ -16,7 +16,7 @@ function product(s,i,change){
  title.textContent=s.photo&&s.full?'Egen bild':[s.name,s.second].map(part=>part?.trim()).filter(Boolean).join(' ')
  const motif=s.photo?'Egen bild':s.icons===6?'Utan motiv':options.icons[s.icons]
  return '<div class="itemBuy"><div class="sampleBuy">'+label(s)+'</div><div>'+
-  row(title.outerHTML,change?'<b>'+rowPrice(s,i)+'</b>':'')+
+  row(title.outerHTML,change&&cart.length>1?'<b>'+rowPrice(s,i)+'</b>':'')+
   '<small class="basketSpec"><span>'+135*packs(s)+' namnlappar</span><span>'+measures[s.sizes]+' · '+motif+'</span></small>'+
   (change?'<div class="controlsBuy">'+btn('edit'+i,'Ändra')+btn('del'+i,'Ta bort')+'</div>':'')+'</div></div>'
 }
@@ -26,7 +26,9 @@ function summary(){
  return `<details class="summaryBuy" ${compact.matches?'':'open'}>
   <summary>Din beställning <b>${total()} kr</b></summary>
   ${list(false)}
-  <div class="totals">${row('Brev inom Sverige','Fri frakt')}${row('Varav moms (25 %)',vat())}</div>
+  <div class="totals">${row('Brev inom Sverige','Fri frakt')}${row('Varav moms (25 %)',vat())}
+   ${selling?'':'<p class="shipping">Ej spårbart. Produktion 3–5 arbetsdagar, därefter postgång.</p>'}
+  </div>
   ${btn('cart','Ändra varukorgen')}
  </details>`
 }
@@ -76,11 +78,11 @@ function bindAddress(){
  for(const [id] of inputs){
   const input=$('buy'+id)
   input.value=fields[id]||''
-  input.onblur=()=>validateField(id)
+  // Fel vid blur kan flytta köpknappen mellan nedtryck och klick.
   input.oninput=()=>{if(input.getAttribute('aria-invalid')==='true')validateField(id)}
  }
 }
-const choice=(name,value,selected,title,caption,right)=>'<label class="pickBuy"><input type="radio" name="'+name+'" value="'+value+'" '+(selected?'checked':'')+'><span>'+title+'<small>'+caption+'</small></span><b>'+right+'</b></label>'
+const choice=(name,value,selected,title,caption)=>'<label class="pickBuy"><input type="radio" name="'+name+'" value="'+value+'" '+(selected?'checked':'')+'><span>'+title+'<small>'+caption+'</small></span></label>'
 const approvals=[
  ['proofOk',Tuwie.approval,'Kontrollera och godkänn stavning och design.'],
  ['termsOk',Tuwie.notice,'Godkänn köpvillkoren för att fortsätta.']
@@ -143,10 +145,9 @@ function checkout(){
    <div class="headingBuy"><h3>Leveransadress</h3>${btn('fill','Fyll i testuppgifter')}</div>
    <div class="fieldsBuy">${inputs.map(field).join('')}</div>
    <small>Använd påhittade uppgifter. Adressen stannar i webbläsaren.</small>
-   <p class="shipping">Brev inom Sverige · Ej spårbart. Produktion 3–5 arbetsdagar, därefter postgång.</p>
    <fieldset class="cards"><legend>Betalning</legend>
-   ${choice('card','ok',card==='ok','Testkort •••• 4242','Simulerar ett godkänt köp','')}
-   ${choice('card','fail',card==='fail','Testkort •••• 0002','Simulerar en nekad betalning','')}</fieldset>
+   ${choice('card','ok',card==='ok','Testkort •••• 4242','Simulerar ett godkänt köp')}
+   ${choice('card','fail',card==='fail','Testkort •••• 0002','Simulerar en nekad betalning')}</fieldset>
    <div id="declineBuy" role="alert" tabindex="-1"></div>
    <div class="demoSave"><label><input id="saveDemo" type="checkbox"> Jag samtycker till att Tuwie sparar testordern i 30 dygn</label><small>Valfritt. Text och bild sparas i orderpanelen. Använd bara påhittade namn och testbilder. Du kan ångra dig genom att mejla kontakt@tuwie.se med testorderns nummer.</small></div>
    ${consentRows()}

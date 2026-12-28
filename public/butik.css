@@ -106,3 +106,5 @@
  #trio{grid-template-columns:1fr;width:min(224px,80%);margin:auto;gap:16px}
  .guide .cta{width:100%}
 }
+#filters{scroll-snap-type:x proximity}
+#filters button{scroll-snap-align:start;transition:opacity 180ms var(--ease)}

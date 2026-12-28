@@ -74,7 +74,16 @@ input:is([type=checkbox],[type=radio]){width:16px;height:16px;flex:none;cursor:p
 input[aria-invalid=true]{border-color:var(--error)}
 input[aria-invalid=true]:focus{outline-color:var(--error)}
 label:has(+input){display:block;font:var(--small);font-weight:500;margin-bottom:8px}
-label small{display:inline}
+label[for=line2] small{display:inline}
+input[type=radio]{
+ appearance:none;display:grid;place-items:center;
+ border:1px solid var(--muted);border-radius:0
+}
+input[type=radio]:checked{background:var(--ink);border-color:var(--ink)}
+input[type=radio]:checked:before{
+ content:"";width:6px;height:10px;border:solid var(--paper);border-width:0 1px 1px 0;transform:translateY(-1px) rotate(45deg)
+}
+@media(forced-colors:active){input[type=radio]{appearance:auto}}
 summary{list-style:none}
 summary::-webkit-details-marker{display:none}
 summary{display:flex;align-items:center;gap:16px}
@@ -95,6 +104,7 @@ header nav,header button,#menu button,.stageActions,.stageActions button,.pager,
  display:flex;align-items:center;gap:24px
 }
 header nav:last-child{justify-self:end;gap:16px}
+#bag{min-width:40px}
 header button,.stageActions button,.pager button,.chipline>button,.close,.xBuy{justify-content:center;min-height:44px;min-width:32px;gap:4px}
 header svg,.stageActions svg,.pager svg,.chipline>button svg,.heart svg,.close svg,.xBuy svg{width:20px;height:20px}
 .logo,.word,.footSignature{display:block;background:var(--ink);mask:url(/tuwie-mark.png) center/contain no-repeat;width:120px;height:40px}
@@ -115,6 +125,7 @@ header svg,.stageActions svg,.pager svg,.chipline>button svg,.heart svg,.close s
  width:var(--width,0px);transform:translateX(var(--left,0px));
  transition:width 200ms var(--ease),transform 200ms var(--ease);pointer-events:none
 }
+.pager button,.chipline>button:not(#findToggle){font:var(--small);text-decoration:underline;text-underline-offset:4px}
 .pager{justify-content:center;gap:16px;font:var(--small);margin-top:16px}
 dialog{
  background:var(--paper);color:inherit;border:0;padding:32px;border-radius:12px;width:min(560px,92vw);

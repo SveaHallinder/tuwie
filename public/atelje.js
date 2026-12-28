@@ -43,7 +43,7 @@ $('findToggle').onclick=()=>{
  const opening=$('find').hidden
  $('find').hidden=!opening
  $('findToggle').setAttribute('aria-expanded',opening)
- if(opening)$('search').focus()
+ if(opening){window.revealPanel();$('search').focus({preventScroll:true})}
  else{$('search').value='';page=0;gallery();$('findToggle').focus()}
 }
 $('search').oninput=()=>{
@@ -106,7 +106,9 @@ function pinPreview(){
  if(!compact.matches||$('studio').hidden)return
  const stage=document.querySelector('.stage')
  const limit=stage.offsetHeight-parseInt(getComputedStyle(stage).getPropertyValue('--smallStage'))
- stage.style.setProperty('--shrink',Math.max(0,Math.min(limit,scrollY-document.querySelector('header').offsetHeight))+'px')
+ const shrink=Math.max(0,Math.min(limit,scrollY-document.querySelector('header').offsetHeight))
+ stage.style.setProperty('--shrink',shrink+'px')
+ stage.style.setProperty('--lens',1-.48*shrink/Math.max(1,limit))
 }
 window.addEventListener('scroll',pinPreview,{passive:true})
 window.addEventListener('resize',pinPreview)

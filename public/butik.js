@@ -3,7 +3,7 @@ const starter=(icons,colors=0,name='Alma Lind')=>({name,icons,colors,fonts:0,siz
 let segment='Utvalda',offset=0
 function loveOpen(){
  if(location.hash==='#design'){tab(0);if(!onlyFav)$('faves').click();window.showGroup?.($('faves'));return}
- segment='Favoriter';offset=0;paint();location.hash='motiv';$('motiv').scrollIntoView()
+ segment='Favoriter';offset=0;paint();requestAnimationFrame(revealFilter);location.hash='motiv';$('motiv').scrollIntoView()
 }
 $('love').onclick=loveOpen
 $('see').onclick=()=>{tab(0);category='Alla motiv';onlyFav=false;page=0;$('search').value='';gallery()}
@@ -82,3 +82,28 @@ $('quick').oninput=compareNames
 if(location.hash==='#favoriter')loveOpen()
 paint();renderExamples();route()
 document.fonts.ready.then(renderExamples)
+
+// Spara hela ord vid kanten på den rullande raden och håll valt filter i bild.
+const filters=$('filters')
+function filterEdges(){
+ const edge=filters.getBoundingClientRect()
+ for(const b of filters.children){
+  const box=b.getBoundingClientRect()
+  const space=Math.min(edge.right-box.right,box.left-edge.left)
+  const faded=space<24&&box.left>edge.left+24&&filters.scrollLeft+filters.clientWidth<filters.scrollWidth-1
+  b.style.opacity=space<-.5?'0':faded?'.8':'1'
+  b.style.pointerEvents=space<-.5?'none':''
+ }
+}
+function revealFilter(){
+ const current=filters.querySelector('[aria-pressed=true]')
+ if(!current)return
+ filters.scrollLeft=current.offsetLeft
+ filterEdges()
+}
+filters.addEventListener('scroll',filterEdges,{passive:true})
+filters.addEventListener('focusin',event=>{
+ if(event.target.style.opacity==='0')filters.scrollLeft=event.target.offsetLeft
+})
+new ResizeObserver(filterEdges).observe(filters)
+document.fonts.ready.then(revealFilter)
