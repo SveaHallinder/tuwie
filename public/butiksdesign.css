@@ -1,212 +1,1150 @@
-@font-face{font-family:Boska;src:url(/Boska-Variable.woff2);font-weight:400 500;font-display:swap}
-@font-face{font-family:Switzer;src:url(/Switzer-Variable.woff2);font-weight:400 500;font-display:swap}
-
-:root {
-  --paper: #F7F5F0;
-  --ink: #1F1C19;
-  --secondary: #615A52;
-  --surface: #EFEBE4;
-  --line: 1px solid rgba(31,28,25,.12);
-  --field: 1px solid #8A8178;
-  --gutter: 72px;
-  --section: 128px;
-  --head: 64px;
-  --display: 72px;
-  --title: 44px;
-  --subtitle: 28px;
-  --serif: Boska, Georgia, serif;
+/* Tuwie unified storefront design system.
+   Palette: bg #FAF8F3, ink #31271F / #352D26, secondary #62584F, surface #F2EDE4 / var(--tile) */
+:root{
+ --bg:#FAF8F3;
+ --ink:#31271F;
+ --pine:#352D26;
+ --pine-hover:#473C33;
+ --pine-press:#28211C;
+ --muted:#62584F;
+ --placeholder:#706354;
+ --field-border:#85786C;
+ --divider:rgba(53,45,38,.14);
+ --tile:#F2EDE4;
+ --focus:#654D39;
+ --ease:ease-out;
+ --gutter-x:72px;
+ --section-y:72px;
+ --max-w:1440px;
+ --pad-x:max(var(--gutter-x), calc((100% - var(--max-w)) / 2 + var(--gutter-x)));
+ --t-display:56px;
+ --t-h2:40px;
+ --t-h3:28px;
+ --t-lead:18px;
+ --t-body:16px;
+ --t-small:14px;
+ --r-control:10px;
+ --r-card:12px;
+ --r-pill:999px;
+ --touch:44px;
+ --space:8px;
+ --card-shadow:0 2px 8px rgba(53,45,38,.04);
+ --line:var(--divider);
+}
+@media(max-width:820px){
+ :root{
+  --gutter-x:20px;
+  --section-y:48px;
+  --t-display:40px;
+  --t-h2:30px;
+  --t-h3:24px;
+  --t-lead:16px;
+ }
 }
 
-@media (max-width: 1000px) {
-  :root { --gutter: 20px; --section: 96px; --head: 56px; --display: 44px; --title: 32px; --subtitle: 24px }
-}
-@media (max-width: 540px) {
-  :root { --section: 64px }
+/* Base surface, focus & motion */
+html,body{background:var(--bg);color:var(--ink)}
+body{font:400 var(--t-body)/1.5 Switzer,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+p{color:var(--muted);line-height:1.5;max-width:65ch;text-wrap:pretty}
+h1,h2,h3{color:var(--ink);text-wrap:balance}
+
+:is(button,a,input,select,summary):focus-visible{
+ outline:2px solid var(--focus);
+ outline-offset:3px;
 }
 
-*, *::before, *::after { box-sizing: border-box }
-[hidden] { display: none !important }
-body {
-  margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font: 400 16px/1.5 Switzer, Arial, sans-serif;
-  font-synthesis: none;
-  font-variant-numeric: tabular-nums;
-}
-h1, h2, h3, p, ul, ol { margin: 0; padding: 0 }
-h1, h2, h3 {
-  font: 500 var(--title)/1.08 var(--serif);
-  letter-spacing: -.02em;
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
-h1 { font-size: var(--display); line-height: 1.02 }
-h3 { font-size: var(--subtitle); letter-spacing: normal }
-p { max-width: 60ch; text-wrap: pretty; overflow-wrap: anywhere }
-small { display: block; color: var(--secondary); font-size: 14px }
-b, strong { font-weight: 500 }
-img, svg { display: block; max-width: 100% }
-.ico { width: 20px; height: 20px; stroke-width: 1.4; flex: none }
-.label, .sheetExample > svg { width: 100%; height: auto }
-.sheetExample { width: min(100%, 360px) }
-button, input, a, summary {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  touch-action: manipulation;
-}
-a, button, summary { cursor: pointer; transition: color .18s, background-color .18s, transform .18s }
-button:disabled, input:disabled { cursor: default; opacity: .48 }
-a, .link, .quiet, .backBuy, .moreBuy, #backEdit, #choose, .tools button, .actions button, #preferences button {
-  text-decoration: underline 1px;
-  text-underline-offset: 4px;
-}
-a:hover, button:not(:disabled):hover { color: var(--secondary) }
-:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px }
-.cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 52px;
-  padding: 0 32px;
-  background-color: var(--ink);
-  color: var(--paper);
-  font: 500 15px/1.2 Switzer, Arial, sans-serif;
-  font-variant-numeric: tabular-nums;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.cta:not(:disabled):hover { background-color: #3A352F; color: var(--paper) }
-.cta:not(:disabled):active { transform: scale(.98) }
-input:not([type]), input:is([type="search"],[type="email"],[type="text"]) {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  height: 52px;
-  border: var(--field);
-  appearance: none;
-  padding: 0 12px;
-  font-size: 16px;
-}
-input::placeholder { color: var(--secondary); opacity: 1 }
-input[aria-invalid="true"] { border-color: var(--ink) }
-input:is([type="radio"],[type="checkbox"]) {
-  flex: none;
-  appearance: none;
-  width: 16px;
-  height: 16px;
-  border: var(--field);
-  cursor: pointer;
-}
-input:is([type="radio"],[type="checkbox"]):checked { background: var(--ink); padding: 3px; background-clip: content-box }
-:where(.fieldsBuy, .names, .find) label { display: block; margin-bottom: 8px; font-size: 14px }
-[role="alert"]:not(:empty) { margin-top: 8px; font-size: 14px; color: var(--ink); font-weight: 500 }
-
-/* Samma ordmärke och mittlinje i butiken, kassan och på villkorssidorna. */
-header, .mastBuy {
-  height: var(--head);
-  padding: 0 var(--gutter);
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  font-size: 14px;
-}
-header nav { display: flex; align-items: center; gap: 24px }
-header nav:last-child { justify-self: end; gap: 16px }
-header a { text-decoration: none; white-space: nowrap }
-header nav a:not(#love,#bag):hover, footer a:hover, footer button:hover { text-decoration: underline 1px; text-underline-offset: 4px }
-.logo, .word, .footSignature {
-  display: block;
-  grid-column: 2;
-  background: var(--ink);
-  mask: url(/tuwie-mark.png) center / contain no-repeat;
-  width: 112px;
-  aspect-ratio: 844 / 240;
-  text-indent: -200vw;
-  overflow: clip;
-  white-space: nowrap;
-}
-#mobile, #love, #bag, .close, .xBuy, .policyBox form button, #pin, #enlarge, #plus {
-  display: grid;
-  height: 44px;
-  min-width: 32px;
-  place-items: center;
-}
-#bag { grid-auto-flow: column; gap: 4px }
-#count:empty, #mobile { display: none }
-#love .ico, #bag .ico, #mobile .ico, .close .ico { width: 24px; height: 24px }
-@media (max-width: 1000px) {
-  header nav > a:not(#love,#bag) { display: none }
-  header nav:last-child { gap: 8px }
-  .logo, .word { width: 88px }
-  #mobile { display: grid }
-}
-dialog {
-  margin: auto;
-  padding: 0;
-  border: 0;
-  background: var(--paper);
-  color: inherit;
-  max-width: 100%;
-  max-height: 100dvh;
-  overscroll-behavior: contain;
-}
-dialog::backdrop { background: rgba(31,28,25,.12) }
-html:has(dialog[open]) { overflow: hidden }
-#menu { width: 100%; height: 100dvh; padding: 0 var(--gutter) }
-#menu .close { height: var(--head) }
-#menu nav { display: grid; justify-items: start; gap: 24px; margin: 48px 0 }
-#menu a { font: 500 var(--title)/1.08 var(--serif); text-decoration: none; letter-spacing: -.02em }
-#modal, .policyBox {
-  width: min(calc(100% - 2 * var(--gutter)), 640px);
-  padding: 24px;
-  overflow-wrap: anywhere;
-}
-#modal .close, .policyBox form { float: right }
-#modal :is(p, .cta, .bigLabel), .policyBox p { margin-block: 16px }
-.bigLabel { max-width: 480px }
-.policyBox a, .link, #backEdit, .moreBuy, .quiet, #choose { font-size: 14px }
-
-/* Valen har samma vikt och samma träffyta. */
-#consentBox {
-  position: fixed;
-  inset: auto 0 0;
-  width: 100%;
-  padding: 16px var(--gutter);
-  border-top: var(--line);
-  font-size: 14px;
-}
-#consentBox::backdrop { background: transparent }
-#consentBox[open] {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: 12px 24px;
-  align-items: center;
-}
-#cookieTitle { font-size: var(--subtitle); letter-spacing: normal }
-#consentBox :where(.actions, #preferences) { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 24px }
-#consentBox button { min-height: 40px }
-#preferences { grid-row: 2; grid-column: 1 / -1 }
-#preferences label { display: flex; align-items: center; gap: 8px }
-@media (max-width: 1000px) {
-  #consentBox[open] { grid-template-columns: 1fr; gap: 8px }
-  #consentBox .actions { justify-content: space-between; gap: 4px 8px }
-  #preferences { grid-row: auto }
+/* Tap targets */
+:is(header,#home,#studio,.tuwieFoot,#modal,.policyBox) :is(button,input,select,a,summary),
+#purchase.drawerBuy button{
+ min-width:var(--touch);
+ min-height:var(--touch);
 }
 
-.policyPage { padding: 64px var(--gutter) 96px; overflow-wrap: anywhere }
-.policyPage h1 { margin-bottom: 48px }
-.policyPage h2 { font-size: var(--subtitle); letter-spacing: normal; margin: 32px 0 12px }
-.policyPage p + p { margin-top: 16px }
-.policyPage > a { display: inline-block; margin-top: 48px }
-.policyPage + footer { margin: 0 var(--gutter); padding: 24px 0; border-top: var(--line) }
-.legalLinks { display: flex; align-items: baseline; flex-wrap: wrap; gap: 12px 24px; font-size: 14px }
+/* Unified inline SVG icons */
+.ico{display:inline-block;flex:none;vertical-align:middle}
+.ico-arrow,.ico-arrow-ne,.ico-arrow-back{transition:transform 180ms var(--ease)}
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important; scroll-behavior: auto !important }
+/* Tabular numerals for prices, counts & pagination */
+#direct strong,.bundle b,.pager,#collectionPage,#position,
+#purchase .pair span:last-child,#purchase .pair b,#count{
+ font-variant-numeric:tabular-nums;
 }
+
+/* 1. BUTTONS — One primary style + one secondary style + clean text links */
+.cta,
+.coast .intro .cta,
+.guide .cta,
+.personal .cta,
+#studio #dock .cta,
+#purchase .cta,
+#tiles .cta{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ gap:12px;
+ height:52px;
+ min-height:52px;
+ padding:0 24px;
+ border-radius:var(--r-control);
+ background:var(--pine);
+ color:#FAF8F3;
+ border:0;
+ box-shadow:none;
+ font:500 var(--t-body)/1 Switzer,Arial,sans-serif;
+
+ white-space:nowrap;
+ transition:background-color 180ms var(--ease),transform 180ms var(--ease),color 180ms var(--ease);
+}
+.cta:hover,
+.coast .intro .cta:hover,
+.guide .cta:hover,
+.personal .cta:hover,
+#studio #dock .cta:hover,
+#purchase .cta:hover,
+#tiles .cta:hover{
+ background:var(--pine-hover);
+ color:#FAF8F3;
+}
+.cta:active,
+.coast .intro .cta:active,
+.guide .cta:active,
+.personal .cta:active,
+#studio #dock .cta:active,
+#purchase .cta:active,
+#tiles .cta:active{
+ background:var(--pine-press);
+ transform:scale(.97);
+}
+.cta:hover .ico-arrow,
+#see:hover .ico-arrow{transform:translateX(2px)}
+
+#backEdit:hover .ico-arrow-back,
+.backBuy:hover .ico-arrow-back{transform:translateX(-2px)}
+
+/* Secondary button style (calm outline, 10px radius) */
+#purchase .moreBuy,
+#studio #choose{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ gap:8px;
+ height:48px;
+ min-height:48px;
+ padding:0 20px;
+ border-radius:var(--r-control);
+ border:1px solid rgba(53,45,38,.28);
+ background:transparent;
+ color:var(--ink);
+ font:500 16px/1 Switzer,Arial,sans-serif;
+ white-space:nowrap;
+ transition:background-color 180ms var(--ease),border-color 180ms var(--ease),transform 180ms var(--ease);
+}
+#purchase .moreBuy:hover,
+#studio #choose:hover{
+ background:rgba(53,45,38,.05);
+ border-color:var(--pine);
+ color:var(--ink);
+}
+#purchase .moreBuy:active,
+#studio #choose:active{transform:scale(.97)}
+
+/* Clean text links with SVG icons */
+#see,#backEdit,.backBuy,.tuwieFoot a:not(.footSignature),.clearSearch{
+ display:inline-flex;
+ align-items:center;
+ gap:8px;
+}
+#see{
+ border:0;
+ text-decoration:underline;
+ text-underline-offset:4px;
+ text-decoration-thickness:1px;
+ font:400 var(--t-small)/1.4 Switzer,Arial,sans-serif;
+ color:var(--ink);
+ flex-shrink:0;
+}
+#backEdit,.backBuy{
+ font:500 var(--t-small)/1.4 Switzer,Arial,sans-serif;
+ color:var(--muted);
+}
+#backEdit:hover,.backBuy:hover{color:var(--ink)}
+
+/* 2. HEADER — Shared grid width */
+.strip{
+ background:var(--pine);
+ color:#FAF8F3;
+ font:400 14px/1.3 Switzer,Arial,sans-serif;
+ padding:8px var(--gutter-x);
+}
+header{
+ height:76px;
+ padding-inline:var(--pad-x);
+ border-bottom:1px solid var(--divider);
+ background:var(--bg);
+}
+body:has(#studio:not([hidden])) header{border-bottom:1px solid var(--divider)}
+header nav{font:400 16px/1 Switzer,Arial,sans-serif;gap:24px}
+header nav a,header nav button{font-weight:400;color:var(--ink)}
+header nav:last-child{gap:8px}
+@media(min-width:821px){header nav a{display:inline-flex;align-items:center}}
+@media(min-width:821px) and (max-width:1100px){header nav{font-size:14px;gap:16px}}
+@media(max-width:359px){header .logo{width:74px}}
+#bag{justify-content:center;gap:0}
+#bag svg,#love svg,#mobile svg{width:24px;height:24px}
+#count:not(:empty){top:2px;right:0;font-size:14px;font-weight:500;pointer-events:none}
+
+/* 3. TYPOGRAPHY SCALE — Boska headings (500), Switzer body (400-500) */
+.coast .intro h1{
+ font:500 var(--t-display)/1.06 Boska,Georgia,serif;
+
+ margin:0;
+ color:var(--ink);
+}
+#home h2,#studio h1,#modal h2,#purchase.drawerBuy h2{
+ font:500 var(--t-h2)/1.08 Boska,Georgia,serif;
+ letter-spacing:-.012em;
+ color:var(--ink);
+}
+.coast .intro h1 em,#home h2 em,#studio h1 em,#purchase h2 em,.try em{
+ font:inherit;
+
+ font-style:normal;
+}
+h2+p,h1+p{margin-top:12px}
+
+/* Strandbild och produktinformation */
+.coast{
+ position:relative;
+ display:grid;
+ grid-template-columns:100%;
+ grid-template-rows:1fr auto;
+ align-items:center;
+ min-height:clamp(530px,44vw,740px);
+ max-width:1920px;
+ margin-inline:auto;
+ background:var(--tile);
+ overflow:hidden;
+}
+.coast .campaign,.coast .campaign picture,.coast .campaign picture img{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ object-position:68% 26%;
+}
+.coast .campaign:after{
+ content:"";
+ background:linear-gradient(90deg,rgba(252,250,244,.28),transparent 47%);
+}
+.coast .intro{
+ position:relative;
+ width:100%;
+ padding:56px var(--pad-x);
+ text-align:left;
+ color:var(--ink);
+}
+#home .intro h1{font-size:clamp(52px,5.1vw,80px);line-height:1.04}
+#home .coast .intro p{
+ font:400 var(--t-lead)/1.45 Switzer,Arial,sans-serif;
+ color:inherit;
+ max-width:36ch;
+ margin:16px 0 0;
+ text-wrap:balance;
+}
+#home .coast .intro .cta{
+ margin-top:28px;
+ background:#fffdf9;
+ color:var(--ink);
+ border-radius:7px;
+ font-weight:450;
+ gap:24px;
+}
+#home .intro .cta .ico{width:18px;height:18px;flex-basis:18px}
+@media(hover:hover){
+ #home .coast .intro .cta:hover{background:var(--ink);color:white}
+}
+#home .coast .intro .cta:active{background:var(--pine-press);color:white}
+.packPrices{
+ display:flex;
+ align-items:center;
+ gap:14px;
+ font:400 var(--t-small)/1.4 Switzer,Arial,sans-serif;
+ margin-top:16px;
+}
+.packPrices b{font-weight:550}
+.packPrices span+span{border-inline-start:1px solid currentColor;padding-left:14px}
+.careBar{
+ position:relative;
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ align-items:center;
+ margin:0;
+ padding:16px max(2vw,calc((100% - var(--max-w)) / 2));
+ color:white;
+ background:rgba(26,22,18,.58);
+ -webkit-backdrop-filter:blur(21px) saturate(.72);
+ backdrop-filter:blur(21px) saturate(.72);
+ border-top:1px solid rgba(255,255,255,.32);
+ list-style:none;
+}
+.careBar li{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:12px;
+ font:400 15px/1.35 Switzer,Arial,sans-serif;
+}
+.careBar li+li{border-inline-start:1px solid rgba(255,255,255,.32)}
+.careBar svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:821px) and (max-width:1100px){
+ .coast{min-height:clamp(442px,48vw,515px)}
+ .coast .campaign picture img{object-position:64% 22%}
+ #home .intro h1{font-size:clamp(44px,5.25vw,56px)}
+ .coast .intro{padding:42px 5vw}
+ #home .coast .intro p{max-width:32ch;font-size:16px}
+ .careBar li{gap:9px;font-size:14px}
+}
+@media(max-width:820px){
+ .coast{min-height:0;align-items:stretch}
+ .coast .campaign picture img{object-position:90% top}
+ .coast .campaign:after{
+  inset:auto 0 0;
+  height:226px;
+  background:linear-gradient(0deg,rgba(27,22,18,.28),rgba(27,22,18,.68) 34%,transparent);
+ }
+ .coast .intro{
+  min-height:clamp(466px,122vw,614px);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  padding:clamp(24px,calc(10vw - 16px),48px) 16px 22px;
+ }
+ #home .intro h1{font-size:clamp(36px,10.4vw,54px)}
+ #home .coast .intro p{margin:8px 0 0;font-size:var(--t-body);max-width:34ch}
+ #home .coast .intro .cta{margin-top:auto;flex:none;width:auto;height:48px;min-height:48px}
+ .packPrices{color:white;margin-top:12px}
+ .careBar{padding:14px 0}
+ .careBar li{position:relative;flex-direction:column;gap:7px;font-size:clamp(12px,3.4vw,14px)}
+ .careBar li+li{border:0}
+ .careBar li+li::before{content:"";position:absolute;inset:14% auto 14% 0;width:1px;background:rgba(255,255,255,.25)}
+ .careBar li span span{display:block}
+ .careBar svg{width:21px;height:21px}
+}
+@media(max-width:359px){
+ #home .coast .intro p{font-size:14px}
+ .packPrices{font-size:13px;gap:10px}
+ .packPrices span+span{padding-left:10px}
+}
+
+/* 6. UNIFORM SECTION WIDTH & VERTICAL RHYTHM */
+.collection,#inspiration,.try,.personal{
+ padding:var(--section-y) var(--pad-x);
+ max-width:none;
+}
+.guide{background:var(--bg)}
+.guide .wrap,
+#questions.wrap{
+ padding:var(--section-y) var(--pad-x);
+ max-width:none;
+ margin:0;
+}
+
+/* 7. MOTIFS COLLECTION (#motiv) — Shared tile bg, 12px hearts, proper hyphenation */
+.collection .row{
+ display:flex;
+ align-items:baseline;
+ justify-content:space-between;
+ gap:16px;
+}
+#filters{
+ margin:20px 0 24px;
+ gap:8px;
+}
+#filters button{
+ flex:none;
+ padding:0 16px;
+ height:44px;
+ min-height:44px;
+ border-radius:var(--r-pill);
+ border:1px solid var(--divider);
+ background:#fff;
+ font:400 var(--t-small)/1 Switzer,Arial,sans-serif;
+ color:var(--ink);
+ transition:background-color 180ms var(--ease),color 180ms var(--ease),border-color 180ms var(--ease);
+}
+#filters button[aria-pressed=true]{
+ background:var(--pine);
+ border-color:var(--pine);
+ color:#FAF8F3;
+}
+@media(hover:hover){
+ #filters button[aria-pressed=false]:hover{background:var(--tile);border-color:var(--field-border);color:var(--ink)}
+}
+#tiles{
+ display:grid;
+ grid-template-columns:repeat(6,minmax(0,1fr));
+ gap:16px;
+}
+#tiles>div{position:relative;min-width:0}
+#tiles .choose{
+ display:block;
+ position:relative;
+ width:100%;
+ text-align:center;
+ font:400 var(--t-small)/1.35 Switzer,Arial,sans-serif;
+ color:var(--ink);
+ pointer-events:none;
+}
+#tiles .choose:after{
+ content:"";
+ position:absolute;
+ inset:0;
+ pointer-events:auto;
+ clip-path:polygon(0 0,calc(100% - 48px) 0,calc(100% - 48px) 48px,100% 48px,100% 100%,0 100%);
+}
+/* One shared warm tile background instead of 6 pastels */
+#tiles .choose span,
+#tiles>div:nth-child(n) span{
+ display:grid;
+ place-items:center;
+ aspect-ratio:1/1.04;
+ background:var(--tile);
+ border-radius:var(--r-card);
+ margin-bottom:8px;
+}
+#tiles .choose img{
+ width:64%;
+ height:auto;
+ object-fit:contain;
+}
+#tiles .motifName{
+ display:block;
+ font-weight:400;
+ font-size:var(--t-small);
+ line-height:1.3;
+ min-height:2.6em;
+ word-break:normal;
+ overflow-wrap:normal;
+ hyphens:auto;
+ -webkit-hyphens:auto;
+ text-wrap:balance;
+}
+/* Favourite heart: 20px icon centered in 44x44 target = exact 12px from top & right edges */
+#tiles .heart{
+ position:absolute;
+ top:0;
+ right:0;
+ width:44px;
+ height:44px;
+ display:grid;
+ place-items:center;
+ color:var(--ink);
+}
+#tiles .heart svg{width:18px;height:18px}
+#tiles .heart[aria-pressed=true] svg{fill:#B44346;stroke:#B44346}
+
+.pager{
+ justify-content:center;
+ gap:16px;
+ font:400 var(--t-small)/1 Switzer,Arial,sans-serif;
+ color:var(--muted);
+ margin-top:20px;
+}
+.pager button{
+ display:grid;
+ place-items:center;
+ width:44px;
+ height:44px;
+ border-radius:999px;
+ border:1px solid var(--divider);
+ background:transparent;
+ color:var(--ink);
+ transition:background-color 180ms var(--ease),border-color 180ms var(--ease);
+}
+.pager button:hover:not(:disabled){border-color:var(--pine);background:rgba(53,45,38,.05)}
+.pager button:disabled{opacity:.32;cursor:default}
+
+@media(max-width:820px){
+ #filters{margin:16px calc(-1 * var(--gutter-x)) 20px;padding-inline:var(--gutter-x)}
+ #tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}
+ #tiles .choose span{aspect-ratio:1}
+ #tiles .choose img{width:62%;margin-top:8%}
+ #tiles .motifName{font-size:14px;min-height:2.6em}
+ .collection .row{flex-wrap:wrap;gap:8px}
+}
+
+/* 8. INSPIRATION (#inspiration — "Vad vill du märka?") — Product photos & clean descenders */
+#inspiration{
+ background:var(--tile);
+ text-align:left;
+}
+
+#looks{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:24px;
+ margin-top:24px;
+}
+#looks .lookCard{
+ display:flex;
+ flex-direction:column;
+ text-align:left;
+ width:100%;
+ padding:0;
+}
+#looks .lookStage{
+ display:grid;
+ place-items:center;
+ position:relative;
+ width:100%;
+ aspect-ratio:4/3;
+ border-radius:var(--r-card);
+ overflow:hidden;
+ padding:12%;
+ margin-bottom:0;
+ transition:transform 180ms var(--ease);
+}
+/* Quiet, tactile material surfaces — no glossy AI mockups */
+#looks .lookStage{background:var(--bg);box-shadow:var(--card-shadow)}
+#looks .lookTitle{
+ display:block;
+ overflow:visible;
+ border-radius:0;
+ margin:12px 0 0;
+ font:500 var(--t-h3)/1.2 Boska,Georgia,serif;
+ letter-spacing:-.01em;
+}
+#looks .lookCard:hover .lookTitle{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+@media(max-width:820px){
+ #looks{grid-template-columns:1fr;gap:28px;margin-top:24px}
+ #looks .lookStage{aspect-ratio:4/3}
+}
+
+/* 9. TRY WITH A NAME (.try) */
+.try{
+ background:var(--tile);
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ align-items:center;
+ gap:48px;
+}
+.try h2 label{display:block;font:inherit;margin:0 0 24px;color:inherit;cursor:text}
+#quick{
+ max-width:385px;
+ width:100%;
+ height:48px;
+ background:#fff;
+ border-radius:var(--r-control);
+ border:1px solid var(--field-border);
+ padding:0 16px;
+ font:400 var(--t-body)/1 Switzer,Arial,sans-serif;
+ color:var(--ink);
+}
+#quick::placeholder,#studio input::placeholder{color:var(--placeholder);opacity:1}
+#trio{gap:24px}
+@media(max-width:820px){
+ .try{grid-template-columns:1fr;gap:32px}
+ #quick{max-width:none}
+}
+
+/* 10. GUIDE (#guide — "Så får du lappen att sitta") — Care label photos + Switzer 16/500 steps */
+.guide .split{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:48px;
+ align-items:center;
+}
+.guide .laundry{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:16px;
+}
+.guide .laundry img{
+ display:block;
+ width:100%;
+ height:auto;
+ aspect-ratio:4/5;
+ object-fit:cover;
+ border-radius:var(--r-card);
+}
+@media(max-width:820px){
+ .guide .laundry{gap:8px}
+}
+.guide .steps{list-style:decimal;padding-left:20px;margin:24px 0}
+.guide .steps li{margin:0;padding-left:8px;max-width:48ch;color:var(--ink);text-wrap:pretty}
+.guide .steps li+li{margin-top:12px}
+.guide .steps li::marker{font-variant-numeric:tabular-nums;color:var(--muted)}
+.guide .steps li::before{content:none}
+.guide .cta{margin-top:0}
+@media(max-width:820px){
+ .guide .split{grid-template-columns:1fr;gap:32px}
+ .guide .cta{width:100%}
+}
+
+/* 11. PERSONAL PHOTO (.personal) & FAQ (#questions) */
+.personal{
+ background:var(--tile);
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ align-items:center;
+ gap:48px;
+}
+.personal .cta{margin-top:24px}
+#sampleLabel{justify-self:center;width:min(88%,304px);aspect-ratio:30/13}
+#drop .demoArt{width:88px;height:auto;transform:none}
+#studio #drop{background:var(--tile);border-color:var(--field-border)}
+@media(max-width:820px){
+ .personal{grid-template-columns:1fr;gap:32px}
+ .personal .cta{width:100%}
+}
+
+#questions{
+ display:grid;
+ grid-template-columns:1fr 1.65fr;
+ gap:48px;
+ align-items:start;
+ background:var(--bg);
+}
+#questions details{
+ padding:16px 0;
+ border-bottom:1px solid var(--divider);
+}
+/* Remove top full-width border since surface color change separates sections */
+#questions details:first-child{border-top:0}
+#questions summary{
+ font:500 var(--t-body)/1.5 Switzer,Arial,sans-serif;
+ color:var(--ink);
+ align-items:center;
+ text-wrap:pretty;
+}
+#questions summary .ico{width:20px;height:20px;flex-basis:20px;stroke-width:1.25}
+#questions details p{
+ font:400 var(--t-body)/1.5 Switzer,Arial,sans-serif;
+ color:var(--muted);
+ padding:12px 24px 4px 0;
+}
+@media(max-width:820px){
+ #questions{grid-template-columns:1fr;gap:24px}
+}
+
+/* 12. DESIGNER (#studio) — Unified radii, fade masks, equal mobile preview tabs */
+#studio{
+ max-width:none;
+ padding:32px var(--pad-x) 72px;
+ grid-template-columns:1.04fr 1fr;
+ gap:48px;
+}
+#studio .stage .photo{
+ border-radius:var(--r-card);
+}
+#studio .stage .photo:not([data-view="3"]){background:var(--tile)}
+.stage .photo picture,.stage .photo picture img{
+ position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+}
+.stage .photo[data-view="0"] img{object-position:center 45%}
+#studio .stage .photo #preview{position:relative}
+
+.photo[data-view="0"] #preview:is(:before,:after){content:none}
+#studio #progress{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:4px;
+ padding:4px;
+ border:1px solid var(--divider);
+ border-radius:12px;
+ background:var(--tile);
+ margin-bottom:24px;
+}
+#studio #progress button{
+ padding:8px 12px;
+ border-radius:8px;
+ box-shadow:none;
+ font:400 var(--t-small)/1.2 Switzer,Arial,sans-serif;
+ color:var(--muted);
+}
+#studio #progress [aria-current=step]{
+ background:#fff;
+ color:var(--ink);
+ font-weight:500;
+ box-shadow:0 1px 4px rgba(53,45,38,.08);
+}
+
+/* Concentric nested radii: #objects (12px outer / 8px inner @ 4px pad) */
+#studio #objects{gap:8px;margin-top:12px}
+#studio #objects button{
+ padding:4px 4px 8px;
+ border-radius:12px;
+ border:1px solid transparent;
+ font:400 var(--t-small)/1.2 Switzer,Arial,sans-serif;
+}
+#studio #objects img,#studio .sampleTiny{border-radius:8px}
+#studio #objects button[aria-pressed=true]{
+ border-color:var(--pine);
+ box-shadow:inset 0 0 0 1px var(--pine);
+ background:#fff;
+ font-weight:500;
+}
+
+/* Unified labels & inputs in designer */
+#studio .names label{
+ display:flex;
+ align-items:baseline;
+ justify-content:space-between;
+ font:500 var(--t-small)/20px Switzer,Arial,sans-serif;
+ color:var(--ink);
+ margin-bottom:8px;
+}
+#studio .names label small{
+ font:400 var(--t-small)/20px Switzer,Arial,sans-serif;
+ color:var(--muted);
+}
+#studio .names input,
+#studio .find #search{
+ border:1px solid var(--field-border);
+ border-radius:var(--r-control);
+ background:#fff;
+ font:400 var(--t-body)/1 Switzer,Arial,sans-serif;
+ color:var(--ink);
+ transition:border-color 180ms var(--ease),box-shadow 180ms var(--ease);
+}
+#studio .names input:focus,
+#studio .find #search:focus,
+#quick:focus{
+ border-color:var(--pine);
+ outline:2px solid var(--focus);
+ outline-offset:2px;
+ box-shadow:none;
+}
+#studio #extra:has(#plus:not([hidden])) input{width:calc(100% - 52px);padding-right:12px}
+#studio #plus{right:0;display:grid;place-items:center}
+
+#studio #direct{
+ border-radius:var(--r-card);
+ background:var(--tile);
+ padding:16px 16px;
+}
+#studio #direct strong,#studio .packLine strong,#studio #tabs button{font-weight:500}
+#studio #direct small{font-size:var(--t-small);color:var(--muted)}
+
+#studio .tools{
+ font:400 var(--t-small)/20px Switzer,Arial,sans-serif;
+ gap:8px;
+}
+#studio #tabs{
+ border-radius:12px;
+ padding:4px;
+ gap:4px;
+}
+#studio #tabs button{
+ border-radius:8px;
+ font:500 var(--t-small)/1.3 Switzer,Arial,sans-serif;
+}
+
+/* Filter med separata bläddringsknappar */
+#studio .chipline{gap:8px;margin-top:8px}
+#studio .chipline>button{
+ display:grid;
+ place-items:center;
+ width:44px;
+ min-width:44px;
+ height:44px;
+ border-radius:var(--r-control);
+}
+#studio #chips{
+ padding:8px 4px;
+ gap:8px;
+ mask-image:none;
+ mask-image:none;
+}
+#studio #chips button{
+ border-radius:var(--r-pill);
+ border:1px solid var(--divider);
+ font:400 var(--t-small)/1 Switzer,Arial,sans-serif;
+ padding:0 16px;
+ height:44px;
+ min-height:44px;
+}
+#studio #chips [aria-pressed=true]{
+ background:var(--pine);
+ border-color:var(--pine);
+ color:#FAF8F3;
+}
+
+/* Designer motif tiles: one shared warm bg, proper hyphenation, inner selection ring */
+#studio #icons{
+ grid-template-columns:repeat(5,minmax(0,1fr));
+ gap:8px;
+}
+@media(min-width:821px) and (max-width:1100px){#studio #icons{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#studio #icons button,
+#studio #icons button:nth-child(n){
+ background:var(--tile);
+ border:1px solid transparent;
+ border-radius:var(--r-card);
+ aspect-ratio:auto;
+ justify-content:flex-start;
+ padding:8px 8px 8px;
+ gap:8px;
+ min-height:108px;
+}
+#studio #icons button[aria-pressed=true]{
+ border-color:var(--pine);
+ box-shadow:inset 0 0 0 1px var(--pine);
+ background:#fff;
+}
+#studio #icons :is(img,svg){
+ object-fit:contain;
+ width:68%;
+ height:56px;
+ max-width:60px;
+ transition:transform 180ms var(--ease);
+}
+#studio #icons button:hover img{transform:scale(1.07)}
+#studio #icons span{
+ font:400 14px/1.25 Switzer,Arial,sans-serif;
+ white-space:normal;
+ word-break:normal;
+ overflow-wrap:normal;
+ hyphens:auto;
+ -webkit-hyphens:auto;
+ display:-webkit-box;
+ -webkit-box-orient:vertical;
+ -webkit-line-clamp:2;
+ line-clamp:2;
+ overflow:hidden;
+ text-wrap:balance;
+}
+#studio .emptyMotifs{
+ grid-column:1/-1;
+ padding:28px 16px;
+ text-align:center;
+ background:var(--tile);
+ border-radius:var(--r-card);
+}
+#studio .emptyMotifs p{margin:0 auto 12px;color:var(--muted)}
+#studio .clearSearch{
+ text-decoration:underline;
+ text-underline-offset:4px;
+ font:500 var(--t-small)/1.4 Switzer,Arial,sans-serif;
+ color:var(--ink);
+}
+
+#studio #colors{grid-template-columns:repeat(7,minmax(44px,1fr));gap:8px}
+#studio #colors button{width:44px;max-width:none}
+#studio #textures{grid-template-columns:repeat(6,minmax(44px,1fr));gap:8px}
+@media(max-width:410px){#studio #colors{grid-template-columns:repeat(6,minmax(44px,1fr))}}
+@media(max-width:350px){#studio #colors,#studio #textures{grid-template-columns:repeat(5,minmax(44px,1fr))}}
+
+/* Designer sticky dock: 16px side padding */
+#studio #dock{
+ position:sticky;
+ bottom:0;
+ padding:12px 16px 16px;
+ margin-inline:-16px;
+ background:var(--bg);
+ border-top:1px solid var(--divider);
+}
+#studio #dock:before{content:none}
+#studio #dock .cta{margin-top:0}
+
+@media(max-width:820px){
+ #studio{
+  padding:20px var(--gutter-x) 48px;
+  grid-template-columns:1fr;
+  gap:24px;
+ }
+ #studio .stage .photo{height:200px;overflow:clip}
+
+
+
+
+
+
+ /* Align stage, objects & work cleanly to the 20px mobile gutter */
+ #studio .stage{padding:0 0 8px;margin:0;border:0;background:var(--bg)}
+ #studio .work{padding:0}
+ /* Equal 4-column tabs on mobile with 4px gap — "Lapp" never turns into a circle */
+ #studio #objects{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:4px;
+  padding:4px;
+  background:var(--tile);
+  border:1px solid var(--divider);
+  border-radius:12px;
+  margin:12px 0 0;
+ }
+ #studio #objects button{
+  width:100%;
+  min-width:0;
+  padding:0 4px;
+  height:44px;
+  border-radius:8px;
+  font-size:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+ }
+ #studio #objects button[aria-pressed=true]{
+  background:var(--pine);
+  color:#FAF8F3;
+  border-color:var(--pine);
+  box-shadow:none;
+ }
+ #studio #icons{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #studio input,#studio button{scroll-margin-block:270px 90px}
+ #studio #objects button,#studio #progress button,#studio #dock button{scroll-margin-block:0}
+}
+@media(max-width:382px){
+ #studio #icons{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-height:580px){#studio .stage{position:relative}}
+
+/* 13. CART DRAWER (#purchase) — 2-line metadata, unified divider & buttons */
+#purchase.drawerBuy .topBuy{border-bottom:1px solid var(--divider)}
+#purchase.drawerBuy .baseBuy{border-top:1px solid var(--divider)}
+#purchase.drawerBuy .itemBuy{border-bottom:1px solid var(--divider)}
+#purchase.drawerBuy .pair{font-size:var(--t-body);font-weight:500;color:var(--ink);align-items:baseline}
+#purchase.drawerBuy .pair b{font-weight:500}
+#purchase.drawerBuy .itemBuy>div:last-child,
+.drawerBuy .itemBuy .pair span:first-child{min-width:0}
+.drawerBuy .itemBuy .pair span:last-child{white-space:nowrap}
+#purchase.drawerBuy .basketName{display:block;font:500 var(--t-body)/1.35 Switzer,Arial,sans-serif;color:var(--ink)}
+#purchase.drawerBuy .basketSpec{
+ display:flex;
+ flex-direction:column;
+ gap:4px;
+ margin-top:4px;
+ font:400 var(--t-small)/1.4 Switzer,Arial,sans-serif;
+ color:var(--muted);
+}
+#purchase.drawerBuy .feedbackBuy{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ border-radius:var(--r-control);
+ background:var(--tile);
+ color:var(--ink);
+ font-size:var(--t-small);
+}
+#purchase.drawerBuy .quiet{font-size:var(--t-small);color:var(--pine);opacity:1}
+#purchase.drawerBuy .cta{width:100%;margin-bottom:8px}
+#purchase.drawerBuy .moreBuy{width:100%}
+#purchase.drawerBuy .sampleBuy{
+ border-radius:12px;
+ background:var(--tile);
+}
+#purchase.drawerBuy .emptyBuy p{margin:12px auto 0;text-wrap:pretty}
+#purchase.drawerBuy .xBuy{display:grid;place-items:center}
+
+/* Custom upload panel spacing */
+#studio #customSettings .choices{margin-block:8px}
+#studio #pan{display:grid;gap:8px}
+#studio #customPanel #thumb{height:auto}
+#studio #motifpanel .tools{margin-top:0}
+#studio #star{display:inline-flex;align-items:center;gap:8px}
+#studio #star[aria-pressed=true] .ico-heart{fill:#B44346;stroke:#B44346}
+
+/* 14. REDUCED MOTION — Whole storefront */
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{
+  animation-duration:0.01ms !important;
+  animation-iteration-count:1 !important;
+  transition-duration:0.01ms !important;
+  scroll-behavior:auto !important;
+ }
+}
+
+/* Gemensamma mått för butikens komponenter */
+:root{font-variant-numeric:tabular-nums}
+:is(#home,#studio,header,.tuwieFoot,#purchase,#modal) .ico{
+ width:24px;height:24px;flex:0 0 24px;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;
+}
+:is(.cta,.backBuy,#see,.moreBuy,.linkIcon) .ico{position:relative;top:1px}
+#home .cta,#studio #dock .cta,#purchase .cta{gap:12px;justify-content:center}
+#home .personal p{margin:12px 0 0;line-height:1.5;max-width:65ch;text-wrap:pretty}
+#home .personal .cta{margin-top:24px}
+#home h2,#studio h1,#purchase h2,.tuwieFoot h2{text-wrap:balance}
+
+#home #looks{margin-top:24px;gap:24px}
+#home #trio{margin:0;gap:16px}
+#home #trio button{width:min(88%,304px);aspect-ratio:30/13;border-radius:12px;padding:0}
+#home #trio button:hover .label{filter:drop-shadow(0 2px 6px rgba(0,0,0,.12))}
+#home .label,#purchase .label,#studio #flat .label{filter:drop-shadow(0 2px 6px rgba(0,0,0,.06))}
+#home #tiles .choose img,#studio #icons img{aspect-ratio:1;object-fit:contain}
+#home #tiles .choose span{box-shadow:var(--card-shadow);border-radius:12px}
+#home #tiles .motifName{font:400 14px/20px Switzer,Arial,sans-serif;min-height:40px;overflow-wrap:anywhere;padding-top:2px}
+#home #tiles{grid-auto-rows:minmax(0,1fr)}
+#home #filters{gap:8px;min-height:44px}
+#questions summary{display:flex;justify-content:space-between;align-items:center;gap:16px}
+#questions details[open] summary .ico path:last-child{display:none}
+#questions summary:after,.strip:before,.strip:after{content:none}
+#studio .stage .photo[data-view="3"],#studio .sampleTiny{background:var(--tile)}
+#studio #objects img{aspect-ratio:2;object-fit:cover}
+#studio .stage #preview .label{filter:drop-shadow(0 2px 6px rgba(0,0,0,.06))}
+#studio #progress,#studio #tabs{padding:4px;border-radius:12px}
+#studio :is(#progress,#tabs) button{border-radius:8px;min-height:44px}
+#studio #tabs button[aria-pressed=true],#studio #progress button[aria-current=step]{box-shadow:var(--card-shadow)}
+#studio #chips button{font-size:14px}
+#studio #direct{padding:16px}
+#studio .names input{height:48px}
+#studio .bundle{border-radius:12px;padding:12px;gap:8px;min-height:52px;font-size:16px}
+#studio .bundle b,#studio #direct strong,#studio #directCount{white-space:nowrap}
+#studio #icons button{border-radius:12px}
+#studio #icons button span{font-size:14px;line-height:1.25}
+#studio #icons button img{max-width:100%}
+#studio #objects button{font-size:14px}
+#studio #tabs .ico{margin-inline:auto}
+#studio #dock .cta{font:500 16px/1 Switzer,Arial,sans-serif}
+#studio #dock #add{white-space:normal;text-wrap:balance}
+#studio .work,#studio .stage,#studio #creative{min-width:0}
+.tuwieFoot .footIcons img{object-fit:contain;aspect-ratio:44/28}
+.tuwieFoot :is(a,button):not(.footSignature){display:inline-flex;align-items:center;gap:8px;text-align:left}
+#consentBox .actions button,.policyBox .cta{border-radius:10px;font:500 16px/1.25 Switzer,Arial,sans-serif;min-height:52px}
+#consentBox .actions{grid-template-columns:repeat(auto-fit,minmax(min(100%,148px),1fr))}
+#consentBox a{display:inline-flex;min-height:44px;align-items:center}
+#consentBox #preferences label{min-height:44px}
+@media(min-width:600px) and (max-width:820px){
+ #home #looks{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+ #home .lookStage{padding:8%}
+ #home .guide .split{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:24px}
+ #home .try,#home .personal{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+}
+@media(max-width:820px){
+ #studio #objects button{padding-inline:0}
+ #studio .stage .photo{height:clamp(168px,24svh,240px)}
+ #studio #tabs button{padding-inline:0}
+ #studio .bundle{font-size:14px}
+ #studio #dock #add{padding-inline:12px}
+}
+@media(max-width:599px){
+ #home #looks{gap:24px}
+ #home .lookStage{aspect-ratio:5/3;padding:8%}
+ #studio #icons{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:382px){
+ #studio #objects{gap:0}
+ #studio #tabs{gap:0}
+}
+
+/* Interaktion, fokus och läsbarhet */
+.pair b,#studio #directPrice,#studio .bundle b{white-space:nowrap}
+#studio #dock #add{white-space:nowrap}
+#studio #dock{box-shadow:none}
+#studio .stage #preview{isolation:isolate}
+#studio #tabs button,#studio #objects button{overflow-wrap:normal}
+#home #questions a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;overflow-wrap:anywhere;text-underline-offset:4px}
+#purchase .approval{padding:12px}
+#purchase #finishBuy{white-space:normal;text-wrap:balance}
+#purchase .headingBuy .quiet{font-size:14px}
+#purchase .pair,.sumBuy{font-variant-numeric:tabular-nums}
+#purchase .mastBuy .word{max-width:22vw}
+#purchase .baseBuy{background:var(--bg)}
+#home #tiles .choose,#studio #icons button{align-self:start}
+#home #tiles:has(.choose){min-height:0}
+#home #tiles .choose img{object-position:center}
+#studio #icons button{min-height:112px}
+#studio #icons button span{max-width:100%;overflow-wrap:anywhere;text-wrap:balance}
+#studio #icons button img{max-height:56px}
+#studio #tabs button svg:not(.label),#studio .tools button svg{width:24px;height:24px;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#studio #colors button,#studio #textures button{min-height:44px}
+#studio .tools button,.tuwieFoot .footIntro a{display:inline-flex;align-items:center;gap:8px}
+#home :is(.cta,#see) .ico,#studio #dock .cta .ico{margin:0}
+#home .cta:hover .ico,#studio .cta:hover .ico,#purchase .cta:hover .ico{transform:none}
+#studio #tabs,#studio #progress,#studio #objects,#home .try{background-color:var(--tile)}
+@media(min-width:821px){#studio #objects{background-color:transparent}}
+#studio .stage .photo[data-view="3"] #preview{transform:none}
+#home #filters button,#studio #chips button{border-radius:999px}
+#studio #fonts button,#studio .choices button,#studio #drop{border-radius:10px}
+#home #tiles>div:has(.heart:hover) .heart{color:var(--pine)}
+#studio #progress b{font-size:14px;font-weight:500;width:24px;height:24px}
+#studio .names{align-items:start}
+#studio :is(.legend,#fullNote,#notice),#studio .tools button,#studio #line2,#studio #name{line-height:1.5}
+#studio #icons button[aria-pressed=true],#studio #textures button[aria-pressed=true]{border-color:var(--pine)}
+@media(min-width:821px) and (max-width:1100px){
+ #studio{grid-template-columns:1fr 1fr;gap:24px}
+ #studio #colors,#studio #textures{grid-template-columns:repeat(auto-fit,minmax(44px,1fr))}
+ #studio #dock #add{padding-inline:8px}
+ #studio #dock #flat{display:none}
+ #studio #tabs button{padding-inline:0}
+ #studio .names{grid-template-columns:1fr}
+ #studio #icons{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:no-preference){
+ :where(body) :is(button,a,summary,input,select,.ico,.pickBuy,.bundle,.approval){
+  transition:background-color 180ms ease-out,color 180ms ease-out,border-color 180ms ease-out,opacity 180ms ease-out,transform 180ms ease-out;
+ }
+}
+@media(hover:hover){
+ :is(a,button,summary):not(.cta,.logo,.word,.footSignature):not(:disabled):hover{opacity:.82}
+ :is(input,select,.pickBuy,.bundle,.approval):not(:disabled):hover{border-color:var(--pine)}
+}
+:is(button,a,summary,select,input):not(:disabled):active{opacity:.82}
+:is(#home,#studio,#purchase,#modal) .cta:not(:disabled):active{background:#28211C;transform:scale(.97);opacity:1}
+:is(button,input,select):disabled{cursor:not-allowed;opacity:.48;pointer-events:none}
+body :is(button,a,summary,select,input):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* Behåll fokusmarkeringen innanför de rullbara filterraderna. */
+#home #filters button:focus-visible,#studio #chips button:focus-visible{outline-offset:-4px}
+#home #filters button[aria-pressed=true]:focus-visible,#studio #chips button[aria-pressed=true]:focus-visible{outline-color:var(--bg)}
+
+/* Typskalan gäller även de paneler som öppnas efter ett val. */
+#studio #direct,#studio #side button{font-size:var(--t-body)}
+#studio #typepanel #fonts button{font-weight:500}
+#studio #typepanel #fonts button span,#studio #drop strong{font-size:var(--t-h3);font-weight:500}
+#studio #customPanel small,#studio #pack .pre,#studio .packDetails p{font-size:var(--t-small);line-height:1.5}
+#studio .packDetails{padding:24px;background:var(--tile)}
+#studio .packLine{font-size:var(--t-lead);line-height:1.5}
+@media(max-width:820px){
+ #studio .packDetails{padding:16px}
+}
+
+/* Scale the sticker with the cover image, including the cropped axis.
+   Estimated references: 240 mm backpack, 70 mm bottle, 12 mm snap. */
+#studio .stage .photo{container-type:size}
+#studio .stage .photo #preview{max-width:none;transition:none}
+#studio .stage .photo[data-view="0"] img{object-position:center 42%}
+#studio .stage .photo[data-view="0"] #preview{width:max(12cqw,9.6cqh);transform:translateY(-28%)}
+#studio .stage .photo[data-view="1"] img{object-position:center 50%}
+#studio .stage .photo[data-view="1"] #preview{width:max(14.5cqw,14.5cqh);transform:translate(-50%,12%)}
+#studio .stage .photo[data-view="2"] img{object-position:center 50%}
+#studio .stage .photo[data-view="2"] #preview{width:max(13.4cqw,13.4cqh);transform:rotate(4deg)}
+#studio .photo:not([data-view="3"]) #preview .label{filter:drop-shadow(0 1px 1px #28170735)}
+#studio .stage .photo[data-view="3"]{background:var(--tile)}
+#studio .stage .photo[data-view="3"] #preview{width:min(50cqw,93cqh,264px);transform:none}
+.scaleCaption{display:none;position:absolute;bottom:16px;inset-inline:0;text-align:center;color:var(--muted);font:400 14px/1.5 Switzer,Arial,sans-serif}
+.photo[data-view="3"] .scaleCaption{display:block}
+#studio .surfaceNote{display:none;margin:0;padding:12px;text-align:center;font-size:14px;line-height:1.5;color:var(--ink);text-wrap:balance}
+#studio .photo[data-view="0"] ~ .surfaceNote{display:block}
+#objects .miniScene{display:grid;place-items:center;height:clamp(48px,5vw,86px);width:100%;border-radius:8px;background:var(--tile)}
+#objects .miniLabel{width:53%}
+#objects .miniLabel .label{filter:none}
+@media(max-width:820px){
+ #studio:has(.photo[data-view="0"]) .work :is(input,button){scroll-margin-top:330px}
+ #objects .miniScene{display:none}
+ .scaleCaption{bottom:8px}
+}
+.sheetExample{width:100%;max-width:360px;aspect-ratio:210/148;box-shadow:var(--card-shadow)}
+.sheetExample>svg,.photoSheet>svg{display:block;width:100%;height:auto}
+#packSheet{margin:24px auto}
+#questions .sheetExample{margin:12px 0 20px}
+#home #looks .lookStage{padding:0;aspect-ratio:4/5}
+#looks .lookPhoto,#looks .photoSheet{position:absolute;margin:0;border-radius:0}
+#looks .lookPhoto{inset:0}
+#home #looks .lookPhoto img{display:block;width:100%;height:100%;object-fit:cover;transform:none}
+#looks .lookPhoto.lifestyle{transform:scale(1.7);transform-origin:98% 97%}
+/* Inpassning mot arkets fyra hörn i fotot på 1080 × 1350 px. */
+#looks .photoSheet{
+ left:48.6%;
+ top:60.96%;
+ width:46.5%;
+ transform-origin:top left;
+ transform:rotate(6.5deg);
+ filter:brightness(.91);
+}
+#studio #rowTools .legend{margin-top:24px}
+#studio #inks button{border-radius:999px}
+#studio .typeRow button{min-height:44px}
+#studio #textScale{min-height:44px}
+#studio #scaleHint,#studio #inkHint{font-size:14px}

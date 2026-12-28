@@ -157,8 +157,8 @@ return '<svg class="label" role="img" aria-label="Namnlapp" viewBox="0 0 '+w+' 1
 for(const el of document.querySelectorAll('input[name=packs]'))el.onchange=()=>{state.packs=Number(el.value);draw()}
 function draw(){
 for(const el of document.querySelectorAll('input[name=packs]'))el.checked=Number(el.value)===packs(state)
-$('directPrice').textContent=price(state).replace(' kr','\u00a0kr')
-document.querySelector('.bundle b').textContent=addedPrice(1,packCount()-(edit<0?0:packs(cart[edit])))+'\u00a0kr'
+$('directPrice').textContent=price(state)
+document.querySelector('.bundle b').textContent=addedPrice(1,packCount()-(edit<0?0:packs(cart[edit])))+' kr'
 $('directCount').textContent=packs(state)*135+' namnlappar'
 
 refreshText()
@@ -171,6 +171,7 @@ if(key==='sizes'){b.innerHTML=v+'<small>'+measures[i]+'</small>';b.setAttribute(
 if(key==='qty'){b.innerHTML=v+' st<small>'+prices[i]+' kr</small>';b.setAttribute('aria-label',v+' st för '+prices[i]+' kr')}
 if(key==='colors'){b.style.setProperty('--swatch',palette[i]);b.textContent=''}
 if(key==='icons')b.innerHTML=i!==6?icon(i):'∅'
+if(key==='fonts')b.style.fontFamily=font[i]
 b.onclick=()=>{change({[key]:i})};$(key).append(b)
 })
 function nameError(message){
@@ -191,9 +192,9 @@ state.packs=packs(state);let old=cart.slice();if(edit<0)cart.push({...state});el
 function removeItem(i){cart.splice(i,1);if(edit===i)edit=-1;else if(edit>i)edit--;save();draw();show('cart')}
 function show(page,message){
 if(page==='cart')return window.openBasket(message)
-const pages={
-how:'<h2>Så funkar det</h2><p>Skriv namnet du vill ha på lappen. Välj färg, motiv och typsnitt. På ryggsäcken ser du direkt hur din design ser ut.</p><p>Varje paket innehåller 135 lappar för 199 kr. Två paket kostar 349 kr. Lägg flera förslag i varukorgen för att jämföra dem.</p>',
-faq:'<h2>Vanliga frågor</h2><details open><summary>Kan jag beställa?</summary><p>'+(selling?'Du betalar med kort hos Stripe.':'Prova gärna testkassan. Inga pengar dras och inga lappar skickas.')+'</p></details><details><summary>Hur stora är lapparna?</summary><p>Varje lapp är 30 × 13 mm. Ett paket med 135 lappar kostar 199 kr och två kostar 349 kr inklusive brevfrakt i Sverige.</p></details><details><summary>Var sparas namnen?</summary><p>Varukorgen sparas lokalt. Läs mer under Integritet i sidfoten.</p></details>',
+const pages={menu:'<h2>Meny</h2><p><a href="#motiv" onclick="this.closest(\'dialog\').close()">Motiv</a></p><p><a href="#inspiration" onclick="this.closest(\'dialog\').close()">Inspiration</a></p><p><a href="#egen" onclick="this.closest(\'dialog\').close()">Egen bild</a></p><p><a href="#design" onclick="$(\'modal\').close()">Namnlappar</a></p><p><button onclick="show(\'how\')">Så funkar det</button></p><button onclick="show(\'faq\')">Vanliga frågor</button>',
+how:'<h2>Så funkar det</h2><p>Skriv namnet du vill ha på lappen. Välj färg, motiv och typsnitt. På ryggsäcken ser du direkt hur din design ser ut.</p><p>Varje paket innehåller 135 lappar för 199 kr. Två paket kostar 349 kr. Lägg flera förslag i varukorgen för att jämföra dem.</p>',
+faq:'<h2>Vanliga frågor</h2><details open><summary>Kan jag beställa?</summary><p>'+(selling?'Du betalar med kort hos Stripe.':'Prova gärna testkassan. Inga pengar dras och inga lappar skickas.')+'</p></details><details><summary>Hur stora är lapparna?</summary><p>Varje lapp är 30 × 13 mm. Ett paket med 135 lappar kostar 199 kr och två kostar 349 kr inklusive brevfrakt i Sverige.</p></details><details><summary>Var sparas namnen?</summary><p>Varukorgen sparas lokalt. Läs mer under Integritet i sidfoten.</p></details>',
 }
 $('content').innerHTML=pages[page]
 if(message){let note=document.createElement('p');note.className='saved';note.setAttribute('role','status');note.textContent=message;$('content').querySelector('h2').after(note)}
@@ -223,6 +224,11 @@ const compact=matchMedia('(max-width:820px)')
 function initialView(){if(!pickedView)object(3)}
 compact.addEventListener('change',initialView)
 initialView()
+$('mobile').onclick=()=>{
+ $('content').innerHTML='<h2>Meny</h2><nav><a href="#design">Namnlappar</a><a href="#motiv">Motiv</a><a href="#inspiration">Inspiration</a><a href="#egen">Egen bild</a><a href="#guide">Så funkar det</a><a href="#questions">Vanliga frågor</a></nav>'
+ $('content').querySelector('nav').onclick=()=>$('modal').close()
+ $('modal').showModal();$('modal').scrollTop=0
+}
 
 Promise.allSettled([document.fonts.ready,...font.slice(3).map(face=>document.fonts.load("600 52px "+face))]).then(()=>{draw();document.querySelectorAll('article .label').forEach((el,i)=>{if(cart[i])el.outerHTML=label(cart[i])})})
 let page=0,historyList=[],favorites=[],onlyFav=false,active=0
@@ -287,7 +293,7 @@ $('textures').replaceChildren()
 activePatterns.forEach(i=>{
 if(i===26&&!state.photo&&state.icons===6)return
 const v=patterns[i]
-let b=document.createElement('button');b.title=v;b.setAttribute('aria-label',v);b.setAttribute('aria-pressed',(state.pattern||0)===i);b.innerHTML='<svg viewBox="0 0 56 40">'+bg({...state,pattern:i},56,40,0,true)+'</svg>';b.onclick=()=>change({pattern:i});$('textures').append(b)
+let b=document.createElement('button');b.title=v;b.setAttribute('aria-label',v);b.setAttribute('aria-pressed',(state.pattern||0)===i);b.innerHTML='<svg viewBox="0 0 56 40">'+bg({...state,pattern:i},56,40,6,true)+'</svg>';b.onclick=()=>change({pattern:i});$('textures').append(b)
 })
 $('colorname').textContent='Färg · '+options.colors[state.colors];$('patternname').textContent='Bakgrund · '+patterns[state.pattern||0]
 $('scale').hidden=!state.pattern||state.pattern>=27;$('tile').value=state.tile||32

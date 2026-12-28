@@ -1,12 +1,13 @@
 function softHyphen(s){return s.replace(/Regnbågsenhörning/g,'Regnbågs\u00ADenhörning').replace(/Blomsterälva/g,'Blomster\u00ADälva').replace(/Tyrannosaurus/g,'Tyranno\u00ADsaurus').replace(/tyrannosaurus/g,'tyranno\u00ADsaurus').replace(/Leopardunge/g,'Leopard\u00ADunge').replace(/Rosettnalle/g,'Rosett\u00ADnalle').replace(/Goldenvalp/g,'Golden\u00ADvalp').replace(/Fjärilsflicka/g,'Fjärils\u00ADflicka').replace(/Brandbil/g,'Brand\u00ADbil').replace(/Grävmaskin/g,'Gräv\u00ADmaskin')}
 const starter=(icons,colors=0,name='Alma Lind')=>({name,icons,colors,fonts:0,sizes:0,qty:0,pattern:0})
+$('fox').innerHTML=label(starter(motifId(455)))
+$('fox').onclick=()=>design(starter(motifId(455)))
 let segment='Utvalda',offset=0
 function loveOpen(){
  if(location.hash==='#design'){tab(0);if(!onlyFav)$('faves').click();$('faves').scrollIntoView({block:'center'});return}
  segment='Favoriter';offset=0;paint();location.hash='motiv';$('motiv').scrollIntoView()
 }
-$('love').onclick=e=>{e.preventDefault();loveOpen()}
-$('bag').onclick=e=>{e.preventDefault();show('cart')}
+$('love').onclick=loveOpen
 $('see').onclick=()=>{tab(0);category='Alla motiv';onlyFav=false;page=0;$('search').value='';gallery()}
 const countM=matchMedia('(max-width:820px)'),midM=matchMedia('(max-width:1000px)')
 function paint(){
@@ -16,11 +17,6 @@ function paint(){
  $('filters').replaceChildren()
  for(let item of ['Utvalda','Alla',...groupNames,'Favoriter']){
  const el=document.createElement('button');el.textContent=item;el.setAttribute('aria-pressed',segment===item);el.onclick=()=>{segment=item;offset=0;paint()};$('filters').append(el)}
- // Se till att även den sista fliken syns när favoriter öppnas från menyn.
- const bar=$('filters'),selected=bar.querySelector('[aria-pressed=true]')
- const edge=bar.getBoundingClientRect(),item=selected.getBoundingClientRect()
- if(item.right>edge.right-16)bar.scrollLeft+=item.right-edge.right+16
- else if(item.left<edge.left)bar.scrollLeft+=item.left-edge.left-16
  $('tiles').replaceChildren()
  items.slice(offset,offset+n).forEach((i,j)=>{
  let part=document.createElement('div')
@@ -28,7 +24,7 @@ function paint(){
  part.firstChild.onclick=()=>design(starter(i,[0,1,2,4,8,0][j],$('quick').value.trim()||'Alma Lind'))
  part.lastChild.onclick=()=>{toggleFavorite(i);paint()}
  $('tiles').append(part)})
- if(!items.length)$('tiles').innerHTML='<p>Tryck på hjärtat vid ett motiv så hittar du det här.</p><button class="link" onclick="segment=\'Utvalda\';paint()">Utforska motiv</button>'
+ if(!items.length)$('tiles').innerHTML='<p>Tryck på hjärtat vid ett motiv så hittar du det här.</p><button class="cta" onclick="segment=\'Utvalda\';paint()">Utforska motiv</button>'
  $('collectionPage').textContent=(1+offset/n)+' / '+Math.ceil(items.length/n)
  $('earlier').disabled=!offset;$('later').disabled=offset+n>=items.length
  $('collectionPage').parentNode.hidden=items.length<=n
@@ -56,16 +52,13 @@ lookSpecs.forEach(({text,image,file,col,scene,name})=>{
  let b=document.createElement('button')
  b.className='lookCard'
  const sample=starter(motifId(file),col,name)
- b.innerHTML=`<span class="lookStage"><span class="lookPhoto ${image}"><img loading="lazy" decoding="async" width="1080" height="1350" src="original/${image}.webp" alt=""></span></span><span class="lookTitle">${text}</span>`
+ const sheet=image==='lifestyle'?'<span class="photoSheet">'+sheetPreview(sample,'elsaArt')+'</span>':''
+ b.innerHTML=`<span class="lookStage"><span class="lookPhoto ${image}"><img loading="lazy" decoding="async" width="1080" height="1350" src="original/${image}.webp" alt="">${sheet}</span></span><span class="lookTitle">${text}</span>`
  b.onclick=()=>{design({...sample,name:$('quick').value.trim()||name});pickedView=true;object(scene)}
  $('looks').append(b)
 })
 function renderExamples(){
- const example=$('sampleLabel')
- example.innerHTML=label(starter(motifId(455),0,'Agnes'))
- // Behåll samma utrymme för kundens bild som på en riktig lapp.
- example.querySelector('image').outerHTML='<path d="M22 32h20 M32 22v20" stroke="currentColor" stroke-width="1.25"/>'
-
+ $('sampleLabel').innerHTML=label(starter(motifId(455),0,'Agnes'))
  $('sampleSheet').innerHTML=sheetPreview(starter(motifId(448),1,'Alma'),'almaArt')
  compareNames()
 }
@@ -82,18 +75,4 @@ function compareNames(){
 }
 $('quick').oninput=compareNames
 paint();renderExamples();route()
-
-// Länkarna i sidhuvudet på villkorssidorna öppnar butiken i rätt vy.
-if(location.hash==='#favoriter')loveOpen()
-if(location.hash==='#varukorg'){
- history.replaceState(null,'',location.pathname+location.search)
- window.addEventListener('DOMContentLoaded',()=>show('cart'),{once:true})
-}
-
-const filterBar=$('filters')
-function filterEdge(){
- filterBar.classList.toggle('more',filterBar.scrollLeft+filterBar.clientWidth+1<filterBar.scrollWidth)
-}
-filterBar.addEventListener('scroll',filterEdge,{passive:true})
-new ResizeObserver(filterEdge).observe(filterBar)
 document.fonts.ready.then(renderExamples)

@@ -8,7 +8,7 @@
  const fragment=document.createDocumentFragment()
  for(const [title,copy] of rows){
   const h=document.createElement('h2'),p=document.createElement('p')
-  h.textContent=title;p.textContent=copy.replace(/(\d) kr\b/g,'$1\u00a0kr');fragment.append(h,p)
+  h.textContent=title;p.textContent=copy;fragment.append(h,p)
  }
  box.replaceChildren(fragment)
 }

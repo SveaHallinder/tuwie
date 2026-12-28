@@ -1,159 +1,140 @@
-#home > section:not(.coast) { margin: var(--section) var(--gutter) 0; scroll-margin-top: 32px }
-.coast { display: grid; grid-template-columns: 41% 59%; align-items: center }
-.intro { padding: 48px 24px 48px var(--gutter) }
-.intro h1 { margin-bottom: 16px }
-.intro .cta { margin: 32px 0 12px }
-.packPrices { color: var(--secondary); font-size: 14px; white-space: nowrap }
-.campaign { height: clamp(480px, 44vw, 78svh); align-self: stretch }
-.campaign img { width: 100%; height: 100%; object-fit: cover; object-position: 55% 50% }
-.careBar {
-  list-style: none;
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  margin: 32px var(--gutter) 0;
-  font-size: 14px;
+.strip{display:flex;justify-content:center;align-items:center;gap:16px;background:#352d26;color:white;padding:8px;font-size:12px}
+.strip i{height:3px;width:3px;border-radius:999px;background:#fff9}
+.strip a:hover{color:white;text-decoration:underline}
+header{height:83px;padding:0 4%}header nav{gap:clamp(16px,2vw,34px)}#love{display:grid;place-items:center}
+.logo{font-size:38px}
+.coast{position:relative;display:grid;align-items:center;min-height:clamp(485px,40vw,830px);overflow:hidden;background:#eae3d7}
+.campaign,.campaign>img,.campaign:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:67% 46%}
+.campaign:after{content:'';background:linear-gradient(90deg,#f3efe7c9,#f3efe781 31%,transparent 54%);pointer-events:none}
+#fox{position:absolute;bottom:10%;right:6%;width:clamp(170px,17vw,310px);transform:rotate(-8deg);transition:transform .35s;z-index:1;filter:drop-shadow(0 6px 6px #371b0c40)}
+#fox:hover{transform:rotate(-3deg) scale(1.05)}
+.intro{position:relative;width:fit-content;padding:3vw 0 3vw 7vw}
+.intro h1{font:400 clamp(54px,5.75vw,115px)/1.04 Boska,Georgia,serif;margin-left:-.04em}
+.intro em,.try em{font:inherit;}
+.intro p{font-size:clamp(16px,1.3vw,23px);line-height:1.45;color:inherit;margin:20px 0 24px}
+.intro .cta{gap:32px;background:var(--pine);padding:12px 28px}.intro .cta:hover{background:#554537}
+.intro .cta span{font-size:21px}.intro small{display:block;font-size:12px;margin:12px 0 0}
+.proofs{padding:21px 4%;background:#f3efe7}.proofs div{font-size:14px}
+.collection,#inspiration,.try,footer{padding:clamp(44px,5vw,95px) 5%}
+.row,.pager,#filters{display:flex;align-items:center;gap:16px}
+.row{justify-content:space-between}.row a{font-size:14px;border-bottom:1px solid}
+#filters{margin:24px 0;gap:8px;overflow:auto;scrollbar-width:none}
+#filters button{padding:8px 16px;border-radius:12px;border:1px solid var(--line);font-size:14px}
+#filters button[aria-pressed=true],#filters button:hover{background:var(--pine);color:white}
+#tiles,#looks{display:grid;grid-template-columns:repeat(6,1fr);gap:1.2vw}
+#tiles>div{position:relative}
+.choose{width:100%;font-size:15px}
+.choose span{display:grid;place-items:center;aspect-ratio:1/1.06;background:#f2eade;border-radius:12px;margin-bottom:8px}
+.choose svg{width:64%;transition:transform .3s;overflow:visible}
+#tiles>div:nth-child(2) span{background:#f6e5e3}
+#tiles>div:nth-child(3) span{background:#eae3d7}
+#tiles>div:nth-child(4) span{background:#ece8f2}
+#tiles>div:nth-child(5) span{background:#dfebe2}
+#tiles>div:nth-child(6) span{background:#f7ecd5}
+.choose:hover svg{transform:scale(1.08) rotate(-4deg)}
+.heart{display:grid;place-items:center;width:42px;height:42px;position:absolute;right:0;top:0}
+.heart svg{width:18px}.heart[aria-pressed=true] svg{fill:#b44346;stroke:#b44346}
+#tiles>p{grid-column:1/-1}#tiles>.cta{grid-column:1/-1;justify-self:start}
+.pager{justify-content:center;font-size:13px;margin-top:24px}
+.pager button{border:1px solid var(--line);border-radius:999px;width:40px;height:40px;font-size:21px}
+.pager button:disabled{opacity:.3}
+#inspiration{background:#f2eee7;text-align:center}
+#looks{grid-template-columns:repeat(3,1fr);gap:2vw;margin-top:32px}
+#looks button{text-align:left;font:400 clamp(23px,2vw,38px) Boska,Georgia,serif}
+#looks span{display:block;overflow:hidden;border-radius:12px;margin-bottom:16px}
+#looks img{width:100%;aspect-ratio:4/4.7;object-fit:cover;display:block;transition:transform .6s}
+#looks button:hover img{transform:scale(1.04)}
+#looks i{float:right;font:20px Switzer}
+.try{background:#eae3d7;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:7%;padding-inline:10%}
+.try p{max-width:385px}.try label{display:block;font-size:14px;margin:24px 0 8px}
+#quick{max-width:385px;width:100%;background:#fff;border-radius:10px;border:1px solid #352d2633;padding:16px}
+#trio{display:grid;gap:16px;justify-items:center}
+
+
+
+#rain{display:none}.guide img{width:100%;aspect-ratio:1.15;object-fit:cover;border-radius:12px}
+.personal{background:#f2ebe1}
+footer{display:grid;grid-template-columns:2fr repeat(3,1fr);align-items:start}
+footer div{display:grid;justify-items:start;gap:8px}footer p{color:inherit}footer strong{font-weight:500;margin-bottom:8px}
+footer small{grid-column:1/-1;border-top:1px solid #fff4;padding-top:20px;color:#eae3d7}
+@media(max-width:1000px){#tiles{grid-template-columns:repeat(4,1fr)}header nav{font-size:13px;gap:16px}.intro{padding-left:4vw}.campaign>img{object-position:54% center}}
+@media(max-width:820px){
+header{height:66px}header #love{display:grid!important}.logo{font-size:30px}
+.coast{display:block;text-align:center;background:#f3efe7}
+.campaign{position:relative;aspect-ratio:1.63;height:auto}.campaign:after{display:none}.campaign>img{object-position:100% center}
+#fox{width:33%;right:5%;bottom:7%}.intro{width:100%;padding:25px 5%}
+.intro h1{font-size:clamp(41px,10.8vw,56px)}.intro p{font-size:15px;margin:12px auto 16px}.intro p br{display:none}
+.intro .cta{width:min(100%,345px);min-height:49px}.intro small{font-size:11.5px}
+.proofs{background:#faf8f3;padding:18px 3%;border-bottom:1px solid var(--line)}.proofs div{font-size:12px;gap:8px}
+.try{padding-inline:6%}footer{grid-template-columns:repeat(3,1fr)}footer>div:first-child{grid-column:1/-1}
 }
-.careBar li + li::before { content: '·'; margin-right: 24px; color: var(--secondary) }
-@media (min-width: 1001px) and (max-width: 1199px) {
-  .coast { grid-template-columns: max(488px, 41%) 1fr }
-  header nav { gap: 16px }
+@media(max-width:620px){
+.strip{gap:8px;font-size:10.5px}.campaign{aspect-ratio:1.34}
+.row h2{font-size:32px}.row a{font-size:12px}.row{gap:4px}
+#tiles{grid-template-columns:repeat(3,1fr);gap:16px 8px}.choose{font-size:13px}.choose svg{margin-top:11%}
+.heart{width:33px;height:33px}.heart svg{width:15px}
+#filters{margin:19px -5vw 16px;padding:0 5vw}#filters button{font-size:13px;padding:8px 12px}
+#looks{display:flex;overflow:auto;scroll-snap-type:x mandatory;gap:16px;padding:0 5vw 15px;margin:24px -5vw 0;scroll-padding:5vw}
+#looks button{flex:0 0 77vw;scroll-snap-align:start}
+.try{display:block}#trio{margin-top:32px}.try p{font-size:15px}
+footer{font-size:12px;gap:24px 8px}footer small{font-size:12px}
 }
-@media (max-width: 1000px) {
-  .campaign { height: 400px }
-  .careBar { gap: 16px }
-  .careBar li + li::before { margin-right: 16px }
+#filters{flex-wrap:wrap}
+.intro .cta{margin-top:0}
+@media(max-width:1100px){#filters{flex-wrap:nowrap}}
+@media(max-width:820px){.intro p{max-width:290px;text-wrap:balance}}
+@media(min-width:821px) and (max-width:930px){header nav:first-child button:last-child{display:none}}
+.strip,#fox,.campaign:after{display:none}
+header{height:clamp(80px,7.4vw,108px);background:var(--paper)}
+header nav{font-weight:400}
+.coast{background:#eeeae0}
+.intro h1,.intro h1 em{font-family:Boska,Georgia,serif;font-weight:300;font-style:normal;line-height:1.09;}
+.intro .cta{font-weight:400;padding:16px 24px;gap:40px}
+.intro p{margin:24px 0 32px}
+.intro small{font-size:13px;color:#62584f;margin-top:16px}
+.proofs{background:#faf8f3;border-bottom:1px solid var(--line)}
+.proofs div{font-weight:400}
+footer small{color:#eeeae0}
+@media(min-width:821px){
+.coast{display:grid;grid-template-columns:45% 55%;min-height:clamp(455px,43.33vw,795px)}
+.intro{grid-area:1/1;width:100%;padding:48px 1vw 48px 5.4vw;text-align:left}
+.intro h1{font-size:clamp(40px,4.85vw,91px)}
+.campaign{grid-area:1/2;position:relative;align-self:stretch}
+.campaign>img{object-position:88% 50%}
+.intro p{font-size:clamp(15px,1.3vw,20px)}
 }
-@media (max-width: 740px) {
-  .coast { display: block }
-  .intro { padding: 48px var(--gutter) 32px }
-  .intro .cta { width: 100%; margin-top: 24px }
-  .campaign { height: auto; aspect-ratio: 1.16 }
-  .careBar { margin-top: 24px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 16px }
-  .careBar li + li::before { content: none }
+@media(max-width:820px){
+header{height:68px}.logo{font-size:35px}
+.intro h1{font-size:clamp(34px,10.6vw,56px)}
+.intro{padding:29px 5%}
+.intro p{margin:16px auto 20px}
+.intro small{font-size:12px;margin:12px 0 0}
+.intro .cta{width:auto;padding:12px 24px;font-size:15px;gap:24px}
 }
 
-/* Motiv och verktyg delar textflikar och paginering. */
-.row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap }
-#see { font-size: 14px }
-#filters, #chips, #objects, #tabs, #progress {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  font-size: 14px;
-}
-#filters, #chips {
-  overflow-x: auto;
-  scrollbar-width: none;
-  overscroll-behavior-inline: contain;
-  min-width: 0;
-}
-#filters { margin: 16px 0 24px }
-#filters.more, #chips.more {
-  /* Tonad alfa endast i den klippta kanten, utan färgat lager. */
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cfilter id='soft'%3E%3CfeGaussianBlur stdDeviation='7'/%3E%3C/filter%3E%3Crect filter='url(%23soft)' x='-14' y='-24' width='100%25' height='200%25'/%3E%3C/svg%3E") 0 0/100% 100%;
-}
-:is(#filters,#chips,#objects,#tabs,#progress) button {
-  position: relative;
-  flex: none;
-  height: 44px;
-  color: var(--secondary);
-  white-space: nowrap;
-}
-:is(#filters,#chips,#objects,#tabs,#progress) button:is([aria-pressed="true"],[aria-current="step"],:hover) {
-  color: var(--ink);
-  text-decoration: underline 1px;
-  text-underline-offset: 6px;
-}
-:is(#chips,#filters) button:focus-visible { outline-offset: -2px }
-#tiles { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 24px 16px }
-#tiles > div { position: relative }
-#tiles > :is(p,button), .emptyMotifs { grid-column: 1 / -1; justify-self: start }
-.choose { display: block; width: 100%; text-align: left }
-.choose > span {
-  display: grid;
-  place-items: center;
-  background: var(--surface);
-  aspect-ratio: 1 / 1.06;
-}
-.choose :is(img,svg) { width: 62%; height: 62%; object-fit: contain }
-.motifName { display: block; margin-top: 8px; overflow-wrap: anywhere; font-size: 14px; font-weight: 400 }
-.heart { display: grid; place-items: center; position: absolute; top: 0; right: 0; width: 40px; height: 40px }
-.heart .ico { width: 16px; height: 16px }
-:is(.heart,#star,#pin)[aria-pressed="true"] svg { fill: currentColor }
-.pager { display: flex; gap: 12px; justify-content: flex-end; align-items: center; margin-top: 16px; font-size: 14px }
-.pager button, .chipline > button { display: grid; width: 40px; height: 44px; place-items: center }
-.pager button::before, .chipline > button::before {
-  content: '';
-  width: 9px;
-  height: 9px;
-  border-top: 1px solid;
-  border-right: 1px solid;
-  transform: rotate(45deg);
-}
-.pager button:first-child::before, #beforeChip::before { transform: rotate(-135deg) }
-@media (min-width: 821px) and (max-width: 1000px) {
-  #tiles { grid-template-columns: repeat(4,minmax(0,1fr)) }
-}
-@media (max-width: 820px) {
-  #tiles { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px 8px }
-  #filters { margin: 12px 0 16px }
-  .heart { width: 32px; height: 32px }
-  .choose :is(img,svg) { margin-top: 8px }
-}
-@media (max-width: 359px) {
-  #tiles { grid-template-columns: repeat(2,minmax(0,1fr)) }
-}
 
-#looks, .steps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px; margin-top: 32px }
-.lookCard { text-align: left }
-.lookStage { display: block; position: relative; overflow: clip; aspect-ratio: 4 / 5 }
-.lookPhoto { position: absolute; display: block }
-.lookPhoto img { width: 100%; height: auto }
-.lookPhoto.backpack { width: 270%; left: -62%; top: -98% }
-.lookPhoto.lifestyle { width: 152%; left: -45%; top: -48% }
-.lookPhoto.bottle { width: 240%; left: -62%; top: -79% }
-.lookTitle { display: block; margin-top: 12px; font: 500 var(--subtitle)/1.1 var(--serif) }
-
-.try, .personal, #questions { display: grid; grid-template-columns: 40% 1fr; gap: 32px; align-items: center }
-#quick { margin-top: 24px; max-width: 360px; padding: 0; border-width: 0 0 1px }
-#trio { display: grid; gap: 16px; grid-template-columns: repeat(3,minmax(0,1fr)) }
-#sampleLabel { width: min(100%, 360px) }
-.steps { list-style: none; counter-reset: step; margin-bottom: 32px }
-.steps li { counter-increment: step; max-width: 36ch; text-wrap: pretty }
-.steps li::before {
-  display: block;
-  margin-bottom: 16px;
-  content: counter(step,decimal-leading-zero);
-  color: var(--secondary);
-  font: 500 var(--subtitle)/1 var(--serif);
-}
-.personal p { margin: 16px 0 24px; max-width: 38ch }
-#questions { align-items: start }
-details { border-bottom: var(--line) }
-details:first-child { border-top: var(--line) }
-summary { list-style: none; padding: 24px 32px 24px 0; position: relative; text-wrap: pretty }
-summary::-webkit-details-marker { display: none }
-summary::before, summary::after {
-  content: '';
-  position: absolute;
-  right: 0;
-  top: 50%;
-  height: 1px;
-  width: 16px;
-  background: currentColor;
-  transition: transform .18s;
-}
-details:not([open]) summary::after { transform: rotate(90deg) }
-details p, #sampleSheet { margin-bottom: 24px; color: var(--secondary) }
-@media (max-width: 740px) {
-  #looks, .try, .personal, .steps, #questions { grid-template-columns: 1fr; gap: 24px }
-  #looks, .steps { margin-top: 24px }
-  #looks { gap: 32px }
-  .lookTitle { margin-top: 8px; margin-bottom: 0 }
-  .steps li::before { margin: 0 0 8px }
-  #trio { grid-template-columns: 1fr; gap: 16px; width: min(64%, 240px) }
-  #sampleLabel { width: min(80%, 280px) }
-  summary { padding-block: 16px }
+header .logo,footer .word{font-size:0;background:#352d26;mask:url(tuwie-mark.png) center/contain no-repeat;width:clamp(86px,8.4vw,132px);height:46px;display:block}
+.intro h1,.intro h1 em,h2,#studio h1{font-weight:400;line-height:1.04}
+header nav,.proofs div,.intro .cta{font-weight:500}
+@media(min-width:821px){.intro h1{font-size:clamp(46px,5.55vw,99px)}.intro p{font-size:clamp(17px,1.5vw,23px)}header nav{font-size:16px}.intro .cta{font-size:18px}.intro small{font-size:14px}}
+@media(max-width:820px){.intro h1{font-size:clamp(36px,11.75vw,57px)}.intro p{font-size:17px;max-width:95%}.intro .cta{font-size:16px}}
+.intro h1,.intro h1 em,h2,#studio h1{font-weight:420;line-height:1.04}
+header nav,.proofs div,.intro .cta{font-weight:450}
+@media(min-width:821px){.intro h1{font-size:clamp(44px,5.55vw,99px)}.intro p{font-size:clamp(15px,1.35vw,21px)}header nav{font-size:15px}.intro .cta{font-size:17px}.intro small{font-size:13px}}
+@media(max-width:820px){.intro h1{font-size:clamp(36px,12.3vw,60px)}.intro p{font-size:16px;max-width:100%}}
+.coast{display:grid;grid-template-columns:100%;min-height:clamp(440px,43.33vw,920px)}
+.coast .campaign{position:absolute;grid-area:auto;inset:0;height:100%;width:100%;aspect-ratio:auto}
+.coast .campaign>img{object-position:68% 28%}
+.coast .campaign:after{display:block;background:linear-gradient(90deg,rgba(252,248,237,.45),rgba(252,248,237,.27) 32%,transparent 56%),radial-gradient(ellipse 32% 26% at 15% 81%,#fffbef69,transparent)}
+.coast .intro{grid-area:1/1;width:fit-content;padding-left:6.25vw;color:#302720}
+.coast .intro small{color:#362b21;font-weight:470}
+@media(min-width:821px) and (max-width:1020px){.coast .intro p{max-width:32vw}.coast .campaign>img{object-position:59% 20%}}
+@media(max-width:820px){
+.coast{min-height:clamp(560px,132vw,675px);align-items:end}
+.coast .campaign>img{object-position:79% center}
+.coast .campaign:after{background:linear-gradient(0deg,#20150def 0%,#261910ac 34%,#22160b4a 52%,transparent 68%)}
+.coast .intro{padding:0 4vw 34px;width:100%;color:#fffdf6}
+.coast .intro small{color:#fffdf6;font-weight:400}
+.coast .intro p{font-size:15px;margin:12px auto 20px}
+.coast .intro .cta{background:#faf8f3;color:#352d26}
 }
