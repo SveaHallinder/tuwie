@@ -41,7 +41,7 @@ window.addEventListener('hashchange',()=>{if(!$('home').hidden)paint()})
 lookSpecs.forEach(({text,image,file,col,scene,name})=>{
  let b=document.createElement('button')
  b.className='lookCard'
- b.innerHTML=`<span class="lookStage"><img loading="lazy" decoding="async" width="1080" height="1350" src="original/${image}.webp" alt=""></span>`+'<span class="lookRow"><span class="lookTitle">'+text+'</span><svg class="ico ico-arrow-ne" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span>'
+ b.innerHTML=`<span class="lookStage"><img loading="lazy" decoding="async" width="1080" height="1350" src="original/${image}.webp" alt=""></span>`+'<span class="lookTitle">'+text+'</span>'
  b.onclick=()=>{design(starter(motifId(file),col,$('quick').value.trim()||name));pickedView=true;object(scene)}
  $('looks').append(b)
 })
