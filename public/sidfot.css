@@ -9,27 +9,29 @@ footer.tuwieFoot{
 .tuwieFoot a:hover,.tuwieFoot button:hover{color:inherit;text-decoration:underline;text-underline-offset:4px}
 .tuwieFoot .footTop{
  display:grid;
- grid-template-columns:1.75fr repeat(3,1fr);
+ grid-template-columns:1.7fr repeat(3,1fr);
  gap:32px;
  align-items:start;
  padding-bottom:40px;
  border-bottom:1px solid rgba(53,45,38,.14);
 }
-.tuwieFoot .footTop>div{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
-.tuwieFoot .footTop strong{font-weight:500;margin-bottom:4px;color:#31271F}
+.tuwieFoot .footTop>div{display:flex;flex-direction:column;align-items:flex-start;gap:0}
+.tuwieFoot .footTop strong{font:450 24px/1.2 Boska,Georgia,serif;margin-bottom:12px;color:#31271F}
 .tuwieFoot .footTop button{text-align:left}
 .tuwieFoot .footIntro p{
- font:500 var(--t-h2, 40px)/1.08 Boska,Georgia,serif;
+ letter-spacing:-.02em;
+ font:440 var(--t-h2, 40px)/1.04 Boska,Georgia,serif;
  margin:0 0 12px;
  color:#31271F;
 }
-.tuwieFoot .footIntro em{font:inherit;}
+.tuwieFoot .footIntro em{font:inherit}
+.tuwieFoot .footIntro a{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
 .tuwieFoot .footNav,.tuwieFoot .footIcons{
  display:flex;
  align-items:center;
  flex-wrap:wrap;
 }
-.tuwieFoot .footPay{display:grid;gap:12px;margin-top:24px;color:var(--muted)}
+.tuwieFoot .footPay{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:24px;color:var(--muted)}
 .tuwieFoot .footIcons{gap:12px;isolation:isolate;background:var(--tile)}
 .footIcons img,.footIcons .linkIcon{
  display:block;
@@ -56,7 +58,7 @@ footer.tuwieFoot{
 .tuwieFoot .footSignature{
  display:block;
  margin:48px 0 0;
- width:min(58%,760px);
+ width:100%;
  aspect-ratio:844/240;
  background:#352D26;
  mask:url('/tuwie-mark.png') left center / contain no-repeat;
@@ -69,11 +71,12 @@ footer.tuwieFoot{
   font-size:14px;
  }
  .tuwieFoot .footIntro{grid-column:1/-1}
- .tuwieFoot .footTop>div{gap:8px}
+ .tuwieFoot .footTop>div:last-child{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
+ .tuwieFoot .footTop>div:last-child strong{grid-column:1/-1}
  .tuwieFoot .footNav{gap:8px 16px}
  .tuwieFoot .footSignature{width:100%;margin-top:40px}
  .tuwieFoot .footNav span{margin-left:0}
 }
 @media(max-width:500px){
- .tuwieFoot .footIcons{display:grid;grid-template-columns:repeat(4,44px)}
+ .tuwieFoot .footIcons{display:grid;grid-template-columns:repeat(4,44px);gap:12px 20px}
 }
