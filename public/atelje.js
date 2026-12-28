@@ -1,6 +1,7 @@
 window.refreshLabel=()=>{
  const artwork=label(state)
- $('proof').innerHTML=$('flat').innerHTML=artwork
+ $('flat').innerHTML=artwork
+ if(!$('pack').hidden)$('packSheet').innerHTML=sheetPreview(state,'packArt')
  for(const thumb of $('objects').querySelectorAll('.miniLabel'))thumb.innerHTML=artwork
  $('flat').setAttribute('aria-label','Förhandsvisning')
  $('add').disabled=false
