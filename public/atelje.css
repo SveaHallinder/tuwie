@@ -202,8 +202,6 @@ body:not(:has(script[data-netlify-site-id])) #studio #dock{padding-bottom:calc(1
 .packDetails{padding:clamp(16px,2vw,30px);margin-top:20px;background:#f2eee6;border-radius:12px}
 .packLine{font-size:clamp(16px,1.4vw,21px)}
 .packDetails p{margin:8px 0 0;font-size:15px;color:#62584f;line-height:1.55}
-#proof{margin:24px auto;width:65%;max-width:290px;filter:drop-shadow(0 3px 4px #352d261d)}
-#proof .label{display:block;width:100%}
 #studio #flat{width:28%;max-width:160px}
 #studio #dock .cta{flex:1}
 @media(max-width:420px){#studio #direct{font-size:15px;padding:8px}#studio #direct small{font-size:12px}.packDetails p{font-size:14px}}

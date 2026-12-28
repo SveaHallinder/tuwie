@@ -20,46 +20,31 @@ footer.tuwieFoot{
 .tuwieFoot .footTop button{text-align:left}
 .tuwieFoot .footIntro p{
  font:500 var(--t-h2, 40px)/1.08 Boska,Georgia,serif;
- letter-spacing:-.026em;
  margin:0 0 12px;
  color:#31271F;
 }
-.tuwieFoot .footIntro em{font:inherit;letter-spacing:inherit}
-.tuwieFoot .footFeatures,.tuwieFoot .footNav,.tuwieFoot .footIcons,.tuwieFoot .footPay span{
+.tuwieFoot .footIntro em{font:inherit;}
+.tuwieFoot .footNav,.tuwieFoot .footIcons{
  display:flex;
  align-items:center;
  flex-wrap:wrap;
- gap:12px 28px;
 }
-.tuwieFoot .footFeatures{margin:28px 0 16px;color:#31271F}
-.tuwieFoot .footPay{display:flex;flex-direction:column;gap:8px}
-.tuwieFoot .footPay span{gap:8px;color:#62584F}
-.tuwieFoot .footIcons{gap:8px}
-.footIcons img{
+.tuwieFoot .footPay{display:grid;gap:12px;margin-top:24px;color:var(--muted)}
+.tuwieFoot .footIcons{gap:12px;isolation:isolate;background:var(--tile)}
+.footIcons img,.footIcons .linkIcon{
  display:block;
  width:44px;
  height:28px;
  object-fit:contain;
- filter:grayscale(.82) contrast(.92);
- opacity:.82;
 }
-.footIcons img,.footIcons .linkIcon{
- border-radius:10px;
- box-shadow:0 0 0 1px rgba(53,45,38,.14);
- box-sizing:border-box;
+.footIcons img{
+ mix-blend-mode:multiply;
+ filter:grayscale(1) contrast(1.6);
 }
-.footIcons .appleIcon{background:#fff;padding:0 5px;object-fit:cover}
-/* Calm muted Link badge instead of neon #00D66F */
-.footIcons .linkIcon{
- width:44px;
- height:28px;
- display:grid;
- place-items:center;
- background:#E6E0D6;
- color:#352D26;
- font:500 14px/1 Switzer,Arial,sans-serif;
- letter-spacing:-.01em;
-}
+.footIcons img:is([alt="Visa"],[alt="American Express"],[alt="Discover"]){filter:grayscale(1) invert(1) brightness(1.6) contrast(1.4)}
+.footIcons img[alt="Mastercard"]{filter:grayscale(1) invert(1)}
+.footIcons img[alt="Klarna"]{filter:grayscale(1) contrast(3)}
+.footIcons .linkIcon{font:500 14px/28px Switzer,Arial,sans-serif;color:var(--ink);text-align:center}
 .tuwieFoot .footNav,.tuwieFoot .legalLinks{
  margin:28px 0 0;
  font-size:14px;
@@ -85,11 +70,10 @@ footer.tuwieFoot{
  }
  .tuwieFoot .footIntro{grid-column:1/-1}
  .tuwieFoot .footTop>div{gap:8px}
- .tuwieFoot .footFeatures{gap:8px 16px;font-size:14px}
  .tuwieFoot .footNav{gap:8px 16px}
  .tuwieFoot .footSignature{width:100%;margin-top:40px}
  .tuwieFoot .footNav span{margin-left:0}
 }
-@media(max-width:470px){
+@media(max-width:500px){
  .tuwieFoot .footIcons{display:grid;grid-template-columns:repeat(4,44px)}
 }

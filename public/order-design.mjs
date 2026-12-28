@@ -8,10 +8,10 @@ export function orderDesign({number,date,n,cost,fee,shipping,test,terms,extra=[]
  const legal=test?'':'<div style="font:14px/21px Arial;color:#40546c">'+extra.map(s=>'<p>'+esc(s)+'</p>').join('')+'<h2>Köpvillkor</h2>'+terms.map(([a,b])=>'<p><strong>'+esc(a)+'</strong><br>'+esc(b)+'</p>').join('')+'</div>'
  const html=`<!doctype html><html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tuwie · Orderbekräftelse</title>
 <body style="margin:0;background:#f4f6fa;font:15px/1.5 Arial;color:#192f4b"><div style="max-width:540px;margin:auto;background:white">
-<table width="100%" role="presentation" style="padding:23px 6%"><tr><td><img width="92" style="display:block" src="cid:wordmark@namnlappar" alt="Tuwie"></td><td align="right" style="font:12px Arial;letter-spacing:1px;color:#51657c">ORDER ${number}</td></tr></table>
+<table width="100%" role="presentation" style="padding:23px 6%"><tr><td><img width="92" style="display:block" src="cid:wordmark@namnlappar" alt="Tuwie"></td><td align="right" style="font:12px Arial;color:#51657c">ORDER ${number}</td></tr></table>
 ${panels}
 <div style="padding:26px 7% 22px">
-<h1 style="font:normal 33px/1.15 Georgia;letter-spacing:-1px;margin:0 0 12px">${greeting}</h1>
+<h1 style="font:normal 33px/1.15 Georgia;margin:0 0 12px">${greeting}</h1>
 <p style="margin:0 0 26px;color:#40546c">${intro}</p>
 ${shipment?`<table width="100%" role="presentation" style="border-collapse:collapse;font:15px/1.5 Arial;color:#192f4b"><tr style="border-top:1px solid #d5dfeb"><td style="padding:14px 0">Skickat</td><td align="right">${date}</td></tr><tr style="border-bottom:1px solid #d5dfeb"><td style="padding:0 0 14px">Namnlappar</td><td align="right" style="padding-bottom:14px">${n} st</td></tr></table>
 <h2 style="font:normal 24px/1.2 Georgia;margin:22px 0 8px">När brevet kommer</h2>

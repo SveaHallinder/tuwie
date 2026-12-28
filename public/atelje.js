@@ -1,6 +1,7 @@
 window.refreshLabel=()=>{
  const artwork=label(state)
- $('proof').innerHTML=$('flat').innerHTML=artwork
+ $('flat').innerHTML=artwork
+ if(!$('pack').hidden)$('packSheet').innerHTML=sheetPreview(state,'packArt')
  for(const thumb of $('objects').querySelectorAll('.miniLabel'))thumb.innerHTML=artwork
  $('flat').setAttribute('aria-label','Förhandsvisning')
  $('add').disabled=false
@@ -24,6 +25,7 @@ window.stepTo=(pack,move=true)=>{
  }
  $('creative').hidden=$('forward').hidden=pack
  $('pack').hidden=$('add').hidden=!pack
+ if(pack)$('packSheet').innerHTML=sheetPreview(state,'packArt')
  $('first').setAttribute('aria-current',pack?'false':'step')
  $('second').setAttribute('aria-current',pack?'step':'false')
  if(move) window.scrollTo(0,compact.matches?Math.max(0,$('studio').getBoundingClientRect().top+scrollY):0)
