@@ -47,13 +47,15 @@ const lookSpecs=[
  {text:'Ryggsäcken',image:'backpack',file:398,col:3,scene:0,name:'Noah'},
  {text:'Kläderna',image:'troja-alma',file:448,col:0,scene:2,name:'Alma'},
  {text:'Gummistövlarna',image:'stovlar-ebbe',file:418,col:8,scene:3,name:'Ebbe'},
- {text:'Vattenflaskan',image:'flaska-saga',file:432,col:4,scene:1,name:'Saga'}
+ {text:'Vattenflaskan',image:'flaska-saga',file:432,col:4,scene:1,name:'Saga'},
+ {text:'Pennorna',image:'pennor',width:1920,height:1080,file:418,col:8,scene:3,name:'Ebbe'},
+ {text:'Matlådan',image:'matlada-noah',width:2048,height:1024,file:398,col:3,scene:3,name:'Noah'}
 ]
-lookSpecs.forEach(({text,image,file,col,scene,name})=>{
+lookSpecs.forEach(({text,image,width=1080,height=1350,file,col,scene,name})=>{
  let b=document.createElement('button')
- b.className='lookCard'
+ b.className=width>height?'lookCard landscape':'lookCard'
  const sample=starter(motifId(file),col,name)
- b.innerHTML=`<span class="lookStage"><span class="lookPhoto ${image}"><img loading="lazy" decoding="async" width="1080" height="1350" src="original/${image}.webp" alt=""></span></span><span class="lookTitle">${text}</span>`
+ b.innerHTML=`<span class="lookStage"><span class="lookPhoto ${image}"><img loading="lazy" decoding="async" width="${width}" height="${height}" src="original/${image}.webp" alt=""></span></span><span class="lookTitle">${text}</span>`
  b.setAttribute('aria-label',text+' · Anpassa namnlappen med motivet '+options.icons[sample.icons])
  b.onclick=()=>{design({...sample,name:$('quick').value.trim()||name});pickedView=true;object(scene)}
  $('looks').append(b)
