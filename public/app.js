@@ -163,11 +163,18 @@ $('modal').showModal();$('modal').scrollTop=0
 }
 function route(){window.stepTo?.(false,false);let d=location.hash==='#design';$('studio').hidden=!d;$('home').hidden=d;scrollTo(0,0);if(['#guide','#questions','#motiv','#inspiration','#egen'].includes(location.hash))document.querySelector(location.hash).scrollIntoView()}
 onhashchange=route;route();save()
+const productPhotos={
+ 1:{src:'motiv2.webp?v=2',srcset:'storlekar/motiv2_384.webp?v=2 384w, motiv2.webp?v=2 800w',sizes:'(max-width:820px) 240vw, 100vw'},
+ 3:{src:'lapp.webp',srcset:'storlekar/lapp_720.webp 720w, lapp.webp 1200w',sizes:'(max-width:820px) min(112vw,410px), 50vw'}
+}
 function object(i){
  const scene=document.querySelector('.photo')
  scene.dataset.view=i
  scene.querySelector('picture')?.remove()
- if(i!==3){
+ if(productPhotos[i]){
+  const {src,srcset,sizes}=productPhotos[i]
+  scene.insertAdjacentHTML('afterbegin',`<picture><img alt="" loading="lazy" decoding="async" src="${src}" srcset="${srcset}" sizes="${sizes}"></picture>`)
+ }else{
   const n=i+1
   const medium='storlekar/'+n+'_720.webp 720w'
   const mobile=(n===1?'storlekar/1_480.webp 480w, ':'')+medium
