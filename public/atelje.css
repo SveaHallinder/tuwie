@@ -234,3 +234,6 @@ body:not(:has(script[data-netlify-site-id])) #studio #dock{padding-bottom:calc(1
 #inkHint{color:#923e30}
 #inkHint:not([hidden]){display:block;margin-top:12px}
 #studio #typepanel .legend{margin:20px 0 10px}
+#rowChoice{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:#f3efe6;border-radius:12px}
+#rowChoice button{font:inherit;font-size:15px;min-height:44px;background:transparent;border-radius:9px}
+#rowChoice button[aria-pressed=true]{background:white;box-shadow:0 2px 8px #38261917;font-weight:600}

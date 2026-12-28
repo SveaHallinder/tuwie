@@ -27,6 +27,20 @@ const font=['Solway,serif','Inter,sans-serif','monospace','Cormorant,serif','Tom
 let state={name:'Alma Lind',colors:0,icons:17,fonts:0,sizes:0,qty:0},cart=[],edit=-1
 try{cart=JSON.parse(sessionStorage.tuwie135||localStorage.tuwie135||localStorage.lillaCart||'[]').map(s=>({...s,packs:s.packs===2?2:1,sizes:0,qty:0}))}catch{}
 const ctx=document.createElement('canvas').getContext('2d')
+let selectedRow=0
+function rowStyle(s,i){
+ if(!i)return s
+ return {...s,textColor:s.textColor2===undefined?s.textColor:s.textColor2,textScale:s.textScale2??s.textScale}
+}
+function rowPatch(key,value){
+ const other=key+'2'
+ if(selectedRow===2)return {[other]:value}
+ if(selectedRow===1)return {[key]:value,[other]:rowStyle(state,1)[key]??(key==='textColor'?null:100)}
+ return {[key]:value,[other]:undefined}
+}
+for(const button of $('rowChoice').children){
+ button.onclick=()=>{selectedRow=Number(button.dataset.row);refreshText()}
+}
 const validInk=value=>typeof value==='string' && /^#[0-9a-f]{6}$/i.test(value)
 const textInk=s=>validInk(s.textColor)?s.textColor:s.colors>=15?'#ffffff':'#16243d'
 const scaleOf=s=>Number.isFinite(s.textScale)?Math.min(120,Math.max(60,s.textScale)):100
@@ -45,17 +59,17 @@ for(const [name,color] of Object.entries(inkChoices)){
  b.setAttribute('aria-label',name)
  b.dataset.ink=color
  b.style.backgroundColor=color
- b.onclick=()=>change({textColor:color})
+ b.onclick=()=>change(rowPatch('textColor',color))
  $('inks').append(b)
 }
 $('inks').insertAdjacentHTML('beforeend','<label title="Egen färg"><input type="color" id="customInk" aria-label="Egen textfärg"></label>')
-$('autoInk').onclick=()=>change({textColor:null})
-$('resetScale').onclick=()=>change({textScale:100})
+$('autoInk').onclick=()=>change(rowPatch('textColor',null))
+$('resetScale').onclick=()=>change(rowPatch('textScale',100))
 function bindAdjustment(id,key,read){
  const input=$(id)
  let adjusting=false
  input.oninput=()=>{
-  const patch={[key]:read(input.value)}
+  const patch=rowPatch(key,read(input.value))
   if(!adjusting){adjusting=true;change(patch)}
   else{Object.assign(state,patch);refreshText()}
  }
@@ -64,16 +78,28 @@ function bindAdjustment(id,key,read){
 bindAdjustment('customInk','textColor',String)
 bindAdjustment('textScale','textScale',Number)
 function refreshText(){
- const ink=textInk(state),scale=scaleOf(state)
- $('autoInk').setAttribute('aria-pressed',!validInk(state.textColor))
- for(const b of $('inks').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.ink===state.textColor)
+ const two=!!state.second?.trim()
+ if(!two)selectedRow=0
+ $('rowTools').hidden=!two
+ for(const button of $('rowChoice').children)button.setAttribute('aria-pressed',Number(button.dataset.row)===selectedRow)
+ const second=rowStyle(state,1),current=selectedRow===2?second:state
+ const both=two&&selectedRow===0
+ const mixedInk=both&&(state.textColor??null)!==(second.textColor??null)
+ const mixedSize=both&&scaleOf(state)!==scaleOf(second)
+ const ink=textInk(current),scale=scaleOf(current)
+ $('inkTitle').textContent=mixedInk?'Textfärg · olika':'Textfärg'
+ $('autoInk').setAttribute('aria-pressed',!mixedInk&&!validInk(current.textColor))
+ for(const b of $('inks').querySelectorAll('button'))b.setAttribute('aria-pressed',!mixedInk&&b.dataset.ink===current.textColor)
  $('customInk').value=ink
- $('customInk').parentElement.classList.toggle('picked',validInk(state.textColor)&&!Object.values(inkChoices).includes(ink))
- const a=luminance(ink),b=luminance(palette[state.colors]||'#ffffff')
- $('inkHint').hidden=(Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=3
+ $('customInk').parentElement.classList.toggle('picked',!mixedInk&&validInk(current.textColor)&&!Object.values(inkChoices).includes(ink))
+ const bgLight=luminance(palette[state.colors]||'#ffffff')
+ $('inkHint').hidden=(both?[state,second]:[current]).every(style=>{
+  const light=luminance(textInk(style))
+  return (Math.max(light,bgLight)+.05)/(Math.min(light,bgLight)+.05)>=3
+ })
  $('textScale').value=scale
  $('scaleHint').textContent='Varje rad anpassas så att hela texten får plats.'
- $('scaleValue').value=scale+' %'
+ $('scaleValue').value=mixedSize?'Olika':scale+' %'
  $('preview').innerHTML=label(state)
  window.refreshLabel?.()
 }
@@ -82,13 +108,14 @@ let name=s.name.trim()||'Ditt namn',f=font[s.fonts],w=108*30/13,withIcon=!!s.pho
 if(s.photo&&s.full)return fullLabel(s,w)
 ctx.font='600 52px '+f
 let rows=[name];if(s.second?.trim())rows.push(s.second.trim())
-let x=w/2+(withIcon?(s.side?-40:40):0),ink=textInk(s)
+let x=w/2+(withIcon?(s.side?-40:40):0)
 let txt=rows.map((line,i)=>{
 const limit=52*(w-(withIcon?122:40))/Math.max(ctx.measureText(line).width,1)
 const normal=Math.min(rows.length>1?38:52,limit)
-const desired=normal*scaleOf(s)/100
+const style=rowStyle(s,i),ink=textInk(style)
+const desired=normal*scaleOf(style)/100
 const size=Math.min(desired,limit,rows.length>1?40:63)
-if(s===state&&size<desired) $('scaleHint').textContent='Texten har nått maxstorleken på minst en rad.'
+if(s===state&&(!selectedRow||selectedRow===i+1)&&size<desired) $('scaleHint').textContent='Texten har nått maxstorleken på minst en rad.'
 return '<text x="'+x+'" y="'+(rows.length===1?55:i?77:33)+'" dominant-baseline="central" text-anchor="middle" fill="'+ink+'" font-weight="600" font-size="'+size+'" font-family="'+f+'">'+line.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</text>'}).join('')
 return '<svg class="label" role="img" aria-label="Namnlapp" viewBox="0 0 '+w+' 108">'+bg(s,w,108)+(withIcon?'<g transform="translate('+(s.side?w-89:15)+' 17) scale(1.15)">'+illustration(s)+'</g>':'')+txt+'</svg>'
 }
@@ -113,7 +140,7 @@ if(key==='fonts')b.style.fontFamily=font[i]
 b.onclick=()=>{change({[key]:i})};$(key).append(b)
 })
 $('name').oninput=e=>{state.name=e.target.value;e.target.setCustomValidity('');draw()}
-function design(s,index=-1){window.stepTo?.(false,false);historyList=[];state={...s};resetUI();edit=index;$('name').value=s.name;$('name').setCustomValidity('');$('modal').close();location.hash='#design';draw();scrollTo(0,0)}
+function design(s,index=-1){selectedRow=0;window.stepTo?.(false,false);historyList=[];state={...s};resetUI();edit=index;$('name').value=s.name;$('name').setCustomValidity('');$('modal').close();location.hash='#design';draw();scrollTo(0,0)}
 
 function save(){
 $('bag').setAttribute('aria-label',cart.length?'Varukorg, '+packCount()+' paket':'Varukorg')
