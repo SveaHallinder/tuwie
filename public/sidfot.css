@@ -1,82 +1,38 @@
-footer.tuwieFoot{
- display:block;
- background:#F2EDE4;
- color:#31271F;
- padding:var(--section-y,48px) var(--pad-x, 72px);
- font:400 14px/1.5 Switzer,Arial,sans-serif;
- border-top:1px solid rgba(53,45,38,.14);
+.tuwieFoot{padding:64px var(--gutter) 32px;background:var(--surface);font:var(--small)}
+.footTop{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+.footTop>div{display:grid;justify-items:start;gap:8px;align-content:start}
+.footTop strong{margin-bottom:8px}
+.footPay,.footIcons,.footNav{display:flex;gap:12px 24px;align-items:center;flex-wrap:wrap}
+.footPay{margin-top:48px;justify-content:space-between}
+.footIcons{gap:8px}
+.footIcons img{height:20px;width:auto;border-radius:0}
+.footNav{margin:24px 0 48px;padding-top:24px;border-top:1px solid var(--line);color:var(--muted)}
+.footNav span{margin-left:auto}
+.footSignature{width:100%;aspect-ratio:422/120;height:auto}
+.policyPage{padding:64px var(--gutter) var(--section);overflow-wrap:anywhere}
+.policyPage h2{font:var(--sub);letter-spacing:normal;margin:32px 0 8px}
+.policyPage>a{display:inline-block;margin-top:32px}
+#consentBox{
+ inset:auto 0 0;margin:0;width:100%;max-width:none;border-radius:0;border-top:1px solid var(--line);
+ padding:16px var(--gutter) max(16px,env(safe-area-inset-bottom));font:var(--small)
 }
-.tuwieFoot a:hover,.tuwieFoot button:hover{color:inherit;text-decoration:underline;text-underline-offset:4px}
-.tuwieFoot .footTop{
- display:grid;
- grid-template-columns:1.7fr repeat(3,1fr);
- gap:32px;
- align-items:start;
- padding-bottom:40px;
- border-bottom:1px solid rgba(53,45,38,.14);
+#consentBox::backdrop{background:none}
+#consentBox[open]{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 24px}
+#consentBox h2{font:var(--body);font-weight:500;letter-spacing:normal;margin:0}
+#consentBox .actions,#preferences,#preferences label{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+#consentBox .actions{grid-area:1/2/3/3}
+#preferences{grid-column:1/-1;padding-top:12px}
+#preferences label{gap:8px}
+#consentBox button{padding:8px 0;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:960px){
+ #consentBox[open]{display:block}
+ #consentBox .actions{gap:0 12px;margin-top:8px}
 }
-.tuwieFoot .footTop>div{display:flex;flex-direction:column;align-items:flex-start;gap:0}
-.tuwieFoot .footTop strong{font:450 24px/1.2 Boska,Georgia,serif;margin-bottom:12px;color:#31271F}
-.tuwieFoot .footTop button{text-align:left}
-.tuwieFoot .footIntro p{
- letter-spacing:-.02em;
- font:440 var(--t-h2, 40px)/1.04 Boska,Georgia,serif;
- margin:0 0 12px;
- color:#31271F;
-}
-.tuwieFoot .footIntro em{font:inherit}
-.tuwieFoot .footIntro a{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
-.tuwieFoot .footNav,.tuwieFoot .footIcons{
- display:flex;
- align-items:center;
- flex-wrap:wrap;
-}
-.tuwieFoot .footPay{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:24px;color:var(--muted)}
-.tuwieFoot .footIcons{gap:12px;isolation:isolate;background:var(--tile)}
-.footIcons img,.footIcons .linkIcon{
- display:block;
- width:44px;
- height:28px;
- object-fit:contain;
-}
-.footIcons img{
- mix-blend-mode:multiply;
- filter:grayscale(1) contrast(1.6);
-}
-.footIcons img:is([alt="Visa"],[alt="American Express"],[alt="Discover"]){filter:grayscale(1) invert(1) brightness(1.6) contrast(1.4)}
-.footIcons img[alt="Mastercard"]{filter:grayscale(1) invert(1)}
-.footIcons img[alt="Klarna"]{filter:grayscale(1) contrast(3)}
-.footIcons .linkIcon{font:500 14px/28px Switzer,Arial,sans-serif;color:var(--ink);text-align:center}
-.tuwieFoot .footNav,.tuwieFoot .legalLinks{
- margin:28px 0 0;
- font-size:14px;
- color:#62584F;
- gap:8px 24px;
-}
-.tuwieFoot small{font:inherit;color:inherit;padding:0;border:0}
-.tuwieFoot .footNav span{margin-left:auto}
-.tuwieFoot .footSignature{
- display:block;
- margin:48px 0 0;
- width:100%;
- aspect-ratio:844/240;
- background:#352D26;
- mask:url('/tuwie-mark.png') left center / contain no-repeat;
-}
-@media(max-width:760px){
- footer.tuwieFoot{padding:48px var(--gutter-x, 20px) 40px}
- .tuwieFoot .footTop{
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:28px 20px;
-  font-size:14px;
- }
- .tuwieFoot .footIntro{grid-column:1/-1}
- .tuwieFoot .footTop>div:last-child{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
- .tuwieFoot .footTop>div:last-child strong{grid-column:1/-1}
- .tuwieFoot .footNav{gap:8px 16px}
- .tuwieFoot .footSignature{width:100%;margin-top:40px}
- .tuwieFoot .footNav span{margin-left:0}
-}
-@media(max-width:500px){
- .tuwieFoot .footIcons{display:grid;grid-template-columns:repeat(4,44px);gap:12px 20px}
+@media(max-width:820px){
+ .tuwieFoot{padding-top:32px}
+ .footTop{grid-template-columns:1fr 1fr;gap:24px 12px}
+ .footPay{margin-top:32px}
+ .footNav{gap:12px 16px;margin-bottom:32px}
+ .footNav span{margin:0}
+ .policyPage{padding-top:32px}
 }

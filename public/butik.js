@@ -1,22 +1,22 @@
 function softHyphen(s){return s.replace(/Regnbågsenhörning/g,'Regnbågs\u00ADenhörning').replace(/Blomsterälva/g,'Blomster\u00ADälva').replace(/Tyrannosaurus/g,'Tyranno\u00ADsaurus').replace(/tyrannosaurus/g,'tyranno\u00ADsaurus').replace(/Leopardunge/g,'Leopard\u00ADunge').replace(/Rosettnalle/g,'Rosett\u00ADnalle').replace(/Goldenvalp/g,'Golden\u00ADvalp').replace(/Fjärilsflicka/g,'Fjärils\u00ADflicka').replace(/Brandbil/g,'Brand\u00ADbil').replace(/Grävmaskin/g,'Gräv\u00ADmaskin')}
 const starter=(icons,colors=0,name='Alma Lind')=>({name,icons,colors,fonts:0,sizes:0,qty:0,pattern:0})
-$('fox').innerHTML=label(starter(motifId(455)))
-$('fox').onclick=()=>design(starter(motifId(455)))
 let segment='Utvalda',offset=0
 function loveOpen(){
- if(location.hash==='#design'){tab(0);if(!onlyFav)$('faves').click();$('faves').scrollIntoView({block:'center'});return}
- segment='Favoriter';offset=0;paint();location.hash='motiv';$('motiv').scrollIntoView()
+ if(location.hash==='#design'){tab(0);if(!onlyFav)$('faves').click();window.showGroup?.($('faves'));return}
+ segment='Favoriter';offset=0;paint();requestAnimationFrame(revealFilter);location.hash='motiv';$('motiv').scrollIntoView()
 }
 $('love').onclick=loveOpen
 $('see').onclick=()=>{tab(0);category='Alla motiv';onlyFav=false;page=0;$('search').value='';gallery()}
-const countM=matchMedia('(max-width:820px)'),midM=matchMedia('(max-width:1000px)')
+const countM=matchMedia('(max-width:820px)'),midM=matchMedia('(max-width:1100px)')
 function paint(){
  const n=countM.matches?6:midM.matches?4:6
  const items=segment==='Utvalda'?featured:segment==='Favoriter'?favorites:segment==='Alla'?order:order.filter(i=>fitsGroup(i,segment))
  if(offset>=items.length)offset=Math.max(0,offset-n)
- $('filters').replaceChildren()
+ if(!$('filters').children.length){
  for(let item of ['Utvalda','Alla',...groupNames,'Favoriter']){
  const el=document.createElement('button');el.textContent=item;el.setAttribute('aria-pressed',segment===item);el.onclick=()=>{segment=item;offset=0;paint()};$('filters').append(el)}
+ }
+ for(const button of $('filters').children)button.setAttribute('aria-pressed',segment===button.textContent)
  $('tiles').replaceChildren()
  items.slice(offset,offset+n).forEach((i,j)=>{
  let part=document.createElement('div')
@@ -24,7 +24,7 @@ function paint(){
  part.firstChild.onclick=()=>design(starter(i,[0,1,2,4,8,0][j],$('quick').value.trim()||'Alma Lind'))
  part.lastChild.onclick=()=>{toggleFavorite(i);paint()}
  $('tiles').append(part)})
- if(!items.length)$('tiles').innerHTML='<p>Tryck på hjärtat vid ett motiv så hittar du det här.</p><button class="cta" onclick="segment=\'Utvalda\';paint()">Utforska motiv</button>'
+ if(!items.length)$('tiles').innerHTML='<p>Tryck på hjärtat vid ett motiv så hittar du det här.</p><button class="link" onclick="segment=\'Utvalda\';paint()">Utforska motiv</button>'
  $('collectionPage').textContent=(1+offset/n)+' / '+Math.ceil(items.length/n)
  $('earlier').disabled=!offset;$('later').disabled=offset+n>=items.length
  $('collectionPage').parentNode.hidden=items.length<=n
@@ -61,7 +61,9 @@ lookSpecs.forEach(({text,image,width=1080,height=1350,file,col,scene,name})=>{
  $('looks').append(b)
 })
 function renderExamples(){
- $('sampleLabel').innerHTML=label(starter(motifId(455),0,'Agnes'))
+ const sample=starter(defaultMotif,0,'Agnes')
+ const slot='<rect x="3" y="3" width="58" height="58" fill="none" stroke="#62584f" stroke-dasharray="3 3"/><path d="M22 32h20M32 22v20" stroke="#62584f" stroke-width="1.5"/>'
+ $('sampleLabel').innerHTML=label(sample).replace(illustration(sample),slot)
  $('sampleSheet').innerHTML=sheetPreview(starter(motifId(448),1,'Alma'),'almaArt')
  compareNames()
 }
@@ -77,5 +79,31 @@ function compareNames(){
  })
 }
 $('quick').oninput=compareNames
+if(location.hash==='#favoriter')loveOpen()
 paint();renderExamples();route()
 document.fonts.ready.then(renderExamples)
+
+// Spara hela ord vid kanten på den rullande raden och håll valt filter i bild.
+const filters=$('filters')
+function filterEdges(){
+ const edge=filters.getBoundingClientRect()
+ for(const b of filters.children){
+  const box=b.getBoundingClientRect()
+  const space=Math.min(edge.right-box.right,box.left-edge.left)
+  const faded=space<24&&box.left>edge.left+24&&filters.scrollLeft+filters.clientWidth<filters.scrollWidth-1
+  b.style.opacity=space<-.5?'0':faded?'.8':'1'
+  b.style.pointerEvents=space<-.5?'none':''
+ }
+}
+function revealFilter(){
+ const current=filters.querySelector('[aria-pressed=true]')
+ if(!current)return
+ filters.scrollLeft=current.offsetLeft
+ filterEdges()
+}
+filters.addEventListener('scroll',filterEdges,{passive:true})
+filters.addEventListener('focusin',event=>{
+ if(event.target.style.opacity==='0')filters.scrollLeft=event.target.offsetLeft
+})
+new ResizeObserver(filterEdges).observe(filters)
+document.fonts.ready.then(revealFilter)

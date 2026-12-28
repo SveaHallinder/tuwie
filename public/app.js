@@ -9,11 +9,11 @@ const art=[
 '<g fill="#a96c42"><circle cx="12" cy="16" r="11"/><circle cx="52" cy="16" r="11"/><ellipse cx="32" cy="33" rx="28" ry="25"/></g><ellipse cx="32" cy="40" rx="13" ry="11" fill="#eac296"/><circle cx="20" cy="29" r="3"/><circle cx="44" cy="29" r="3"/><ellipse cx="32" cy="37" rx="5" ry="4"/><path d="M27 43Q32 48 37 43" fill="none" stroke="#402719" stroke-width="2"/>','']
 motifs.forEach((m,i)=>{if(m)art[i]='<g stroke-linecap="round" stroke-linejoin="round">'+m+'</g>'})
 const measures=['30\u00A0×\u00A013\u00A0mm']
-const packs=s=>s.packs===1?1:2
+const packs=s=>s.packs===2?2:1
 const packCount=()=>cart.reduce((n,s)=>n+packs(s),0)
 const prices=[TuwiePricing.single]
 const addedPrice=(n,base)=>Tuwie.cost(base+n)-Tuwie.cost(base)
-const price=s=>addedPrice(packs(s),packCount()-(edit<0?0:packs(cart[edit])))+' kr'
+const price=s=>addedPrice(packs(s),packCount()-(edit<0?0:packs(cart[edit])))+' kr'
 const options={colors:['Vanilj','Persika','Himmel','Salvia','Syren','Smörgul','Vit'],icons:['Körsbär','Tax','Segelbåt','Dinosaurie','Blomma','Björn','Utan','Sol','Valp','Mössa','Stjärna','Jordgubbe','Fisk','Regnmoln'],fonts:['Klassisk','Modern','Mono','Cormorant Garamond','Tomatoku','Oblata Display'],sizes:['Standard'],qty:['135']}
 palette.push('#fcbbc8','#bfe6dc','#f8c892','#eeeb99','#c9d1ff','#ddd9d2','#e27d5f','#abd8f1','#16243d','#2f5d50','#762943','#543485','#225695','#322c2b')
 options.colors.push('Rosa','Mint','Aprikos','Citron','Isblå','Sand','Korall','Blå','Marin','Skog','Vinröd','Plommon','Hav','Svart')
@@ -135,7 +135,6 @@ function refreshText(){
  $('textScale').value=scale
  $('scaleHint').textContent='Varje rad anpassas så att hela texten får plats.'
  $('scaleValue').value=mixedSize?'Olika':scale+' %'
- $('preview').innerHTML=label(state)
  window.refreshLabel?.()
 }
 function label(s){
@@ -157,21 +156,16 @@ return '<svg class="label" role="img" aria-label="Namnlapp" viewBox="0 0 '+w+' 1
 for(const el of document.querySelectorAll('input[name=packs]'))el.onchange=()=>{state.packs=Number(el.value);draw()}
 function draw(){
 for(const el of document.querySelectorAll('input[name=packs]'))el.checked=Number(el.value)===packs(state)
-$('directPrice').textContent=price(state)
-document.querySelector('.bundle b').textContent=addedPrice(1,packCount()-(edit<0?0:packs(cart[edit])))+' kr'
-$('directCount').textContent=packs(state)*135+' namnlappar'
-
+const base=packCount()-(edit<0?0:packs(cart[edit]))
+document.querySelectorAll('.bundle b').forEach((el,i)=>el.textContent=addedPrice(i+1,base)+' kr')
+$('sheetCount').textContent=(3*packs(state))+' ark i A5 · 25 % moms ingår'
 refreshText()
 for(let key in options)if(!['icons','sizes','qty'].includes(key))Array.from($(key).children).forEach((b,i)=>b.setAttribute('aria-pressed',(state[key]||0)===i))
 syncUI();$('add').textContent=(edit<0?'Lägg i varukorgen':'Spara ändringar')+' · '+price(state)
 }
 for(let key in options)if(!['icons','sizes','qty'].includes(key))options[key].forEach((v,i)=>{
 let b=document.createElement('button');b.title=v;b.setAttribute('aria-label',v);b.textContent=v
-if(key==='sizes'){b.innerHTML=v+'<small>'+measures[i]+'</small>';b.setAttribute('aria-label',v+' '+measures[i])}
-if(key==='qty'){b.innerHTML=v+' st<small>'+prices[i]+' kr</small>';b.setAttribute('aria-label',v+' st för '+prices[i]+' kr')}
 if(key==='colors'){b.style.setProperty('--swatch',palette[i]);b.textContent=''}
-if(key==='icons')b.innerHTML=i!==6?icon(i):'∅'
-if(key==='fonts')b.style.fontFamily=font[i]
 b.onclick=()=>{change({[key]:i})};$(key).append(b)
 })
 function nameError(message){
@@ -180,7 +174,7 @@ function nameError(message){
  if(message)$('name').focus()
 }
 $('name').oninput=e=>{state.name=e.target.value;nameError('');draw()}
-function design(s,index=-1){selectedRow=0;window.stepTo?.(false,false);historyList=[];state={...s};resetUI();edit=index;$('name').value=s.name;nameError('');$('modal').close();location.hash='#design';draw();scrollTo(0,0)}
+function design(s,index=-1){selectedRow=0;historyList=[];state={...s};resetUI();edit=index;$('name').value=s.name;nameError('');$('modal').close();location.hash='#design';draw();scrollTo(0,0)}
 
 function save(){
 $('bag').setAttribute('aria-label',cart.length?'Varukorg, '+packCount()+' paket':'Varukorg')
@@ -188,34 +182,44 @@ $('count').textContent=packCount()||'';try{
 if(cart.length)sessionStorage.tuwie135=JSON.stringify(cart);else sessionStorage.removeItem('tuwie135')
 localStorage.removeItem('tuwie135');localStorage.removeItem('lillaCart');return true}catch{return false}}
 $('add').onclick=()=>{if(!(state.photo&&state.full)&&!state.name.trim()){nameError('Skriv ett namn först.');return}
-state.packs=packs(state);let old=cart.slice();if(edit<0)cart.push({...state});else cart[edit]={...state};if(!save()){cart=old;save();tab(3);$('notice').textContent='Varukorgen är full eller lokal lagring är avstängd. Frigör plats och försök igen.';return}const message=edit<0?'Tillagd i varukorgen':'Din ändring är sparad';edit=-1;draw();show('cart',message)}
+state.packs=packs(state);let old=cart.slice();if(edit<0)cart.push({...state});else cart[edit]={...state};if(!save()){cart=old;save();tab(3);$('notice').textContent='Varukorgen är full eller lokal lagring är avstängd. Frigör plats och försök igen.';return}const message=edit<0?'Tillagd i varukorgen':'Din ändring är sparad';edit=-1;draw()
+$('bag').classList.add('added')
+$('bag').onanimationend=()=>$('bag').classList.remove('added')
+show('cart',message)}
 function removeItem(i){cart.splice(i,1);if(edit===i)edit=-1;else if(edit>i)edit--;save();draw();show('cart')}
 function show(page,message){
-if(page==='cart')return window.openBasket(message)
-const pages={menu:'<h2>Meny</h2><p><a href="#motiv" onclick="this.closest(\'dialog\').close()">Motiv</a></p><p><a href="#inspiration" onclick="this.closest(\'dialog\').close()">Inspiration</a></p><p><a href="#egen" onclick="this.closest(\'dialog\').close()">Egen bild</a></p><p><a href="#design" onclick="$(\'modal\').close()">Namnlappar</a></p><p><button onclick="show(\'how\')">Så funkar det</button></p><button onclick="show(\'faq\')">Vanliga frågor</button>',
-how:'<h2>Så funkar det</h2><p>Skriv namnet du vill ha på lappen. Välj färg, motiv och typsnitt. På ryggsäcken ser du direkt hur din design ser ut.</p><p>Varje paket innehåller 135 lappar för 199 kr. Två paket kostar 349 kr. Lägg flera förslag i varukorgen för att jämföra dem.</p>',
-faq:'<h2>Vanliga frågor</h2><details open><summary>Kan jag beställa?</summary><p>'+(selling?'Du betalar med kort hos Stripe.':'Prova gärna testkassan. Inga pengar dras och inga lappar skickas.')+'</p></details><details><summary>Hur stora är lapparna?</summary><p>Varje lapp är 30 × 13 mm. Ett paket med 135 lappar kostar 199 kr och två kostar 349 kr inklusive brevfrakt i Sverige.</p></details><details><summary>Var sparas namnen?</summary><p>Varukorgen sparas lokalt. Läs mer under Integritet i sidfoten.</p></details>',
+ if(page==='cart')window.openBasket(message)
 }
-$('content').innerHTML=pages[page]
-if(message){let note=document.createElement('p');note.className='saved';note.setAttribute('role','status');note.textContent=message;$('content').querySelector('h2').after(note)}
-if(page==='cart'||page==='how'){let b=document.createElement('button');b.className='cta';b.textContent=cart.length&&page==='cart'?'Skapa en till':'Skapa namnlappar';b.onclick=()=>design({...state,name:page==='cart'&&cart.length?'':state.name});$('content').append(b)}
-$('modal').showModal();$('modal').scrollTop=0
-}
-function route(){window.stepTo?.(false,false);let d=location.hash==='#design';$('studio').hidden=!d;$('home').hidden=d;scrollTo(0,0);if(['#guide','#questions','#motiv','#inspiration','#egen'].includes(location.hash))document.querySelector(location.hash).scrollIntoView()}
+function route(){let d=location.hash==='#design';$('studio').hidden=!d;$('home').hidden=d;scrollTo(0,0);if(['#guide','#questions','#motiv','#inspiration','#egen'].includes(location.hash))document.querySelector(location.hash).scrollIntoView()}
 onhashchange=route;route();save()
 function object(i){
- const scene=document.querySelector('.photo')
- scene.dataset.view=i
- scene.querySelector('picture')?.remove()
- if(i!==3){
-  const n=i+1
-  const medium='storlekar/'+n+'_720.webp 720w'
-  const mobile=(n===1?'storlekar/1_480.webp 480w, ':'')+medium
-  scene.insertAdjacentHTML('afterbegin',`<picture>
-   <source media="(max-width: 820px)" srcset="${mobile}" sizes="110vw">
-   <img alt="" loading="lazy" decoding="async" src="${n}.webp" srcset="${medium}, ${n}.webp ${n===1?1122:1254}w" sizes="46vw">
-  </picture>`)
+ const scene=$('scene'),photo=scene.parentElement
+ const captions=[
+  'Fäst lappen på en slät etikett i ryggsäcken.',
+  'Fäst lappen på en ren och torr del av flaskan.',
+  'Fäst lappen på den insydda tvättrådsetiketten.',
+  'Förstorad vy · '+measures[0]
+ ]
+ const before=scene.querySelector('img:not(.leaving)')
+ if(before){
+  before.className='leaving'
+  before.addEventListener('transitionend',()=>before.remove(),{once:true})
+  setTimeout(()=>before.remove(),250)
  }
+ photo.dataset.view=i
+ document.querySelector('.surfaceNote').textContent=captions[i]
+ if(i!==3){
+  const pic=new Image()
+  pic.alt=''
+  pic.dataset.scene=i
+  pic.src=['1.webp','2.webp','original/jacka.webp'][i]
+  if(i<2){
+   pic.sizes='(max-width:820px) 100vw, 46vw'
+   pic.srcset='storlekar/'+(i+1)+'_720.webp 720w, '+pic.src+' '+(i===0?1122:1254)+'w'
+  }
+  scene.prepend(pic)
+ }
+ window.refreshLabel?.()
 Array.from($('objects').children).forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.scene)===i))
 }
 Array.from($('objects').children).forEach(b=>b.onclick=()=>{pickedView=true;object(Number(b.dataset.scene))})
@@ -224,13 +228,7 @@ const compact=matchMedia('(max-width:820px)')
 function initialView(){if(!pickedView)object(3)}
 compact.addEventListener('change',initialView)
 initialView()
-$('mobile').onclick=()=>{
- $('content').innerHTML='<h2>Meny</h2><nav><a href="#design">Namnlappar</a><a href="#motiv">Motiv</a><a href="#inspiration">Inspiration</a><a href="#egen">Egen bild</a><a href="#guide">Så funkar det</a><a href="#questions">Vanliga frågor</a></nav>'
- $('content').querySelector('nav').onclick=()=>$('modal').close()
- $('modal').showModal();$('modal').scrollTop=0
-}
-
-Promise.allSettled([document.fonts.ready,...font.slice(3).map(face=>document.fonts.load("600 52px "+face))]).then(()=>{draw();document.querySelectorAll('article .label').forEach((el,i)=>{if(cart[i])el.outerHTML=label(cart[i])})})
+Promise.allSettled([document.fonts.ready,...font.map(face=>document.fonts.load("600 52px "+face))]).then(()=>{draw();document.querySelectorAll('article .label').forEach((el,i)=>{if(cart[i])el.outerHTML=label(cart[i])})})
 let page=0,historyList=[],favorites=[],onlyFav=false,active=0
 const archivedFavorites=[]
 try{
@@ -247,12 +245,15 @@ function toggleFavorite(i){
 }
 let category='Alla motiv'
 const strip=$('chips')
-function edge(){strip.classList.toggle('more',strip.scrollLeft+strip.clientWidth+1<strip.scrollWidth)}
-strip.addEventListener('scroll',edge,{passive:true})
-new ResizeObserver(edge).observe(strip)
-for(let n of ['Alla motiv','Utvalda',...groupNames]){
-let b=document.createElement('button');b.textContent=n==='Alla motiv'?'Alla':n;b.dataset.group=n;b.onclick=()=>{category=n;page=0;onlyFav=false;$('search').value='';gallery();strip.scrollLeft+=b.getBoundingClientRect().left-strip.getBoundingClientRect().left+(b.offsetWidth-strip.clientWidth)/2};$('chips').append(b)}
-$('openArt').onclick=()=>{location.hash='design';tab(3)}
+for(const n of ['Alla motiv','Utvalda',...groupNames]){
+ const b=document.createElement('button')
+ b.textContent=n==='Alla motiv'?'Alla':n
+ b.dataset.group=n
+ b.onclick=()=>{category=n;page=0;onlyFav=false;$('search').value='';gallery()}
+ if(n==='Alla motiv')strip.prepend(b)
+ else strip.append(b)
+}
+$('openArt').onclick=()=>{location.hash='design';tab(3);requestAnimationFrame(()=>window.revealPanel?.())}
 // Keep the full vector artwork used for labels and printing intact.
 function tileIcon(i){
  const path=art[i].match(/^<image href="(bilder\/\d+\.webp)"/)
@@ -260,7 +261,7 @@ function tileIcon(i){
 }
 function gallery(){
 let key=fold($('search').value.trim()),cat=category
-for(let b of $('chips').children)b.setAttribute('aria-pressed',!onlyFav&&cat===b.dataset.group)
+for(let b of $('chips').children)b.setAttribute('aria-pressed',!onlyFav&&cat===b.dataset.group&&state.icons!==6)
 const source=cat==='Utvalda'?featured:order
 const list=source.filter(i=>(!onlyFav||favorites.includes(i))&&
  (cat==='Alla motiv'||cat==='Utvalda'||fitsGroup(i,cat))&&motifSearch.get(i).includes(key))
@@ -281,8 +282,7 @@ if(!list.length){
 $('position').parentNode.hidden=list.length<=20
 $('position').textContent=list.length?(page*20+1)+'–'+Math.min(list.length,page*20+20)+' av '+list.length:''
 $('prev').disabled=!page;$('next').disabled=page===pages-1
-if(state.photo||state.icons===6){$('star').textContent=state.photo?'Egen bild':'Inget motiv'}else{$('star').innerHTML='<svg class="ico ico-heart" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5 4.3 13a5.2 5.2 0 0 1 7.4-7.4l.3.3.3-.3a5.2 5.2 0 0 1 7.4 7.4Z"/></svg><span></span>';$('star').lastChild.textContent=options.icons[state.icons]}
-window.updatePin?.();$('star').title='Spara eller ta bort valt motiv som favorit';$('star').disabled=!!state.photo||!order.includes(state.icons)
+window.updatePin?.()
 $('faves').textContent=favorites.length?'Favoriter ('+favorites.length+')':'Favoriter';$('faves').setAttribute('aria-pressed',onlyFav)
 $('none').setAttribute('aria-pressed',!state.photo&&state.icons===6)
 }
@@ -293,7 +293,7 @@ $('textures').replaceChildren()
 activePatterns.forEach(i=>{
 if(i===26&&!state.photo&&state.icons===6)return
 const v=patterns[i]
-let b=document.createElement('button');b.title=v;b.setAttribute('aria-label',v);b.setAttribute('aria-pressed',(state.pattern||0)===i);b.innerHTML='<svg viewBox="0 0 56 40">'+bg({...state,pattern:i},56,40,6,true)+'</svg>';b.onclick=()=>change({pattern:i});$('textures').append(b)
+let b=document.createElement('button');b.title=v;b.setAttribute('aria-label',v);b.setAttribute('aria-pressed',(state.pattern||0)===i);b.innerHTML='<svg viewBox="0 0 56 40">'+bg({...state,pattern:i},56,40,0,true)+'</svg>';b.onclick=()=>change({pattern:i});$('textures').append(b)
 })
 $('colorname').textContent='Färg · '+options.colors[state.colors];$('patternname').textContent='Bakgrund · '+patterns[state.pattern||0]
 $('scale').hidden=!state.pattern||state.pattern>=27;$('tile').value=state.tile||32
@@ -308,19 +308,25 @@ $('creative').querySelector('.names').hidden=!!state.full
 function change(o){if("icons" in o)Object.assign(o,{photo:null,full:false});historyList.push({...state});if(historyList.length>60)historyList.shift();Object.assign(state,o)
 if(state.pattern===26&&!state.photo&&state.icons===6)state.pattern=0
 draw()}
-function tab(i){window.stepTo?.(false,false);active=i;['motifpanel','backpanel','typepanel','customPanel'].forEach((id,j)=>{$(id).hidden=i!==j;$('tabs').children[j].setAttribute('aria-pressed',i===j)});syncUI()}
+function tab(i){$('panels').scrollTop=0;active=i;['motifpanel','backpanel','typepanel','customPanel'].forEach((id,j)=>{$(id).hidden=i!==j;$('tabs').children[j].setAttribute('aria-pressed',i===j)});syncUI()}
 function resetUI(){
-$('line2').value=state.second||'';onlyFav=false;$('search').value='';category='Alla motiv';strip.scrollLeft=0;page=Math.max(0,Math.floor(order.indexOf(state.icons)/20));tab(state.photo?3:0)
+$('line2').value=state.second||'';onlyFav=false;$('search').value='';category='Alla motiv';window.showGroup?.(strip.firstElementChild);page=Math.max(0,Math.floor(order.indexOf(state.icons)/20));tab(state.photo?3:0)
 }
-Array.from($('tabs').children).forEach((b,i)=>b.onclick=()=>tab(i))
+Array.from($('tabs').children).forEach((b,i)=>b.onclick=()=>{tab(i);window.revealPanel?.()})
 $('plus').onclick=()=>{$('line2').value='';state.second='';draw();$('line2').focus()}
 $('line2').oninput=e=>{state.second=e.target.value;draw()}
-$('prev').onclick=()=>{page--;gallery()};$('next').onclick=()=>{page++;gallery()}
+function turn(delta){
+ page+=delta
+ gallery()
+ $('panels').scrollTop=0
+ window.revealPanel?.()
+}
+$('prev').onclick=()=>turn(-1)
+$('next').onclick=()=>turn(1)
 $('search').oninput=()=>{page=0;gallery()}
-$('star').onclick=()=>toggleFavorite(state.icons)
-$('faves').onclick=()=>{onlyFav=!onlyFav;page=0;category='Alla motiv';strip.scrollLeft=0;$('search').value='';gallery()}
+$('faves').onclick=()=>{onlyFav=!onlyFav;page=0;category='Alla motiv';window.showGroup?.($('faves'));$('search').value='';gallery()}
 $('none').onclick=()=>change({icons:6})
-$('tile').oninput=e=>{state.tile=+e.target.value;$('preview').innerHTML=label(state);window.refreshLabel?.()}
+$('tile').oninput=e=>{state.tile=+e.target.value;window.refreshLabel?.()}
 const pick=a=>Math.floor(Math.random()*a)
 $('shuffle').onclick=()=>{change({icons:order[pick(order.length)],colors:pick(palette.length),pattern:activePatterns[1+pick(activePatterns.length-1)],fonts:pick(font.length)});let a=active;resetUI();tab(a)}
 $('undo').onclick=()=>{let a=active;state={...historyList.pop(),name:state.name,second:state.second};resetUI();tab(a);draw()}

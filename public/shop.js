@@ -6,10 +6,10 @@ const trialHeaders={'X-Tuwie':'admin','Content-Type':'application/json'}
 const trialUrl=shopUrl+'?admin&sandbox'
 let selling=false,shopSeller=''
 const shopData=fetch(shopUrl,{cache:'no-store',signal:AbortSignal.timeout(12000)}).then(r=>r.ok?r.json():null).catch(()=>null)
-const policyLinks='<a href="/kopvillkor" target="_blank" rel="noopener">Köpvillkor <svg class="ico ico-arrow-ne" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a> · <a href="/integritetspolicy" target="_blank" rel="noopener">Integritetspolicy <svg class="ico ico-arrow-ne" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>'
+const policyLinks='<a href="/kopvillkor" target="_blank" rel="noopener">Köpvillkor</a> · <a href="/integritetspolicy" target="_blank" rel="noopener">Integritetspolicy</a>'
 function receiptHtml(n,seller,email,total){
  const body=Tuwie.receipt(n,seller||'Tuwie (testläge)',email||'kontakt@tuwie.se',total)
- return body.map(text=>{const p=document.createElement('p');p.textContent=text;return p.outerHTML}).join('')+policyLinks
+ return body.map(text=>{const p=document.createElement('p');p.textContent=text.replaceAll(' kr',' kr');return p.outerHTML}).join('')+policyLinks
 }
 shopData.then(data=>{
  if(stripeTrial){
@@ -76,7 +76,7 @@ async function receiptStatus(){
  history.replaceState(null,'','/');return
  }
  if(!trialOrder&&data?.number){
- dialog.querySelector('p').textContent='Tack! Betalningen för '+data.number+' är bekräftad. Vi skickar en orderbekräftelse via mejl.'
+ dialog.querySelector('p').textContent='Betalningen för '+data.number+' är bekräftad. Vi skickar en orderbekräftelse via mejl.'
  dialog.insertAdjacentHTML('beforeend',receiptHtml(data.packs,data.seller,data.email,data.total))
  const pending=JSON.parse(sessionStorage.getItem('tuwiePending')||'{}')
  if(pending.id===id){
@@ -94,7 +94,7 @@ window.addEventListener('pageshow',event=>{
  if(event.persisted&&document.getElementById('realPay')){
  const panel=document.getElementById('purchase')
  panel.inert=false;panel.oncancel=null
- document.getElementById('realPay').disabled=!$('proofOk').checked||!$('termsOk').checked
+ document.getElementById('realPay').disabled=false;panel.removeAttribute('aria-busy')
  }
 })
 if(new URLSearchParams(location.search).get('avbruten')==='1'){

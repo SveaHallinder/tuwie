@@ -1,7 +1,6 @@
+/* Extra typsnitt enbart för namnlappar. */
+@font-face{font-family:Solway;src:url(/Solway700.ttf);font-weight:700;font-display:swap}
+@font-face{font-family:Inter;src:url(/Inter.woff2);font-weight:100 900;font-display:swap}
 @font-face{font-family:Oblata;src:url(/Oblata.woff) format("woff");font-weight:600;font-display:swap}
 @font-face{font-family:Cormorant;src:url(/Cormorant.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:Tomatoku;src:url(/Tomatoku.woff) format("woff");font-weight:600;font-display:swap}
-#typepanel #fonts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
-#typepanel #fonts button{grid-column:span 3}
-#typepanel #fonts button:nth-child(n+4){grid-column:span 3;font-weight:600;line-height:1.2}
-#typepanel #fonts button span{margin-bottom:4px}

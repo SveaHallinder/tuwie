@@ -2,7 +2,7 @@
  const key='tuwieConsent',box=document.createElement('dialog')
  box.id='consentBox'
  box.setAttribute('aria-labelledby','cookieTitle')
- box.innerHTML='<h2 id="cookieTitle">Dina val</h2><p>Vi sparar din varukorg och dina val. Vi använder ingen analys eller marknadsföring just nu. <a href="/cookies">Läs mer</a></p><div hidden id="preferences"><label><input type="checkbox"> Analys</label><label><input type="checkbox"> Marknadsföring</label><button>Spara val</button></div><div class="actions"><button>Acceptera alla</button><button>Endast nödvändiga</button><button>Inställningar</button></div>'
+ box.innerHTML='<h2 id="cookieTitle" tabindex="-1" autofocus>Dina val</h2><p>Vi sparar din varukorg och dina val. Vi använder ingen analys eller marknadsföring just nu. <a href="/cookies">Läs mer</a></p><div hidden id="preferences"><label><input type="checkbox"> Analys</label><label><input type="checkbox"> Marknadsföring</label><button>Spara val</button></div><div class="actions"><button>Acceptera alla</button><button>Endast nödvändiga</button><button>Inställningar</button></div>'
  document.body.append(box)
  const [save,all,necessary,settings]=box.querySelectorAll('button')
  const [stats,ads]=box.querySelectorAll('input')

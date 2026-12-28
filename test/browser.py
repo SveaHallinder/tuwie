@@ -21,7 +21,8 @@ with sync_playwright() as pw:
    p=b.new_page(viewport={'width':width,'height':844})
    p.set_default_timeout(5000)
    p.on('pageerror',lambda e: errors.append(str(e)))
-   p.on('console',lambda m:errors.append('name in console') if 'Demo Q' in m.text else None)
+   p.on('response',lambda r: errors.append(str(r.status)+' '+r.url) if r.status>=400 and r.url!=base+"/.netlify/functions/session" else None)
+   p.on('console',lambda m:errors.append('name in console') if 'Demo Q' in m.text else errors.append(m.text[:160]) if m.type=="error" and not (p.url==base+"/admin" and "401" in m.text) else None)
    uid='a'*32
    def respond(r):
     url=r.request.url
@@ -30,6 +31,7 @@ with sync_playwright() as pw:
      return r.fulfill(status=303,headers={'Location':base+('/?testorder=cs_test_0123456789ABCDEF' if trial else '/?tack='+uid)})
     if not url.startswith(base):
      external.append(url.split('/')[2]);return r.abort()
+    if url==base+'/.netlify/functions/session':return r.fulfill(status=401,json={'ok':False})
     if '/.netlify/functions/shop' in url:
      if 'session=' in url:return r.fulfill(json=dict(confirmed=True,sweden=True,packs=n))
      if 'check=' in url:return r.fulfill(json=dict(number='TW123456',packs=n,seller='Svea Hallinder',email='demo@example.com'))
@@ -40,34 +42,54 @@ with sync_playwright() as pw:
     return r.continue_()
    p.route('**/*',respond)
    try:
-    p.goto(base+('/?stripeprov=1#design' if trial else '/#design'))
+    def content(selector):return p.inner_text(selector).replace('\xa0',' ')
+    p.goto(base+('/?stripeprov=1' if trial else '/'))
     p.get_by_text('Endast nödvändiga',exact=True).click()
-    p.fill('#name','Demo Q');p.click('#forward')
-    assert p.is_checked('[name=packs][value="2"]')
-    if n==1 or mode=="split":p.check('[name=packs][value="1"]')
+    p.click('.intro .cta')
+    p.fill('#name','Demo Q')
+    assert p.is_checked('[name=packs][value="1"]')
+    if n==2 and mode!="split":p.check('[name=packs][value="2"]')
     price='199 kr' if n==1 else '349 kr'
     if mode=='split':
-     p.click('#add');p.click('[data-act=new]');p.fill('#name','Demo Q2');p.click('#forward');p.check('[name=packs][value="1"]')
-    else:assert price in p.inner_text('#add')
-    if mode=='split':assert '150 kr' in p.inner_text('#add')
+     p.click('#add');p.click('[data-act=new]');p.fill('#name','Demo Q2');p.check('[name=packs][value="1"]')
+    else:assert price in content('#add')
+    if mode=='split':assert '150 kr' in content('#add')
     p.click('#add')
     if mode=='split':
-     assert '349 kr' in p.inner_text('.baseBuy')
-     p.click('[data-act=del0]');assert '199 kr' in p.inner_text('.baseBuy')
-     p.click('[data-act=undo]');assert '349 kr' in p.inner_text('.baseBuy')
+     assert '349 kr' in content('.baseBuy')
+     p.click('[data-act=del0]');assert '199 kr' in content('.baseBuy')
+     p.click('[data-act=undo]');assert '349 kr' in content('.baseBuy')
     p.click('[data-act=pay]')
     button='#realPay' if live else '#finishBuy'
-    assert p.is_disabled(button)
-    assert 'Demo Q' in p.inner_text('.summaryBuy')
-    assert price in p.inner_text('.summaryBuy')
-    assert ('39,80 kr' if n==1 else '69,80 kr') in p.inner_text('.summaryBuy')
-    if live and not trial:assert 'Exempelbutik' in p.inner_text('#checkoutSeller')
-    if not live:assert not p.is_checked('#saveDemo')
-    if not live:p.click('[data-act=fill]')
-    p.check('#proofOk');assert p.is_disabled(button)
+    p.wait_for_selector(button)
+    assert p.is_enabled(button)
+    if width<=820:
+     assert not p.locator('.summaryBuy').evaluate('el=>el.open')
+     p.click('.summaryBuy summary')
+     p.wait_for_selector('.summaryBuy .basketName')
+    assert 'Demo Q' in content('.summaryBuy'),content('.summaryBuy')
+    assert content('.summaryBuy').count(price)==1
+    assert ('39,80 kr' if n==1 else '69,80 kr') in content('.summaryBuy')
+    if live and not trial:assert 'Exempelbutik' in content('#checkoutSeller')
+    if not live:
+     assert not p.is_checked('#saveDemo')
+     p.click(button)
+     assert p.locator('#buymail:focus[aria-invalid=true]').count() and not sent
+     p.click('[data-act=fill]')
+     p.fill('#buyzip','123')
+     p.click(button)
+     assert p.locator('#buyzip:focus[aria-invalid=true]').count() and not sent
+     p.fill('#buyzip','123 45')
+    p.check('#proofOk');p.click(button)
+    assert p.locator('#termsOk:focus[aria-invalid=true]').count() and not sent
     p.check('#termsOk');assert p.is_enabled(button)
-    p.uncheck('#proofOk');assert p.is_disabled(button)
+    p.uncheck('#proofOk');p.click(button)
+    assert p.locator('#proofOk:focus[aria-invalid=true]').count() and not sent
     p.check('#proofOk')
+    if not live:
+     p.check('[name=card][value=fail]');p.click(button)
+     assert 'nekades' in content('#declineBuy') and not sent
+     p.check('[name=card][value=ok]')
     assert p.locator('#purchase').evaluate('(d)=>d.scrollWidth<=d.clientWidth+1')
     p.click(button)
     if live:
@@ -75,10 +97,10 @@ with sync_playwright() as pw:
      assert len(sent)==1 and (sent[0]['packs'] if trial else len(sent[0]['items']))==n
      assert sent[0]['approval']=={'proof':True,'terms':True,'version':'1'}
      assert 'Demo Q' not in json.dumps(sent)
-     text=p.inner_text('.policyBox')
+     text=content('.policyBox')
     else:
      p.wait_for_selector('[data-act=preview]')
-     text=p.inner_text('.receiptBuy')
+     text=content('.receiptBuy')
      p.click('[data-act=preview]')
      p.frame_locator('iframe').get_by_text('Tack för din beställning!').wait_for()
      assert price in p.frame_locator('iframe').locator('body').inner_text()
