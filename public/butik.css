@@ -86,7 +86,7 @@
  .intro p{margin-top:8px}
  .intro .cta{width:100%;margin:24px 0 12px}
  .campaign{grid-area:2/1}
- .campaign img{height:auto;aspect-ratio:1.1;max-height:520px;object-position:93% top}
+ .campaign img{height:auto;aspect-ratio:4/5;max-height:560px;object-position:50% 30%}
  .careBar{grid-template-columns:1fr 1fr;padding:24px var(--gutter);gap:16px 8px}
  .careBar li{justify-content:start}
  .careBar svg{width:20px;height:20px}
