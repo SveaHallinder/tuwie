@@ -1,7 +1,7 @@
 /* Startsida */
 .campaign{grid-area:1/1;min-width:0}
 .coast{display:grid;grid-template-columns:100%;align-items:center}
-.campaign img{width:100%;height:clamp(480px,43vw,880px);object-fit:cover;object-position:58% 50%}
+.campaign img{width:100%;height:min(43vw,880px);object-fit:cover;object-position:58% top}
 .intro{grid-area:1/1;position:relative;padding-left:var(--gutter);width:fit-content}
 .intro h1{font:var(--display)}
 .intro p{font-size:18px;color:inherit;margin-top:16px}
@@ -76,7 +76,7 @@
  .intro p{margin-top:8px}
  .intro .cta{width:100%;margin:24px 0 12px}
  .campaign{grid-area:2/1}
- .campaign img{height:auto;aspect-ratio:1.1;max-height:520px;object-position:center 42%}
+ .campaign img{height:auto;aspect-ratio:1.1;max-height:520px;object-position:93% top}
  .careBar{grid-template-columns:1fr 1fr;padding:24px var(--gutter);gap:16px 8px}
  .careBar li{justify-content:start}
  .careBar svg{width:20px;height:20px}
