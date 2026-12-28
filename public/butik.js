@@ -9,7 +9,7 @@ function loveOpen(){
 }
 $('love').onclick=loveOpen
 $('see').onclick=()=>{tab(0);category='Alla motiv';onlyFav=false;page=0;$('search').value='';gallery()}
-const countM=matchMedia('(max-width:620px)'),midM=matchMedia('(max-width:1000px)')
+const countM=matchMedia('(max-width:820px)'),midM=matchMedia('(max-width:1000px)')
 function paint(){
  const n=countM.matches?6:midM.matches?4:6
  const items=segment==='Utvalda'?pickSet:segment==='Favoriter'?favorites:(['Akvarell','Djurungar','Sagor','Fantasi','Dinosaurier','Fordon'].includes(segment)?order:all).filter(i=>fitsGroup(i,segment))
@@ -20,7 +20,8 @@ function paint(){
  $('tiles').replaceChildren()
  items.slice(offset,offset+n).forEach((i,j)=>{
  let part=document.createElement('div')
- part.innerHTML='<button class="choose"><span>'+icon(i)+'</span>'+options.icons[i]+'</button><button class="heart" aria-label="Favorit '+options.icons[i]+'" aria-pressed="'+favorites.includes(i)+'">'+$('love').innerHTML+'</button>'
+ part.innerHTML='<button class="choose"><span>'+tileIcon(i)+'</span>'+options.icons[i]+'</button><button class="heart" aria-label="Favorit '+options.icons[i]+'" aria-pressed="'+favorites.includes(i)+'">'+$('love').innerHTML+'</button>'
+ part.firstChild.classList.toggle('wrapWord',!options.icons[i].includes(' '))
  part.firstChild.onclick=()=>design(starter(i,[0,1,2,4,8,0][j],$('quick').value.trim()||'Alma Lind'))
  part.lastChild.onclick=()=>{favorites=favorites.includes(i)?favorites.filter(x=>x!==i):[...favorites,i];try{localStorage.lillaFav=JSON.stringify(favorites)}catch{}paint();gallery()}
  $('tiles').append(part)})
@@ -35,7 +36,7 @@ for(let m of [countM,midM])m.onchange=()=>{offset=0;paint()}
 window.addEventListener('hashchange',()=>{if(!$('home').hidden)paint()})
 ;['Ryggsäcken','Regnjackan','Vattenflaskan'].forEach((text,i)=>{
  let b=document.createElement('button')
- b.innerHTML='<span><img loading="lazy" src="motiv'+i+'.webp" alt=""></span>'+text+' <i>↗</i>'
+ b.innerHTML='<span><img loading="lazy" decoding="async" src="motiv'+i+'.webp" srcset="storlekar/motiv'+i+'_384.webp 384w, motiv'+i+'.webp '+(i===1?582:581)+'w" sizes="(max-width:620px) 77vw, 29vw" alt=""></span>'+text+' <i>↗</i>'
  b.onclick=()=>{design(starter([19,17,101][i],[1,0,2][i],$('quick').value.trim()||'Alma Lind'));pickedView=true;object([0,2,1][i])}
  $('looks').append(b)
 })

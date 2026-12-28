@@ -37,7 +37,7 @@ function edges(){
 strip.addEventListener('scroll',edges)
 new ResizeObserver(edges).observe(strip)
 $('name').addEventListener('focus',()=>{if($('name').value==='Alma Lind')$('name').select()})
-$('objects').querySelectorAll('button').forEach(el=>{const i=Number(el.dataset.scene);el.insertAdjacentHTML('afterbegin',i<3?'<img alt="" src="'+(i+1)+'.webp">':'<span class="sampleTiny"></span>')})
+$('objects').querySelectorAll('button').forEach(el=>{const i=Number(el.dataset.scene);el.insertAdjacentHTML('afterbegin',i<3?'<img alt="" loading="lazy" decoding="async" src="storlekar/'+(i+1)+'_240.webp" srcset="storlekar/'+(i+1)+'_240.webp 240w, storlekar/'+(i+1)+'_720.webp 720w" sizes="(max-width: 820px) 1px, 10vw">':'<span class="sampleTiny"></span>')})
 $('fonts').querySelectorAll('button').forEach(el=>el.insertAdjacentHTML('afterbegin','<span>Aa</span>'))
 
 

@@ -5,8 +5,8 @@ export function letter({number,items,fast,time,test=true,terms=[],firstName,ship
  const shipping=fast?'Spårbart brev':'Brev',fee=fast?39:0
  const attachments=[]
  let cost=0,n=0
- items.forEach(({image,qty},i)=>{
- n+=[30,60,120,135][qty];cost+=[99,149,219,179][qty]
+ items.forEach(({image,qty,price},i)=>{
+ n+=[30,60,120,135][qty];cost+=price??[99,149,219,179][qty]
  if(!image)return
  if(!/^data:image\/png;base64,[a-zA-Z0-9+/=]+$/.test(image))throw Error()
  attachments.push({content:image.slice(22),filename:'Namnlapp'+(i+1)+'.png',content_id:'lilla'+i+'@namnlappar',content_type:'image/png'})

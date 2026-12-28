@@ -9,7 +9,7 @@ const art=[
 '<g fill="#a96c42"><circle cx="12" cy="16" r="11"/><circle cx="52" cy="16" r="11"/><ellipse cx="32" cy="33" rx="28" ry="25"/></g><ellipse cx="32" cy="40" rx="13" ry="11" fill="#eac296"/><circle cx="20" cy="29" r="3"/><circle cx="44" cy="29" r="3"/><ellipse cx="32" cy="37" rx="5" ry="4"/><path d="M27 43Q32 48 37 43" fill="none" stroke="#402719" stroke-width="2"/>','']
 motifs.forEach((m,i)=>{if(m)art[i]='<g stroke-linecap="round" stroke-linejoin="round">'+m+'</g>'})
 const measures=['30 × 13 mm']
-const prices=[179],price=s=>prices[s.qty]+' kr'
+const prices=[TuwiePricing.single],price=i=>TuwiePricing.line(i)+' kr'
 const options={colors:['Vanilj','Persika','Himmel','Salvia','Syren','Smörgul','Vit'],icons:['Körsbär','Tax','Segelbåt','Dinosaurie','Blomma','Björn','Utan','Sol','Valp','Mössa','Stjärna','Jordgubbe','Fisk','Regnmoln'],fonts:['Klassisk','Modern','Mono','Cormorant Garamond','Tomatoku','Oblata Display'],sizes:['Standard'],qty:['135']}
 palette.push('#fcbbc8','#bfe6dc','#f8c892','#eeeb99','#c9d1ff','#ddd9d2','#e27d5f','#abd8f1','#16243d','#2f5d50','#762943','#543485','#225695','#322c2b')
 options.colors.push('Rosa','Mint','Aprikos','Citron','Isblå','Sand','Korall','Blå','Marin','Skog','Vinröd','Plommon','Hav','Svart')
@@ -37,7 +37,11 @@ return '<svg class="label" role="img" aria-label="Namnlapp" viewBox="0 0 '+w+' 1
 function draw(){
 $('preview').innerHTML=label(state)
 for(let key in options)if(!['icons','sizes','qty'].includes(key))Array.from($(key).children).forEach((b,i)=>b.setAttribute('aria-pressed',(state[key]||0)===i))
-window.refreshLabel?.();syncUI();$('add').textContent=(edit<0?'Lägg i varukorgen':'Spara ändringar')+' · '+price(state)
+window.refreshLabel?.();syncUI()
+const currentPrice=price(edit<0?cart.length:edit)
+document.querySelector('#direct>strong').textContent=currentPrice
+document.querySelector('.packDetails .packLine strong:last-child').textContent=currentPrice
+$('add').textContent=(edit<0?'Lägg i varukorgen':'Spara ändringar')+' · '+currentPrice
 }
 for(let key in options)if(!['icons','sizes','qty'].includes(key))options[key].forEach((v,i)=>{
 let b=document.createElement('button');b.title=v;b.setAttribute('aria-label',v);b.textContent=v
@@ -60,8 +64,8 @@ function removeItem(i){cart.splice(i,1);if(edit===i)edit=-1;else if(edit>i)edit-
 function show(page,message){
 if(page==='cart')return window.openBasket(message)
 const pages={menu:'<h2>Meny</h2><p><a href="#motiv" onclick="this.closest(\'dialog\').close()">Motiv</a></p><p><a href="#inspiration" onclick="this.closest(\'dialog\').close()">Inspiration</a></p><p><a href="#egen" onclick="this.closest(\'dialog\').close()">Egen bild</a></p><p><a href="#design" onclick="$(\'modal\').close()">Namnlappar</a></p><p><button onclick="show(\'how\')">Så funkar det</button></p><button onclick="show(\'faq\')">Vanliga frågor</button>',
-how:'<h2>Så funkar det</h2><p>Skriv namnet du vill ha på lappen. Välj färg, motiv och typsnitt. På ryggsäcken ser du direkt hur din design ser ut.</p><p>Varje paket innehåller 135 lappar för 179 kr. Lägg flera förslag i varukorgen för att jämföra dem.</p>',
-faq:'<h2>Vanliga frågor</h2><details open><summary>Kan jag beställa?</summary><p>'+(selling?'Du betalar med kort hos Stripe.':'Prova gärna testkassan. Inga pengar dras och inga lappar skickas.')+'</p></details><details><summary>Hur stora är lapparna?</summary><p>Varje lapp är 30 × 13 mm. Ett paket med 135 lappar kostar 179 kr inklusive brevfrakt i Sverige.</p></details><details><summary>Var sparas namnen?</summary><p>Varukorgen sparas lokalt. Läs mer under Integritet i sidfoten.</p></details>',
+how:'<h2>Så funkar det</h2><p>Skriv namnet du vill ha på lappen. Välj färg, motiv och typsnitt. På ryggsäcken ser du direkt hur din design ser ut.</p><p>Varje paket innehåller 135 lappar för 199 kr. Två paket kostar 349 kr. Lägg flera förslag i varukorgen för att jämföra dem.</p>',
+faq:'<h2>Vanliga frågor</h2><details open><summary>Kan jag beställa?</summary><p>'+(selling?'Du betalar med kort hos Stripe.':'Prova gärna testkassan. Inga pengar dras och inga lappar skickas.')+'</p></details><details><summary>Hur stora är lapparna?</summary><p>Varje lapp är 30 × 13 mm. Ett paket med 135 lappar kostar 199 kr och två kostar 349 kr inklusive brevfrakt i Sverige.</p></details><details><summary>Var sparas namnen?</summary><p>Varukorgen sparas lokalt. Läs mer under Integritet i sidfoten.</p></details>',
 }
 $('content').innerHTML=pages[page]
 if(message){let note=document.createElement('p');note.className='saved';note.setAttribute('role','status');note.textContent=message;$('content').querySelector('h2').after(note)}
@@ -71,7 +75,18 @@ $('modal').showModal();$('modal').scrollTop=0
 function route(){window.stepTo?.(false,false);let d=location.hash==='#design';$('studio').hidden=!d;$('home').hidden=d;scrollTo(0,0);if(['#guide','#questions','#motiv','#inspiration','#egen'].includes(location.hash))document.querySelector(location.hash).scrollIntoView()}
 onhashchange=route;route();save()
 function object(i){
-document.querySelector('.photo').dataset.view=i
+ const scene=document.querySelector('.photo')
+ scene.dataset.view=i
+ scene.querySelector('picture')?.remove()
+ if(i!==3){
+  const n=i+1
+  const medium='storlekar/'+n+'_720.webp 720w'
+  const mobile=(n===1?'storlekar/1_480.webp 480w, ':'')+medium
+  scene.insertAdjacentHTML('afterbegin',`<picture>
+   <source media="(max-width: 820px)" srcset="${mobile}" sizes="110vw">
+   <img alt="" loading="lazy" decoding="async" src="${n}.webp" srcset="${medium}, ${n}.webp ${n===1?1122:1254}w" sizes="46vw">
+  </picture>`)
+ }
 Array.from($('objects').children).forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.scene)===i))
 }
 Array.from($('objects').children).forEach(b=>b.onclick=()=>{pickedView=true;object(Number(b.dataset.scene))})
@@ -106,6 +121,11 @@ const fitsGroup=(i,group)=>groups[i]===group||((group==='Sagor'||group==='Fantas
 const featured=[442,458,446,462,454,451,406,466,390,468,414,426,457,465,440,17,429,374,435,398,378,427,407,439,391,416,423,428,14,405,421,375,399,417,16,396,377,403,370,19,26,371,372,31,20,368,15,373,18,0,7,11,23,21,22,369]
 const order=[...new Set([...featured,...all])]
 const fold=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+// Keep the full vector artwork used for labels and printing intact.
+function tileIcon(i){
+ const path=art[i].match(/^<image href="(bilder\/\d+\.webp)"/)
+ return path?`<img alt="" loading="lazy" decoding="async" src="${path[1]}" width="64" height="64">`:icon(i)
+}
 function gallery(){
 let key=fold($('search').value.trim()),cat=category
 for(let b of $('chips').children)b.setAttribute('aria-pressed',!onlyFav&&cat===b.dataset.group)
@@ -116,7 +136,11 @@ return (!onlyFav||favorites.includes(i))&&(cat==='Alla motiv'||cat==='Lilla'&&fe
 let pages=Math.max(1,Math.ceil(list.length/20));page=Math.max(0,Math.min(pages-1,page))
 $('icons').replaceChildren()
 list.slice(page*20,page*20+20).forEach(i=>{
-let b=document.createElement('button');b.innerHTML=icon(i);b.title=options.icons[i];b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',!state.photo&&state.icons===i);b.innerHTML+='<span>'+b.title+'</span>';b.onclick=()=>change({icons:i});$('icons').append(b)
+let b=document.createElement('button');b.innerHTML=tileIcon(i);b.title=options.icons[i];b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',!state.photo&&state.icons===i);const caption=document.createElement('span')
+caption.classList.toggle('wrapWord',!b.title.includes(' ')||/\S{12,}/.test(b.title))
+caption.textContent=b.title
+b.append(caption)
+b.onclick=()=>change({icons:i});$('icons').append(b)
 })
 $('position').textContent=list.length?(page*20+1)+' till '+Math.min(list.length,page*20+20)+' av '+list.length:onlyFav?'Inga favoriter här':'Inga träffar'
 $('prev').disabled=!page;$('next').disabled=page===pages-1

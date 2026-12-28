@@ -4,15 +4,26 @@ panel.id='purchase'
 panel.setAttribute('aria-labelledby','purchaseTitle')
 document.body.append(panel)
 let express=false,removed,receipt,fields={},card='ok'
-const total=()=>cart.reduce((sum,s)=>sum+prices[s.qty],0)
+const total=()=>TuwiePricing.total(cart.length)
 const count=()=>cart.reduce((sum,s)=>sum+Number(options.qty[s.qty]),0)
 const fee=()=>0
 const row=(a,b)=>'<div class="pair"><span>'+a+'</span><span>'+b+'</span></div>'
 const btn=(a,t,c='quiet')=>'<button type="button" class="'+c+'" data-act="'+a+'">'+t+'</button>'
 const close=btn('close','<span aria-hidden="true">×</span><span class="srBuy">Stäng</span>','xBuy')
 const money=()=>row('Namnlappar · '+count()+' st',total()+' kr')+row('Brev inom Sverige','Fri frakt')+'<div class="sumBuy">'+row('Totalt',total()+fee()+' kr')+'</div>'
-const product=(s,i,change)=>'<div class="itemBuy"><div class="sampleBuy">'+label(s)+'</div><div>'+row('<b>'+options.sizes[s.sizes]+' · '+options.qty[s.qty]+' st</b>','<b>'+price(s)+'</b>')+'<small>'+measures[s.sizes]+' · '+(s.photo?'Egen bild':s.icons===6?'Utan motiv':options.icons[s.icons])+'</small>'+(change?'<div class="controlsBuy">'+btn('edit'+i,'Ändra')+btn('del'+i,'Ta bort')+'</div>':'')+'</div></div>'
-const list=change=>cart.map((s,i)=>product(s,i,change)).join('')
+const product=(s,i,change)=>'<div class="itemBuy"><div class="sampleBuy">'+label(s)+'</div><div>'+row('<b>'+options.sizes[s.sizes]+' · '+options.qty[s.qty]+' st</b>','<b>'+price(i)+'</b>')+'<small>'+measures[s.sizes]+' · '+(s.photo?'Egen bild':s.icons===6?'Utan motiv':options.icons[s.icons])+'</small>'+(change?'<div class="controlsBuy">'+btn('edit'+i,'Ändra')+btn('del'+i,'Ta bort')+'</div>':'')+'</div></div>'
+// Only the editable basket uses the name as its heading.
+function basketItem(s,i){
+ const title=document.createElement('b')
+ title.className='basketName'
+ title.textContent=s.photo&&s.full?'Egen bild':[s.name,s.second].map(part=>part?.trim()).filter(Boolean).join(' ')
+ const motif=s.photo?'Egen bild':s.icons===6?'Utan motiv':options.icons[s.icons]
+ return '<div class="itemBuy"><div class="sampleBuy">'+label(s)+'</div><div>'+
+  row(title.outerHTML,'<b>'+price(i)+'</b>')+
+  '<small>'+options.qty[s.qty]+' namnlappar · '+measures[s.sizes]+' · '+motif+'</small>'+
+  '<div class="controlsBuy">'+btn('edit'+i,'Ändra')+btn('del'+i,'Ta bort')+'</div></div></div>'
+}
+const list=change=>cart.map((s,i)=>change?basketItem(s,i):product(s,i,false)).join('')
 const banner='<div class="testBuy">Testläge · Ingen betalning eller leverans</div>'
 function render(page,body){
  panel.className=page
@@ -23,7 +34,7 @@ function render(page,body){
  panel.scrollTop=0
 }
 function basket(msg=''){
- render('drawerBuy','<div class="topBuy">'+close+'<h2 id="purchaseTitle">Din <em>varukorg</em></h2></div><div class="scrollBuy">'+(msg?'<div class="feedbackBuy" role="status">'+msg+(removed?btn('undo','Ångra'):'')+'</div>':'')+(cart.length?list(true)+btn('new','＋ &nbsp; Skapa en till','moreBuy'):'<div class="emptyBuy">'+icon(17)+'<h2>Här var det tomt</h2><p>Välj ett motiv och skriv ett namn för att skapa din första lapp.</p>'+btn('new','Skapa namnlappar →','cta')+'</div>')+'</div>'+(cart.length?'<div class="baseBuy">'+row('<b>Delsumma · '+count()+' lappar</b>','<b>'+total()+' kr</b>')+'<small>Brevfrakt inom Sverige ingår</small>'+btn('pay',selling?'Till kassan →':'Till testkassan →','cta')+btn('close','Fortsätt designa')+'</div>':''))
+ render('drawerBuy','<div class="topBuy">'+close+'<h2 id="purchaseTitle">Din <em>varukorg</em></h2></div><div class="scrollBuy">'+(msg?'<div class="feedbackBuy" role="status">'+msg+(removed?btn('undo','Ångra'):'')+'</div>':'')+(cart.length?list(true)+'<p>Två paket för 349 kr. Du sparar 49 kr per par.</p>'+btn('new','＋ &nbsp; Skapa en till','moreBuy'):'<div class="emptyBuy">'+icon(17)+'<h2>Här var det tomt</h2><p>Välj ett motiv och skriv ett namn för att skapa din första lapp.</p>'+btn('new','Skapa namnlappar →','cta')+'</div>')+'</div>'+(cart.length?'<div class="baseBuy">'+row('<b>Delsumma · '+count()+' lappar</b>','<b>'+total()+' kr</b>')+'<small>Brevfrakt inom Sverige ingår</small>'+btn('pay',selling?'Till kassan →':'Till testkassan →','cta')+btn('close','Fortsätt designa')+'</div>':''))
 }
 window.openBasket=msg=>{removed=null;basket(msg)}
 const inputs=[['mail','Mejladress','alma@example.com'],['person','Förnamn och efternamn','Alma Lind'],['street','Gatuadress','Exempelvägen 12'],['zip','Postnummer','123 45'],['city','Ort','Stockholm']]
@@ -55,7 +66,8 @@ function checkout(){
  $('finishBuy').textContent='Sparar testorder …'
  let confirmation
  const upload=$('saveDemo').checked
- try{confirmation=await sendTest(express,upload)}
+ try{confirmation=await sendTest(express,upload)
+ confirmation.items.forEach((item,i)=>{item.price=TuwiePricing.line(i)})}
  catch(err){update();$('declineBuy').textContent=err.message==='limit'?'För många lappar eller stora bilder. Dela upp köpet.':'Vi kunde inte bekräfta testordern. Försök igen med samma varukorg.';return}
  finally{panel.inert=false;panel.oncancel=null}
  const {number}=confirmation
@@ -64,7 +76,7 @@ function checkout(){
  receipt=cart;cart=[];edit=-1;save();draw()
  fields={};express=false;card='ok'
  render('fullBuy',banner+'<div class="mastBuy"><span class="word">Tuwie</span>'+close+'</div><div class="receiptBuy">'+icon(17)+'<h2 id="purchaseTitle">Testköpet är <em>klart!</em></h2><p>Ingen betalning eller leverans sker. '+note+'</p>'+btn('preview','Visa ordermejlet →','cta')+'<div class="summaryBuy"><b>Testorder '+number+'</b>'+items+'</div>'+btn('restore','Återställ varukorgen','cta')+btn('home','Till startsidan')+'</div>')
- panel.querySelector('[data-act=preview]').onclick=async()=>{try{(await import('./letter.mjs?v=35')).preview(confirmation)}catch{notifyMail()}}
+ panel.querySelector('[data-act=preview]').onclick=async()=>{try{(await import('./letter.mjs?v=42')).preview(confirmation)}catch{notifyMail()}}
  function notifyMail(){panel.querySelector('[data-act=preview]').textContent='Mejlet kunde inte öppnas. Försök igen'}
  }
 }

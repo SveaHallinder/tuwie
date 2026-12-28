@@ -34,7 +34,7 @@ async function startPayment(){
  if(!check.ok)throw Error()
  if((await check.json()).number){location.assign('/?tack='+pending.id);return}
  }
- const r=await fetch(shopUrl,{signal:AbortSignal.timeout(25000),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items,uid:pending.uid})})
+ const r=await fetch(shopUrl,{signal:AbortSignal.timeout(25000),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items,uid:pending.uid,total:TuwiePricing.total(items.length)})})
  if(r.status===413)throw Error('limit')
  if(r.status===410){sessionStorage.removeItem(key);throw Error('expired')}
  if(r.status===409){
