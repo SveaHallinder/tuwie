@@ -230,7 +230,6 @@ $('mobile').onclick=()=>{
  $('modal').showModal();$('modal').scrollTop=0
 }
 
-$('rain').innerHTML=icon(motifId(384))
 Promise.allSettled([document.fonts.ready,...font.slice(3).map(face=>document.fonts.load("600 52px "+face))]).then(()=>{draw();document.querySelectorAll('article .label').forEach((el,i)=>{if(cart[i])el.outerHTML=label(cart[i])})})
 let page=0,historyList=[],favorites=[],onlyFav=false,active=0
 const archivedFavorites=[]

@@ -34,20 +34,17 @@ $('later').onclick=()=>{offset+=midM.matches&&!countM.matches?4:6;paint()}
 for(let m of [countM,midM])m.onchange=()=>{offset=0;paint()}
 window.addEventListener('hashchange',()=>{if(!$('home').hidden)paint()})
 ;const lookSpecs=[
- {text:'Ryggsäcken',ic:motifId(398),col:3,scene:0},
- {text:'Regnjackan',ic:motifId(384),col:1,scene:2},
- {text:'Vattenflaskan',ic:motifId(459),col:2,scene:1}
+ {text:'Ryggsäcken',image:'backpack',file:398,col:3,scene:0,name:'Noah'},
+ {text:'Kläderna',image:'lifestyle',file:384,col:1,scene:2,name:'Elsa'},
+ {text:'Vattenflaskan',image:'bottle',file:459,col:2,scene:1,name:'Leo'}
 ]
-lookSpecs.forEach(({text,ic,col,scene},i)=>{
+lookSpecs.forEach(({text,image,file,col,scene,name})=>{
  let b=document.createElement('button')
  b.className='lookCard'
- const image='motiv'+i,version=i===2?'?v=2':''
- const width=[581,582,800][i]
- b.innerHTML=`<span class="lookStage"><img loading="lazy" decoding="async" src="${image}.webp${version}" srcset="storlekar/${image}_384.webp${version} 384w, ${image}.webp${version} ${width}w" sizes="(max-width:620px) 77vw, 29vw" alt=""></span>`+'<span class="lookRow"><span class="lookTitle">'+text+'</span><svg class="ico ico-arrow-ne" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span>'
- b.onclick=()=>{design(starter(ic,col,$('quick').value.trim()||'Alma Lind'));pickedView=true;object(scene)}
+ b.innerHTML=`<span class="lookStage"><img loading="lazy" decoding="async" width="1080" height="1350" src="original/${image}.webp" alt=""></span>`+'<span class="lookRow"><span class="lookTitle">'+text+'</span><svg class="ico ico-arrow-ne" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span>'
+ b.onclick=()=>{design(starter(motifId(file),col,$('quick').value.trim()||name));pickedView=true;object(scene)}
  $('looks').append(b)
 })
-if($('guideLabel'))$('guideLabel').innerHTML=label(starter(motifId(455),0,'Alma Lind'))
 function compareNames(){
  $('trio').replaceChildren()
  ;[384,428,375].map(motifId).forEach((ic,j)=>{let b=document.createElement('button'),v=starter(ic,[1,0,2][j],$('quick').value.trim()||'Lou Berg');v.pattern=[6,0,8][j];b.innerHTML=label(v);b.setAttribute('aria-label','Anpassa '+options.icons[ic]);b.onclick=()=>design(v);$('trio').append(b)})
