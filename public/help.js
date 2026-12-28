@@ -18,3 +18,18 @@
   }catch{alert('Webbläsaren kunde inte rensa sparade uppgifter.')}
  }
 })()
+;(()=>{
+ const menu=document.getElementById('menu')
+ if(!menu)return
+ document.getElementById('mobile').onclick=()=>menu.showModal()
+ menu.addEventListener('click',event=>{if(event.target.closest('button,a'))menu.close()})
+ if(document.querySelector('.policyPage')){
+  const link=(id,target)=>document.getElementById(id).onclick=()=>location.assign('/#'+target)
+  link('love','favoriter')
+  link('bag','varukorg')
+  try{
+   const items=JSON.parse(sessionStorage.tuwie135||'[]')
+   document.getElementById('count').textContent=items.reduce((sum,item)=>sum+(item.packs===2?2:1),0)||''
+  }catch{}
+ }
+})()
