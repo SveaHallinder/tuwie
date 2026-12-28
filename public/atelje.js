@@ -41,12 +41,12 @@ new ResizeObserver(edges).observe(strip)
 $('name').addEventListener('focus',()=>{if($('name').value==='Alma Lind')$('name').select()})
 $('objects').querySelectorAll('button').forEach(el=>{
  const i=Number(el.dataset.scene)
- const {src,srcset}=productPhotos[i]||{
-  src:'storlekar/'+(i+1)+'_240.webp',
-  srcset:'storlekar/'+(i+1)+'_240.webp 240w, storlekar/'+(i+1)+'_720.webp 720w'
+ if(i===3){
+  el.insertAdjacentHTML('afterbegin','<span aria-hidden="true" class="miniScene"><span class="miniLabel"></span></span>')
+  return
  }
- const img=`<img alt="" loading="lazy" decoding="async" src="${src}" srcset="${srcset}" sizes="(max-width:820px) 1px, 10vw">`
- el.insertAdjacentHTML('afterbegin',productPhotos[i]?'<span aria-hidden="true" class="miniScene">'+img+'<span class="miniLabel"></span></span>':img)
+ const n=i+1
+ el.insertAdjacentHTML('afterbegin',`<img alt="" loading="lazy" decoding="async" src="storlekar/${n}_240.webp" srcset="storlekar/${n}_240.webp 240w, storlekar/${n}_720.webp 720w" sizes="(max-width:820px) 1px, 10vw">`)
 })
 $('fonts').querySelectorAll('button').forEach(el=>el.insertAdjacentHTML('afterbegin','<span>Aa</span>'))
 

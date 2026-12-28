@@ -208,16 +208,6 @@ body:not(:has(script[data-netlify-site-id])) #studio #dock{padding-bottom:calc(1
 #studio #dock .cta{flex:1}
 @media(max-width:420px){#studio #direct{font-size:15px;padding:8px}#studio #direct small{font-size:12px}.packDetails p{font-size:14px}}
 
-/* A 30 × 13 mm label in each cover crop. Backpack 240 mm wide,
-   bottle diameter 70 mm, jacket snap 12 mm. Reference sizes estimated. */
-#studio .stage .photo{container-type:size}
-#studio .stage .photo #preview{max-width:none;transition:none}
-#studio .stage .photo[data-view="0"] #preview{width:max(12cqw,9.6cqh);transform:translateY(-28%) rotate(-5deg)}
-#studio .stage .photo[data-view="1"] #preview{width:max(14.5cqw,14.5cqh);transform:translate(-50%,12%)}
-#studio .stage .photo[data-view="2"] #preview{width:max(13.4cqw,13.4cqh);transform:rotate(4deg)}
-#studio .stage .photo[data-view="3"] #preview{width:min(68cqw,168cqh);transform:none}
-#studio .photo:not([data-view="3"]) #preview .label{filter:drop-shadow(0 1px 1px #28170735)}
-
 #typepanel .typeRow,.scaleRow{display:flex;align-items:center;justify-content:space-between;gap:16px}
 #studio #typepanel .typeRow label{margin:0;font:inherit}
 #typepanel .typeRow button{font-size:14px;min-height:32px}
