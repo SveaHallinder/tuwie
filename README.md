@@ -1,17 +1,24 @@
-# Tuwie och Markbladet
+# Tuwie
 
-Fristående integrationsgren för den privata butiken. Hela webbplatsen ingår inte. Publicera inte den här grenen som en butik.
+Butiken ligger i public och serverfunktionerna i netlify/functions. Utgå från main i SveaHallinder/tuwie. Jämför alltid publicerad version på tuwie.se med senaste commit innan du ändrar. Använd en separat gren för nya funktioner. En tidigare manuell publicering kan ha hamnat utanför Git.
 
-## Kontrollera lokalt
+## Bygg och kontrollera
 
-Använd Node 24. Kör `npm ci`, `npm test` och `npm run preview`. Det sista kommandot skapar en ny lokal mapp med två fiktiva motiv från designern och en orderfil. Inga nycklar behövs. Testerna kör en tillfällig SFTP server på loopback och simulerar statusanrop.
+Kör Node 24, npm ci, node scripts/pages.mjs och npm test. Kör sedan python test/browser.py med Python, Playwright och en Chromiuminstallation. Vid behov anger CHROME sökvägen till Chromium. Webbläsarproven använder en lokal server och simulerade svar. De gör inga köp och skickar inga meddelanden.
 
-## Infoga i butikens serverkod
+Priserna beräknas i public/pricing.js. Ett paket med 135 lappar kostar 199 kr. Två paket kostar 349 kr även med olika namn. Två är förvalt. Varje paket har en egen tryckfil. Kontrollera även startsida, produktdata, villkor, admin, orderhistorik och provkassa efter prisändring. Gamla order använder det pris som gällde när ordern skapades.
 
-Utgångspunkt är Tuwie_release.zip, katalogen release. Netlify visade en manuell publicering 28 december 2026. Kontrollera skillnader mot den aktuella källan innan publicering. Byt ut lib/press.mjs efter jämförelse. Behåll butikens egna package.json, låsfil och netlify.toml. Kopiera scripts/markbladet.mjs, test/markbladet.mjs och test/fixtures till samma sökvägar i butiken. Kör git apply --check checkout.patch och sedan git apply checkout.patch för att uppdatera enbart de simulerade kontouppgifterna i butikens test. Installera ssh2 som testberoende om det inte redan finns. Kör node test/checkout.mjs, node test/retention.mjs, node test/admin.mjs, node --test test/markbladet.mjs och python test/browser.py i butikskopian.
+## Publicering och provdrift
 
-Butikens befintliga shop.mjs anropar dispatch efter verifierad betalning. Den sparar ett unikt försök per order före överföringen. Behåll den spärren vid införandet. Om nätet bryts, slå upp referensen och stäm av med Markbladet innan du hanterar ett nytt försök. Spärren lämnas kvar även vid fel. Generera inte en ersättningsorder vid oklar status. Skicka aldrig en vanlig provkassa till tryck.
+Netlifyprojektet tuwie använder public och konfigurationen i netlify.toml. Skydda hemligheter i Netlifys miljövariabler för funktioner. Lägg aldrig nycklar eller lokala projektinställningar i Git. Provkassan i admin använder Tuwies separata Stripekonto för test. Ett giltigt signerat betalningsbesked krävs för en bekräftad betalning. Provläget skickar varken kundmejl eller tryckorder.
 
+Kontrollera status i admin före säljstart. Säljaren, moms, kontaktuppgifter, radering, personuppgiftsbiträden, skötselråd och villkor behöver vara bekräftade. Uppdatera även webbsidornas statiska reservtext och produkttillgänglighet vid öppning. Bekräfta att betalningshändelser för slutförd och utgången session når rätt funktion i respektive miljö. Kontrollera att skarpa nycklar och testnycklar hålls åtskilda. Slå inte på försäljning eller tryck innan proverna är godkända.
+
+Det schemalagda jobbet körs varje timme och tar bort tryckbilder 30 dygn efter bekräftad avsändning. Sparade testorder tas bort 30 dygn efter att de skapades. Radering hos tryckeriet och av lokala exporter hanteras separat. Säkerställ leverans innan ordern markeras som skickad.
+
+## Markbladet
+
+Kör npm run preview för fiktiva tryckfiler. Kataloger med testutskrifter undantas från Git. Dubbel överföring spärras i shop.mjs. Stäm av orderreferensen direkt med tryckeriet vid oklar status innan ett nytt försök.
 ## Prov mot Markbladet
 
 1. Bekräfta att kontot står i non-print-mode och få serverns SHA256 fingeravtryck från Markbladet via en betrodd kanal. Invänta lösenordet. Ingen automatisk tillit till första anslutningen. Be även om XMLOrder.docx för slutlig avstämning. Kontoblad och exempel från Tomas används nu.

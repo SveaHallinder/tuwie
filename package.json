@@ -1,8 +1,19 @@
 {
-  "name":"tuwie-markbladet",
-  "private":true,
-  "type":"module",
-  "scripts":{"test":"node --test test/markbladet.mjs","preview":"node scripts/markbladet.mjs preview different"},
-  "dependencies":{"pdf-lib":"1.17.1","pngjs":"7.0.0","ssh2-sftp-client":"12.1.1"},
-  "devDependencies":{"ssh2":"1.17.0"}
+  "name": "tuwie",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.15",
+    "pdf-lib": "^1.17.1",
+    "pngjs": "^7.0.0",
+    "ssh2-sftp-client": "^12.1.1",
+    "stripe": "^23.4.0"
+  },
+  "devDependencies": {
+    "ssh2": "^1.17.0"
+  },
+  "scripts": {
+    "test": "node test/verify.mjs && node test/checkout.mjs && node test/admin.mjs && node test/retention.mjs && node --test test/markbladet.mjs",
+    "preview": "node scripts/markbladet.mjs preview different"
+  }
 }
