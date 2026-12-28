@@ -131,9 +131,6 @@ header nav:last-child{gap:var(--space)}
  content:"";position:absolute;inset:0;
  background:linear-gradient(90deg,#eaf0e7 50%,#dbe4d6 50%) calc(50% - var(--frame)*.01) 0 / calc(var(--frame)*.14) 100%
 }
-#studio .stage .photo[data-view="3"] picture{
- mask-image:linear-gradient(transparent,#000 12% 88%,transparent)
-}
 #studio .stage .photo[data-view="1"]{--frame:max(159cqw,136cqh)}
 #studio .stage .photo:is([data-view="1"],[data-view="3"]) picture{
  inset:50% auto auto 50%;width:var(--frame);height:auto;transform:translate(-50%,-50%);aspect-ratio:3/2
@@ -164,6 +161,8 @@ header nav:last-child{gap:var(--space)}
 }
 #objects .miniScene img{position:absolute;height:auto;top:50%;left:50%;transform:translate(-50%,-50%)}
 #objects [data-scene="1"] img{transform:translate(-50%,-34.1%)}
+#objects [data-scene="3"] .miniScene{background:repeating-linear-gradient(90deg,#eaf0e7 0 7%,#dbe4d6 7% 14%)}
+#objects [data-scene="3"] img{background:none}
 #objects .miniLabel{position:relative;width:65%}
 #objects [data-scene="1"] .miniLabel{width:19%;transform:translateX(90%) rotate(-16.5deg)}
 #objects .miniLabel .label{filter:none}
@@ -191,6 +190,15 @@ header nav:last-child{gap:var(--space)}
 .packImages #proof{margin:0;width:61%}
 .sheetExample{display:block;width:100%;height:auto;border-radius:12px}
 .packImages .sheetExample{width:29%;max-width:120px}
+#questions .sheetExample.labelSet{max-width:420px;margin:0 auto}
+@media(min-width:821px){
+ #questions{grid-template-rows:auto 1fr;row-gap:24px}
+ #questions>div{grid-area:1/2/3/3}
+ #questions .sheetExample.labelSet{margin:0}
+}
+@media(max-width:820px){
+ #questions .labelSet{order:1}
+}
 #questions .sheetExample{max-width:360px;margin:6px 0 20px}
 
 @media(max-width:820px){

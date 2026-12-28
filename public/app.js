@@ -165,7 +165,7 @@ function route(){window.stepTo?.(false,false);let d=location.hash==='#design';$(
 onhashchange=route;route();save()
 const productPhotos={
  1:{src:'motiv2.webp?v=2',srcset:'storlekar/motiv2_384.webp?v=2 384w, motiv2.webp?v=2 800w',sizes:'(max-width:820px) 240vw, 100vw'},
- 3:{src:'lapp.webp',srcset:'storlekar/lapp_720.webp 720w, lapp.webp 1200w',sizes:'(max-width:820px) min(112vw,410px), 50vw'}
+ 3:{src:'lapp.webp?v=2',srcset:'storlekar/lapp_720.webp?v=2 720w, lapp.webp?v=2 1200w',sizes:'(max-width:820px) min(120vw,428px), 50vw'}
 }
 function object(i){
  const scene=document.querySelector('.photo')
