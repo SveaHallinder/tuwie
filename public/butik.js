@@ -1,3 +1,4 @@
+function softHyphen(s){return s.replace(/Regnbågsenhörning/g,'Regnbågs\u00ADenhörning').replace(/Blomsterälva/g,'Blomster\u00ADälva').replace(/Tyrannosaurus/g,'Tyranno\u00ADsaurus').replace(/tyrannosaurus/g,'tyranno\u00ADsaurus').replace(/Leopardunge/g,'Leopard\u00ADunge').replace(/Rosettnalle/g,'Rosett\u00ADnalle').replace(/Goldenvalp/g,'Golden\u00ADvalp').replace(/Fjärilsflicka/g,'Fjärils\u00ADflicka').replace(/Brandbil/g,'Brand\u00ADbil').replace(/Grävmaskin/g,'Gräv\u00ADmaskin')}
 const starter=(icons,colors=0,name='Alma Lind')=>({name,icons,colors,fonts:0,sizes:0,qty:0,pattern:0})
 $('fox').innerHTML=label(starter(17))
 $('fox').onclick=()=>design(starter(17))
@@ -20,8 +21,7 @@ function paint(){
  $('tiles').replaceChildren()
  items.slice(offset,offset+n).forEach((i,j)=>{
  let part=document.createElement('div')
- part.innerHTML='<button class="choose"><span>'+tileIcon(i)+'</span>'+options.icons[i]+'</button><button class="heart" aria-label="Favorit '+options.icons[i]+'" aria-pressed="'+favorites.includes(i)+'">'+$('love').innerHTML+'</button>'
- part.firstChild.classList.toggle('wrapWord',!options.icons[i].includes(' '))
+ part.innerHTML='<button class="choose"><span>'+tileIcon(i)+'</span><b class="motifName">'+softHyphen(options.icons[i])+'</b></button><button class="heart" aria-label="Favorit '+options.icons[i]+'" aria-pressed="'+favorites.includes(i)+'">'+$('love').innerHTML+'</button>'
  part.firstChild.onclick=()=>design(starter(i,[0,1,2,4,8,0][j],$('quick').value.trim()||'Alma Lind'))
  part.lastChild.onclick=()=>{favorites=favorites.includes(i)?favorites.filter(x=>x!==i):[...favorites,i];try{localStorage.lillaFav=JSON.stringify(favorites)}catch{}paint();gallery()}
  $('tiles').append(part)})
@@ -34,17 +34,55 @@ $('earlier').onclick=()=>{offset-=midM.matches&&!countM.matches?4:6;paint()}
 $('later').onclick=()=>{offset+=midM.matches&&!countM.matches?4:6;paint()}
 for(let m of [countM,midM])m.onchange=()=>{offset=0;paint()}
 window.addEventListener('hashchange',()=>{if(!$('home').hidden)paint()})
-;['Ryggsäcken','Regnjackan','Vattenflaskan'].forEach((text,i)=>{
- let b=document.createElement('button')
- const image='motiv'+i,version=i===2?'?v=2':''
- const width=[581,582,800][i]
- b.innerHTML=`<span><img loading="lazy" decoding="async" src="${image}.webp${version}" srcset="storlekar/${image}_384.webp${version} 384w, ${image}.webp${version} ${width}w" sizes="(max-width:620px) 77vw, 29vw" alt=""></span>${text} <i>↗</i>`
- b.onclick=()=>{design(starter([19,17,101][i],[1,0,2][i],$('quick').value.trim()||'Alma Lind'));pickedView=true;object([0,2,1][i])}
- $('looks').append(b)
-})
-function compareNames(){
- $('trio').replaceChildren()
- ;[33,17,101].forEach((ic,j)=>{let b=document.createElement('button'),v=starter(ic,[1,0,2][j],$('quick').value.trim()||'Lou Berg');v.pattern=[6,0,8][j];b.innerHTML=label(v);b.setAttribute('aria-label','Anpassa '+options.icons[ic]);b.onclick=()=>design(v);$('trio').append(b)})
+
+// Use the same artwork and colours on the sample and in the editor.
+const lookSpecs=[
+ {text:'Ryggsäcken',name:'Alma',ic:462,col:0,scene:0,src:'storlekar/1_720.webp',set:'storlekar/1_480.webp 480w, storlekar/1_720.webp 720w'},
+ {text:'Regnjackan',name:'Leo',ic:473,col:2,scene:2,src:'storlekar/3_720.webp',set:'storlekar/3_720.webp 720w, 3.webp 1254w'},
+ {text:'Vattenflaskan',name:'Liam',ic:467,col:12,scene:1,src:'motiv2.webp?v=2',set:'storlekar/motiv2_384.webp?v=2 384w, motiv2.webp?v=2 800w'}
+]
+
+// A sample keeps its own fallback name until a visitor types one.
+const previews=new Map()
+const deferred='IntersectionObserver' in window?new IntersectionObserver(entries=>{
+ for(const entry of entries)if(entry.isIntersecting){
+  deferred.unobserve(entry.target)
+  previews.get(entry.target)()
+ }
+},{rootMargin:'350px'}):null
+function sample(target,control,{ic,col,name,scene=3}){
+ const selection=()=>starter(ic,col,$('quick').value.trim()||name)
+ const render=()=>{target.innerHTML=label(selection())}
+ previews.set(target,render)
+ if(deferred)deferred.observe(target)
+ else render()
+ control.addEventListener('click',e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return
+  e.preventDefault()
+  design(selection())
+  pickedView=true
+  object(scene)
+ })
 }
-$('quick').oninput=compareNames
-paint();compareNames();route()
+lookSpecs.forEach(spec=>{
+ const {text,scene,src,set}=spec
+ const b=document.createElement('button')
+ b.className='lookCard'
+ b.dataset.view=scene
+ b.innerHTML='<span class="lookStage" aria-hidden="true"><span class="lookPhoto"><img loading="lazy" decoding="async" src="'+src+'" srcset="'+set+'" sizes="(max-width:599px) 92vw, (max-width:1440px) 31vw, 416px" alt=""><span class="lookLabel"></span></span></span><span class="lookRow"><span class="lookTitle">'+text+'</span><svg class="ico ico-arrow-ne" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span>'
+ $('looks').append(b)
+ sample(b.querySelector('.lookLabel'),b,spec)
+})
+
+const nameExamples=[[398,1],[412,3],[457,4]]
+for(const [ic,col] of nameExamples){
+ const button=document.createElement('button')
+ button.setAttribute('aria-label','Anpassa '+options.icons[ic])
+ $('trio').append(button)
+ sample(button,button,{ic,col,name:'Lou Berg'})
+}
+sample($('guideLabel'),document.querySelector('#guide .cta'),{ic:450,col:0,name:'Wilma'})
+$('quick').oninput=()=>{
+ for(const [target,render] of previews)if(target.firstChild)render()
+}
+paint();route()

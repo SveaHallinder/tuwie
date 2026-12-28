@@ -8,7 +8,7 @@ const art=[
 '<path d="M32 31V61Q11 56 13 43L32 54Q40 39 54 42Q48 56 32 59" fill="#799550" stroke="#799550" stroke-width="2"/>'+Array.from({length:7},(_,i)=>'<ellipse cx="32" cy="13" rx="8" ry="13" fill="#fffef9" stroke="#cda875" transform="rotate('+i*360/7+' 32 26)"/>').join('')+'<circle cx="32" cy="26" r="9" fill="#ffb42c"/>',
 '<g fill="#a96c42"><circle cx="12" cy="16" r="11"/><circle cx="52" cy="16" r="11"/><ellipse cx="32" cy="33" rx="28" ry="25"/></g><ellipse cx="32" cy="40" rx="13" ry="11" fill="#eac296"/><circle cx="20" cy="29" r="3"/><circle cx="44" cy="29" r="3"/><ellipse cx="32" cy="37" rx="5" ry="4"/><path d="M27 43Q32 48 37 43" fill="none" stroke="#402719" stroke-width="2"/>','']
 motifs.forEach((m,i)=>{if(m)art[i]='<g stroke-linecap="round" stroke-linejoin="round">'+m+'</g>'})
-const measures=['30 × 13 mm']
+const measures=['30\u00A0×\u00A013\u00A0mm']
 const packs=s=>s.packs===1?1:2
 const packCount=()=>cart.reduce((n,s)=>n+packs(s),0)
 const prices=[TuwiePricing.single]
@@ -62,7 +62,7 @@ for(const [name,color] of Object.entries(inkChoices)){
  b.onclick=()=>change(rowPatch('textColor',color))
  $('inks').append(b)
 }
-$('inks').insertAdjacentHTML('beforeend','<label title="Egen färg"><input type="color" id="customInk" aria-label="Egen textfärg"></label>')
+$('inks').insertAdjacentHTML('beforeend','<label title="Egen färg"><svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg><input type="color" id="customInk" aria-label="Egen textfärg"></label>')
 $('autoInk').onclick=()=>change(rowPatch('textColor',null))
 $('resetScale').onclick=()=>change(rowPatch('textScale',100))
 function bindAdjustment(id,key,read){
@@ -124,7 +124,7 @@ function draw(){
 for(const el of document.querySelectorAll('input[name=packs]'))el.checked=Number(el.value)===packs(state)
 $('directPrice').textContent=price(state)
 document.querySelector('.bundle b').textContent=addedPrice(1,packCount()-(edit<0?0:packs(cart[edit])))+' kr'
-$('directCount').textContent=packs(state)*135+' namnlappar'
+$('directCount').textContent=packs(state)*135+' namnlappar'
 
 refreshText()
 for(let key in options)if(!['icons','sizes','qty'].includes(key))Array.from($(key).children).forEach((b,i)=>b.setAttribute('aria-pressed',(state[key]||0)===i))
@@ -139,15 +139,20 @@ if(key==='icons')b.innerHTML=i!==6?icon(i):'∅'
 if(key==='fonts')b.style.fontFamily=font[i]
 b.onclick=()=>{change({[key]:i})};$(key).append(b)
 })
-$('name').oninput=e=>{state.name=e.target.value;e.target.setCustomValidity('');draw()}
-function design(s,index=-1){selectedRow=0;window.stepTo?.(false,false);historyList=[];state={...s};resetUI();edit=index;$('name').value=s.name;$('name').setCustomValidity('');$('modal').close();location.hash='#design';draw();scrollTo(0,0)}
+function nameError(message){
+ $('nameHint').textContent=message
+ $('name').setAttribute('aria-invalid',String(!!message))
+ if(message)$('name').focus()
+}
+$('name').oninput=e=>{state.name=e.target.value;nameError('');draw()}
+function design(s,index=-1){selectedRow=0;window.stepTo?.(false,false);historyList=[];state={...s};resetUI();edit=index;$('name').value=s.name;nameError('');$('modal').close();location.hash='#design';draw();scrollTo(0,0)}
 
 function save(){
 $('bag').setAttribute('aria-label',cart.length?'Varukorg, '+packCount()+' paket':'Varukorg')
 $('count').textContent=packCount()||'';try{
 if(cart.length)sessionStorage.tuwie135=JSON.stringify(cart);else sessionStorage.removeItem('tuwie135')
 localStorage.removeItem('tuwie135');localStorage.removeItem('lillaCart');return true}catch{return false}}
-$('add').onclick=()=>{if(!(state.photo&&state.full)&&!state.name.trim()){$('name').setCustomValidity('Skriv ett namn först.');$('name').reportValidity();return}
+$('add').onclick=()=>{if(!(state.photo&&state.full)&&!state.name.trim()){nameError('Skriv ett namn först.');return}
 state.packs=packs(state);let old=cart.slice();if(edit<0)cart.push({...state});else cart[edit]={...state};if(!save()){cart=old;save();tab(3);$('notice').textContent='Varukorgen är full eller lokal lagring är avstängd. Frigör plats och försök igen.';return}const message=edit<0?'Tillagd i varukorgen':'Din ändring är sparad';edit=-1;draw();show('cart',message)}
 function removeItem(i){cart.splice(i,1);if(edit===i)edit=-1;else if(edit>i)edit--;save();draw();show('cart')}
 function show(page,message){
@@ -197,7 +202,6 @@ $('mobile').onclick=()=>{
  $('modal').showModal();$('modal').scrollTop=0
 }
 
-$('rain').innerHTML=icon(13)
 Promise.allSettled([document.fonts.ready,...font.slice(3).map(face=>document.fonts.load("600 52px "+face))]).then(()=>{draw();document.querySelectorAll('article .label').forEach((el,i)=>{if(cart[i])el.outerHTML=label(cart[i])})})
 let page=0,historyList=[],favorites=[],onlyFav=false,active=0
 try{favorites=JSON.parse(localStorage.lillaFav||'[]')}catch{}
@@ -233,16 +237,22 @@ let pages=Math.max(1,Math.ceil(list.length/20));page=Math.max(0,Math.min(pages-1
 $('icons').replaceChildren()
 list.slice(page*20,page*20+20).forEach(i=>{
 let b=document.createElement('button');b.innerHTML=tileIcon(i);b.title=options.icons[i];b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',!state.photo&&state.icons===i);const caption=document.createElement('span')
-caption.classList.toggle('wrapWord',!b.title.includes(' ')||/\S{12,}/.test(b.title))
-caption.textContent=b.title
+caption.textContent=typeof softHyphen==='function'?softHyphen(b.title):b.title
 b.append(caption)
 b.onclick=()=>change({icons:i});$('icons').append(b)
 })
-$('position').textContent=list.length?(page*20+1)+' till '+Math.min(list.length,page*20+20)+' av '+list.length:onlyFav?'Inga favoriter här':'Inga träffar'
+if(!list.length){
+ const empty=document.createElement('div');empty.className='emptyMotifs'
+ empty.innerHTML=onlyFav?'<p>Tryck på hjärtat vid ett motiv så hittar du det här.</p>':'<p>Inga motiv matchar din sökning.</p><button type="button" class="link clearSearch">Rensa sökningen</button>'
+ const clr=empty.querySelector('.clearSearch');if(clr)clr.onclick=()=>{$('search').value='';category='Alla motiv';onlyFav=false;page=0;gallery();$('search').focus()}
+ $('icons').append(empty)
+}
+$('position').parentNode.hidden=list.length<=20
+$('position').textContent=list.length?(page*20+1)+'–'+Math.min(list.length,page*20+20)+' av '+list.length:''
 $('prev').disabled=!page;$('next').disabled=page===pages-1
-$('star').textContent=state.photo?'Egen bild':state.icons===6?'Inget motiv':(favorites.includes(state.icons)?'♥ ':'♡ ')+options.icons[state.icons]
+if(state.photo||state.icons===6){$('star').textContent=state.photo?'Egen bild':'Inget motiv'}else{$('star').innerHTML='<svg class="ico ico-heart" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5 4.3 13a5.2 5.2 0 0 1 7.4-7.4l.3.3.3-.3a5.2 5.2 0 0 1 7.4 7.4Z"/></svg><span></span>';$('star').lastChild.textContent=options.icons[state.icons]}
 window.updatePin?.();$('star').title='Spara eller ta bort valt motiv som favorit';$('star').disabled=!!state.photo||state.icons===6
-$('faves').textContent='Favoriter ('+favorites.length+')';$('faves').setAttribute('aria-pressed',onlyFav)
+$('faves').textContent=favorites.length?'Favoriter ('+favorites.length+')':'Favoriter';$('faves').setAttribute('aria-pressed',onlyFav)
 $('none').setAttribute('aria-pressed',!state.photo&&state.icons===6)
 }
 function textures(){

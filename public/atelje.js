@@ -20,7 +20,7 @@ $('enlarge').onclick=()=>{
 }
 window.stepTo=(pack,move=true)=>{
  if(pack&&!state.full&&!state.name.trim()){
- $('name').setCustomValidity('Skriv ett namn först.');$('name').focus();$('name').reportValidity();return
+ nameError('Skriv ett namn först.');return
  }
  $('creative').hidden=$('forward').hidden=pack
  $('pack').hidden=$('add').hidden=!pack
@@ -30,8 +30,8 @@ window.stepTo=(pack,move=true)=>{
 }
 $('forward').onclick=$('second').onclick=()=>stepTo(true)
 $('first').onclick=$('backEdit').onclick=()=>stepTo(false)
-$('afterChip').onclick=()=>strip.scrollBy({left:strip.clientWidth*.8,behavior:'smooth'})
-$('beforeChip').onclick=()=>strip.scrollBy({left:-strip.clientWidth*.8,behavior:'smooth'})
+$('afterChip').onclick=()=>strip.scrollBy({left:strip.clientWidth*.8,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+$('beforeChip').onclick=()=>strip.scrollBy({left:-strip.clientWidth*.8,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
 function edges(){
  $('beforeChip').disabled=strip.scrollLeft<2
  $('afterChip').disabled=strip.scrollWidth-strip.clientWidth-strip.scrollLeft<2
