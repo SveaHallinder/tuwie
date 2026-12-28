@@ -33,7 +33,17 @@ $('earlier').onclick=()=>{offset-=midM.matches&&!countM.matches?4:6;paint()}
 $('later').onclick=()=>{offset+=midM.matches&&!countM.matches?4:6;paint()}
 for(let m of [countM,midM])m.onchange=()=>{offset=0;paint()}
 window.addEventListener('hashchange',()=>{if(!$('home').hidden)paint()})
-;const lookSpecs=[
+// Förhandsvisning i A5. Återanvänd samma lapp 45 gånger, även för uppladdade foton.
+function sheetPreview(design,id){
+ const sticker=label(design).replace('class="label"','width="30" height="13"')
+ const rows=Array.from({length:45},(_,i)=>
+  `<use href="#${id}" x="${22+(i%5)*34}" y="${7.5+Math.floor(i/5)*15}"/>`)
+ return `<svg viewBox="0 0 210 148" aria-hidden="true" focusable="false">
+  <defs><g id="${id}">${sticker}</g></defs>
+  <rect width="210" height="148" fill="#fffdf8"/>${rows.join('')}
+ </svg>`
+}
+const lookSpecs=[
  {text:'Ryggsäcken',image:'backpack',file:398,col:3,scene:0,name:'Noah'},
  {text:'Kläderna',image:'lifestyle',file:384,col:1,scene:2,name:'Elsa'},
  {text:'Vattenflaskan',image:'bottle',file:459,col:2,scene:1,name:'Leo'}
@@ -41,13 +51,28 @@ window.addEventListener('hashchange',()=>{if(!$('home').hidden)paint()})
 lookSpecs.forEach(({text,image,file,col,scene,name})=>{
  let b=document.createElement('button')
  b.className='lookCard'
- b.innerHTML=`<span class="lookStage"><img loading="lazy" decoding="async" width="1080" height="1350" src="original/${image}.webp" alt=""></span>`+'<span class="lookTitle">'+text+'</span>'
- b.onclick=()=>{design(starter(motifId(file),col,$('quick').value.trim()||name));pickedView=true;object(scene)}
+ const sample=starter(motifId(file),col,name)
+ const sheet=image==='lifestyle'?'<span class="photoSheet">'+sheetPreview(sample,'elsaArt')+'</span>':''
+ b.innerHTML=`<span class="lookStage"><span class="lookPhoto ${image}"><img loading="lazy" decoding="async" width="1080" height="1350" src="original/${image}.webp" alt="">${sheet}</span></span><span class="lookTitle">${text}</span>`
+ b.onclick=()=>{design({...sample,name:$('quick').value.trim()||name});pickedView=true;object(scene)}
  $('looks').append(b)
 })
+function renderExamples(){
+ $('sampleLabel').innerHTML=label(starter(motifId(455),0,'Agnes'))
+ $('sampleSheet').innerHTML=sheetPreview(starter(motifId(448),1,'Alma'),'almaArt')
+ compareNames()
+}
 function compareNames(){
  $('trio').replaceChildren()
- ;[384,428,375].map(motifId).forEach((ic,j)=>{let b=document.createElement('button'),v=starter(ic,[1,0,2][j],$('quick').value.trim()||'Lou Berg');v.pattern=[6,0,8][j];b.innerHTML=label(v);b.setAttribute('aria-label','Anpassa '+options.icons[ic]);b.onclick=()=>design(v);$('trio').append(b)})
+ ;[384,428,375].forEach((file,j)=>{
+  const ic=motifId(file),b=document.createElement('button')
+  const v=starter(ic,[1,0,2][j],$('quick').value.trim()||'Lou Berg')
+  b.innerHTML=label(v)
+  b.setAttribute('aria-label','Anpassa '+options.icons[ic])
+  b.onclick=()=>design(v)
+  $('trio').append(b)
+ })
 }
 $('quick').oninput=compareNames
-paint();compareNames();route()
+paint();renderExamples();route()
+document.fonts.ready.then(renderExamples)

@@ -48,7 +48,7 @@ function connectUpload(){
  $('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')}
  $('drop').ondragleave=()=>$('drop').classList.remove('over')
  $('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');read(e.dataTransfer.files[0])}
- $('demo').onclick=async()=>{try{await read(await (await fetch(matchMedia('(max-width:820px)').matches?'storlekar/agnes_800.webp':'bilder/agnes.webp')).blob())}catch{$('notice').textContent='Kunde inte visa exempelbilden.'}}
+ $('demo').onclick=async()=>{try{await read(await (await fetch($('drop').querySelector('.demoArt').src)).blob())}catch{$('notice').textContent='Kunde inte visa exempelbilden.'}}
  $('asIcon').onclick=$('returnIcon').onclick=()=>change({full:false})
  $('asFull').onclick=()=>change({full:true})
  $('fit').onclick=$('restore').onclick=()=>change(defaultCrop)

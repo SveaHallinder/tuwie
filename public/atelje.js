@@ -24,6 +24,7 @@ window.stepTo=(pack,move=true)=>{
  }
  $('creative').hidden=$('forward').hidden=pack
  $('pack').hidden=$('add').hidden=!pack
+ if(pack)$('packSheet').innerHTML=sheetPreview(state,'packArt')
  $('first').setAttribute('aria-current',pack?'false':'step')
  $('second').setAttribute('aria-current',pack?'step':'false')
  if(move) window.scrollTo(0,compact.matches?Math.max(0,$('studio').getBoundingClientRect().top+scrollY):0)
