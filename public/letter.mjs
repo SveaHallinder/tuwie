@@ -1,17 +1,20 @@
+import './pricing.js'
+import './commerce.js'
 import {orderDesign} from './order-design.mjs?v=41'
 export function letter({number,items,fast,time,test=true,terms=[],firstName,shipment=false}){
  if(!/^[A-Z0-9]{4,32}$/.test(number))throw Error()
  const date=new Date(time).toLocaleDateString('sv-SE',{dateStyle:'long',timeZone:'Europe/Stockholm'})
  const shipping=fast?'Spårbart brev':'Brev',fee=fast?39:0
  const attachments=[]
- let cost=0,n=0
- items.forEach(({image,qty,price},i)=>{
- n+=[30,60,120,135][qty];cost+=price??[99,149,219,179][qty]
+ const cost=items.reduce((sum,item,i)=>sum+(item.price??TuwiePricing.line(i)),0),n=135*items.length
+ items.forEach(({image,qty},i)=>{
+
  if(!image)return
  if(!/^data:image\/png;base64,[a-zA-Z0-9+/=]+$/.test(image))throw Error()
  attachments.push({content:image.slice(22),filename:'Namnlapp'+(i+1)+'.png',content_id:'lilla'+i+'@namnlappar',content_type:'image/png'})
  })
- const {subject,text,html}=orderDesign({shipment,items,firstName,number,date,n,cost,fee,shipping,test,terms})
+ const extra=test||shipment?[]:Tuwie.receipt(items.length,terms[0]?.[1]||"Tuwie","kontakt@tuwie.se",cost)
+ const {subject,text,html}=orderDesign({shipment,items,extra,firstName,number,date,n,cost,fee,shipping,test,terms})
  attachments.push({content:wordmark,filename:'Tuwie.png',content_id:'wordmark@namnlappar',content_type:'image/png'})
  return {subject,html,text,attachments}
 }

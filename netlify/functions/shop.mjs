@@ -1,4 +1,3 @@
-import '../../public/pricing.js'
 import {notifyShipment} from '../../lib/shipment.mjs'
 import {mailPanel} from '../../lib/mail-panel.mjs'
 import {authorized} from '../../lib/admin.mjs'
@@ -17,7 +16,7 @@ function readiness(e,origin){
 
  ['Stripe och betalningsbesked',!!(e.SHOP_STRIPE?.startsWith('sk_live_')&&e.SHOP_WEBHOOK?.startsWith('whsec_'))],
  ['Ordermejl',!!(e.SHOP_RESEND&&e.SHOP_FROM&&e.SHOP_EMAIL)],
- ['Säljaruppgifter och moms',!!(e.SHOP_SELLER&&e.SHOP_ADDRESS&&e.SHOP_PHONE&&['included','exempt'].includes(e.SHOP_VAT))],
+ ['Säljaruppgifter och moms',!!(e.SHOP_SELLER&&e.SHOP_ADDRESS&&e.SHOP_PHONE&&e.SHOP_VAT==='included'&&e.SHOP_REG)],
  ['Integritet och lagring',!!(e.SHOP_RETENTION&&e.SHOP_TRANSFERS)],
  ['Markbladets uppgifter och godkänt prov',!!pressReady(e)],
  ['Markbladet har bekräftat skarp produktion',e.PREPRI_LIVE==='yes'],
@@ -30,8 +29,7 @@ async function mail(o,e){
  const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+e.SHOP_RESEND,'Content-Type':'application/json','Idempotency-Key':'receipt/'+o.number},body:JSON.stringify({from:e.SHOP_FROM,reply_to:e.SHOP_EMAIL,to:[o.email],...message}),signal:AbortSignal.timeout(9000)})
  if(!r.ok||!(await r.json()).id)throw Error()
 }
-// Drafts created before the price change were 179 SEK per pack.
-const draftTotal=draft=>draft.prices?draft.prices.reduce((a,b)=>a+b,0):draft.images.length*179
+const draftTotal=draft=>TuwieHistory.prices(draft).reduce((a,b)=>a+b,0)
 export async function paid(db,s,e,send=mail,print=dispatch){
  const id=s.metadata?.tuwie
  if(!/^[a-f0-9]{32}$/.test(id))return
@@ -40,8 +38,8 @@ export async function paid(db,s,e,send=mail,print=dispatch){
  const ship=s.collected_information?.shipping_details,email=s.customer_details?.email
  if(ship?.address?.country!=='SE'||!email)throw Error()
  const number='TW'+id.slice(0,14).toUpperCase(),key='paid/'+id
- const info={id,number,time:Date.now(),status:'Ny',lines:draft.images.map((_,i)=>({size:3,qty:3,price:draft.prices?.[i]??179})),paid:true}
- await db.setJSON(key,{...info,ship,email},{onlyIfNew:true,metadata:info})
+ const info={id,number,total:s.amount_total/100,approval:draft.approval,time:Date.now(),status:'Ny',lines:TuwieHistory.prices(draft).map(price=>({size:3,qty:3,price})),paid:true}
+ await db.setJSON(key,{...info,terms:draft.terms,ship:{name:ship.name,address:ship.address},email},{onlyIfNew:true,metadata:info})
  const o={...draft,...await db.get(key,{type:'json'})}
  const jobs=await Promise.allSettled(['mail','print'].map(async task=>{
  const name=task+'/'+id
@@ -110,14 +108,16 @@ export async function route(req,e,store=()=>getStore({name:'tuwie-purchases',con
  }
  if(req.method!=='GET')return reply({},405)
  const draft=await db.get('cart/'+id,{type:'json'})
- return reply({...row.data,deliveryMail:!!await db.get('shipping/'+id),terms:draft.terms,images:draft.images.map(b=>'data:image/png;base64,'+b),mail:!!await db.get('mail/'+id),print:!!await db.get('print/'+id)})
+ return reply({...row.data,deliveryMail:!!await db.get('shipping/'+id),terms:row.data.terms||draft?.terms,removed:!draft,images:(draft?.images||[]).map(b=>'data:image/png;base64,'+b),mail:!!await db.get('mail/'+id),print:!!await db.get('print/'+id)})
  }
  if(req.method==='GET'){
  if(q.has('check')){
  const id=q.get('check')
  if(!/^[a-f0-9]{32}$/.test(id))return reply({},400)
  const r=await store().getMetadata('paid/'+id)
- return reply({number:r?.metadata?.number||null})
+ if(!r?.metadata)return reply({number:null})
+ const {seller,email}=policies(e,live)
+ return reply({number:r.metadata.number,packs:r.metadata.lines.length,total:r.metadata.total,seller,email})
  }
  return reply(policies(e,live))
  }
@@ -131,7 +131,7 @@ export async function route(req,e,store=()=>getStore({name:'tuwie-purchases',con
  if(event.type==='checkout.session.completed'&&s.payment_status==='paid')await paid(store(),s,e)
  if(event.type==='checkout.session.expired'&&/^[a-f0-9]{32}$/.test(s.metadata?.tuwie)){
  const db=store(),id=s.metadata.tuwie
- if((await db.get('cart/'+id,{type:'json'}))?.session===s.id&&!await db.getMetadata('paid/'+id)){await db.setJSON('expired/'+id,{time:Date.now()});await db.delete('cart/'+id)}
+ if((await db.get('cart/'+id,{type:'json'}))?.session===s.id&&!await db.getMetadata('paid/'+id)){await db.setJSON('expired/'+id,{time:Date.now()});await db.delete('cart/'+id);await db.delete('approval/'+id)}
  }
  return reply({})
  }
@@ -140,10 +140,10 @@ export async function route(req,e,store=()=>getStore({name:'tuwie-purchases',con
  if(raw.length>3800000)return reply({},413)
  let payload
  try{payload=JSON.parse(raw)}catch{return reply({},400)}
- const {uid,items}=payload||{}
+ const {uid,items,approval}=payload||{}
+ if(approval?.proof!==true||approval?.terms!==true||approval?.version!==Tuwie.version)return reply({},400)
  if(!/^[a-f0-9]{32}$/.test(uid)||!Array.isArray(items)||!items.length||items.length>10||items.some(i=>!i||i.low||i.size!==3||i.qty!==3))return reply({},400)
- const total=TuwiePricing.total(items.length)
- if(payload.total!==total)return reply({},409)
+ if(payload.total!==Tuwie.cost(items.length))return reply({priceChanged:true},409)
  let images
  try{images=items.map(i=>normalize(i.image))}catch{return reply({invalidImage:true},400)}
  if(images.join('').length>3799000)return reply({},413)
@@ -157,18 +157,16 @@ export async function route(req,e,store=()=>getStore({name:'tuwie-purchases',con
  const session=await stripe().checkout.sessions.retrieve(prior.session)
  if(!session.livemode||session.metadata?.tuwie!==id||session.amount_total!==draftTotal(prior)*100||session.currency!=='sek')throw Error()
  if(session.payment_status==='paid'||session.status==='complete')return reply({paid:id},409)
- if(session.status==='expired'||draftTotal(prior)!==total)return reply({expired:true},410)
+ if(session.status==='expired'||draftTotal(prior)!==payload.total||!prior.approval)return reply({expired:true},410)
  if(session.status!=='open'||!session.url)throw Error()
  return reply({url:session.url,id})
  }
- const prices=images.map((_,i)=>TuwiePricing.line(i))
- const line_items=[...new Set(prices)].map(price=>({
-  price_data:{currency:'sek',unit_amount:price*100,product_data:{name:'Tuwie · 135 personliga namnlappar',description:'30 × 13 mm · Fri brevfrakt i Sverige'}},
-  quantity:prices.filter(p=>p===price).length
- }))
- const session=await stripe().checkout.sessions.create({mode:'payment',payment_method_types:['card'],shipping_address_collection:{allowed_countries:['SE']},locale:'sv',metadata:{tuwie:id},line_items,success_url:u.origin+'/?tack='+id,cancel_url:u.origin+'/?avbruten=1#design'},{idempotencyKey:'checkout/'+id})
+ const acceptance={proof:true,terms:true,version:Tuwie.version,termsDigest:hash(JSON.stringify(policies(e,true).terms)).toString('hex'),acceptedAt:new Date().toISOString()}
+ await db.setJSON('approval/'+id,acceptance,{onlyIfNew:true})
+ const accepted=await db.get('approval/'+id,{type:'json'})
+ const session=await stripe().checkout.sessions.create({mode:'payment',payment_method_types:['card'],shipping_address_collection:{allowed_countries:['SE']},locale:'sv',metadata:{tuwie:id,proof:'yes',custom_terms:'yes',terms_version:accepted.version,terms_digest:accepted.termsDigest,accepted_at:accepted.acceptedAt},line_items:[{price_data:{currency:'sek',unit_amount:Tuwie.cost(images.length)*100,tax_behavior:'inclusive',product_data:{name:'Tuwie · '+images.length+' paket · '+images.length*135+' namnlappar',description:'30 × 13 mm · Tre ark i A5 per paket · Moms och brevfrakt i Sverige ingår'}},quantity:1}],success_url:u.origin+'/?tack='+id,cancel_url:u.origin+'/?avbruten=1#design'},{idempotencyKey:'checkout/'+id})
  if(!session.url||!session.livemode)throw Error()
- await db.setJSON(key,{session:session.id,images,prices,terms:policies(e,true).terms},{onlyIfNew:true})
+ await db.setJSON(key,{session:session.id,images,prices:images.map((_,i)=>TuwiePricing.line(i)),approval:accepted,terms:policies(e,true).terms},{onlyIfNew:true})
  if((await db.get(key,{type:'json'}))?.session!==session.id)throw Error()
  return reply({url:session.url,id})
 }

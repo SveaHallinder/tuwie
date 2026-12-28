@@ -38,17 +38,17 @@ async function renderPrint(s){
  return {image:canvas.toDataURL(),size:3,qty:3,low}
 }
 let pendingBuy
-async function sendTest(fast,upload){
+async function sendTest(fast,upload,approval){
  const signature=JSON.stringify([cart,fast])
  if(pendingBuy?.signature!==signature)pendingBuy={signature,uid:crypto.randomUUID().replaceAll('-','')}
  const items=[]
- for(const s of cart)items.push(await renderPrint(s))
+ for(const s of cart){const item=await renderPrint(s);for(let n=0;n<packs(s);n++)items.push(item)}
  if(!upload){
  const number='TEST'+pendingBuy.uid.slice(0,10).toUpperCase()
  pendingBuy=null
  return {number,mailed:false,time:Date.now(),fast,items}
  }
- const body=JSON.stringify({uid:pendingBuy.uid,fast:false,items,saveDemo:true,format:'T135'})
+ const body=JSON.stringify({uid:pendingBuy.uid,approval,fast:false,items,saveDemo:true,format:'T135'})
  if(body.length>3800000||items.length>25)throw Error('limit')
  const r=await fetch(orderApi,{method:'POST',headers:{'Content-Type':'application/json'},body,signal:AbortSignal.timeout(25000)})
  if(!r.ok)throw Error()

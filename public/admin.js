@@ -1,8 +1,8 @@
 const $=id=>document.getElementById(id)
-const dims=[[21,7],[32,9],[43,11],[30,13]],qty=[30,60,120,135],price=[99,149,219,179],steps=['Ny','Pågår','Klar','Skickad']
+const dims=[[21,7],[32,9],[43,11],[30,13]],qty=[30,60,120,135],steps=['Ny','Pågår','Klar','Skickad']
 const ref=o=>o.paid?o.number:'TEST'+o.id.slice(0,10).toUpperCase()
 const count=o=>o.lines.reduce((a,l)=>a+qty[l.qty],0)
-const sum=o=>o.lines.reduce((a,l)=>a+(l.price??price[l.qty]),o.fast?39:0)
+const sum=o=>o.total??o.lines.reduce((a,l)=>a+TuwieHistory.line(l),o.fast?39:0)
 const date=o=>new Date(o.time).toLocaleString('sv-SE',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Stockholm'})
 let paidMode=false,orders=[],active='',filter='',timer,revision=0
 function notify(msg){clearTimeout(timer);$('toast').hidden=false;$('toast').textContent=msg;timer=setTimeout(()=>$('toast').hidden=true,4500)}
@@ -122,8 +122,9 @@ async function detail(o){
  try{
  const data=await api(o.id),images=paidMode?data.images:data
  if(v!==revision)return
- if(!images||images.length!==o.lines.length)throw Error()
- $('lines').innerHTML=o.lines.map(({size,qty:q,low,price:amount},i)=>'<div class="line"><div class="preview"><img alt="Lapp '+(i+1)+'"></div><div><h3>'+['Mini','Standard','Stor','Standard'][size]+' · '+qty[q]+' st</h3><small>'+dims[size].join(' × ')+' mm · '+(amount??price[q])+' kr</small>'+(low?'<strong>Låg bildupplösning. Kontrollera före tryck.</strong>':'')+'<div class="tools"><button data-sheet="'+i+'">↓ A4</button><button data-original="'+i+'">↓ Original</button></div></div></div>').join('')+'<div class="end"><div class="row"><strong>'+o.lines.length+' paket</strong><strong>'+count(o)+' lappar</strong></div><button class="cta" id="all">Ladda ner hela ordern som PDF ↓</button><button class="mailView" id="viewMail">Visa ordermejlet →</button><small>A4 med skärmärken och 2 mm utfall. Skriv ut i 100 % storlek. Original ger en lapp med skärformat och utfall.</small><small>RGB · cirka 600 ppi vid export. Kontrollera färgprofil, hörn och stans med tryckeriet.</small></div>'
+ const removed=paidMode&&data.removed
+ if(!removed&&(!images||images.length!==o.lines.length))throw Error()
+ $('lines').innerHTML=o.lines.map(({size,qty:q,low},i)=>'<div class="line"><div class="preview"><img alt="Lapp '+(i+1)+'"></div><div><h3>'+['Mini','Standard','Stor','Standard'][size]+' · '+qty[q]+' st</h3><small>'+dims[size].join(' × ')+' mm · '+TuwieHistory.line(o.lines[i])+' kr</small>'+(low?'<strong>Låg bildupplösning. Kontrollera före tryck.</strong>':'')+'<div class="tools"><button data-sheet="'+i+'">↓ A4</button><button data-original="'+i+'">↓ Original</button></div></div></div>').join('')+'<div class="end"><div class="row"><strong>'+o.lines.length+' paket</strong><strong>'+count(o)+' lappar</strong></div><button class="cta" id="all">Ladda ner hela ordern som PDF ↓</button><button class="mailView" id="viewMail">Visa ordermejlet →</button><small>A4 med skärmärken och 2 mm utfall. Skriv ut i 100 % storlek. Original ger en lapp med skärformat och utfall.</small><small>RGB · cirka 600 ppi vid export. Kontrollera färgprofil, hörn och stans med tryckeriet.</small></div>'
  d.querySelectorAll('img').forEach((el,i)=>el.src=images[i])
  if(o.lines.every(l=>l.size===3)){
  d.querySelectorAll('[data-sheet]').forEach(b=>b.remove())
@@ -175,11 +176,17 @@ async function detail(o){
  pair('Leverans',[data.ship.name,a.line1,a.line2,a.postal_code,a.city].filter(Boolean).join(', '))
  $('lines').prepend(area)
  }
+ if(removed){
+ const note=document.createElement('p')
+ note.textContent='Tryckbilderna är raderade. Betalning och orderhistorik finns kvar.'
+ $('lines').replaceChildren($('lines').querySelector('.orderFlow'),note)
+ return
+ }
  const shippingPreview=document.createElement('button')
  shippingPreview.className='mailView';shippingPreview.textContent='Visa exempel på leveransmejl →'
- shippingPreview.onclick=async ev=>{ev.stopPropagation();try{(await import('./letter.mjs?v=42')).preview({shipment:true,test:true,number:ref(o),time:data.shippedAt||Date.now(),items:o.lines.map((l,i)=>({...l,image:images[i]}))})}catch{notify('Mejlet kunde inte öppnas.')}}
+ shippingPreview.onclick=async ev=>{ev.stopPropagation();try{(await import('./letter.mjs?v=2026122802')).preview({shipment:true,test:true,number:ref(o),time:data.shippedAt||Date.now(),items:o.lines.map((l,i)=>({...l,price:TuwieHistory.line(l),image:images[i]}))})}catch{notify('Mejlet kunde inte öppnas.')}}
  $('viewMail').parentNode.insertBefore(shippingPreview,$('viewMail'))
- $('viewMail').onclick=async()=>{try{(await import('./letter.mjs?v=42')).preview({test:!paidMode,terms:data.terms||[],number:ref(o),time:o.time,fast:o.fast,items:o.lines.map((l,i)=>({...l,image:images[i]}))})}catch{notify('Mejlet kunde inte öppnas.')}}
+ $('viewMail').onclick=async()=>{try{(await import('./letter.mjs?v=2026122802')).preview({test:!paidMode,terms:data.terms||[],number:ref(o),time:o.time,fast:o.fast,items:o.lines.map((l,i)=>({...l,price:TuwieHistory.line(l),image:images[i]}))})}catch{notify('Mejlet kunde inte öppnas.')}}
  $('lines').onclick=async e=>{
  if(e.target.id==='viewMail')return
  const b=e.target.closest('button');if(!b)return

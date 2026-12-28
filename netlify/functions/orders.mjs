@@ -1,4 +1,5 @@
 import '../../public/pricing.js'
+import '../../public/commerce.js'
 import {authorized} from '../../lib/admin.mjs'
 import {createHash} from 'node:crypto'
 import {getStore} from '@netlify/blobs'
@@ -22,8 +23,9 @@ export default async function orders(req){
   try{data=JSON.parse(raw)}catch{return reply({},400)}
   if(data?.saveDemo!==true||data?.format!=='T135')return reply({error:'Reload the shop'},409)
   if(!/^[a-f0-9]{32}$/.test(data.uid)||!Array.isArray(data.items)||!data.items.length||data.items.length>25||!data.items.every(valid)||data.fast!==false)return reply({},400)
+  if(data.approval?.proof!==true||data.approval?.terms!==true||data.approval?.version!==Tuwie.version)return reply({},400)
   const uid=createHash('sha256').update(data.uid).digest('hex').slice(0,32)+'_135'
-  const metadata={id:uid,time:Date.now(),fast:false,status:'Ny',lines:data.items.map((item,i)=>({size:3,qty:3,low:!!item.low,price:TuwiePricing.line(i)}))}
+  const metadata={id:uid,total:Tuwie.cost(data.items.length),approval:{version:Tuwie.version,proof:true,terms:true,acceptedAt:new Date().toISOString()},time:Date.now(),fast:false,status:'Ny',lines:data.items.map((i,n)=>({size:3,qty:3,price:TuwiePricing.line(n),low:!!i.low}))}
   const db=store()
   await db.setJSON(uid,data.items.map(i=>i.image),{metadata,onlyIfNew:true})
   const saved=await db.getMetadata(uid)
