@@ -176,15 +176,7 @@ function nameError(message){
 $('name').oninput=e=>{state.name=e.target.value;nameError('');draw()}
 function design(s,index=-1){selectedRow=0;historyList=[];state={...s};resetUI();edit=index;$('name').value=s.name;nameError('');$('modal').close();location.hash='#design';draw();scrollTo(0,0)}
 
-// Startsidan öppnar den aktuella designen, även efter ett paketbyte.
-function updateDesignLinks(){
- const text='Skapa '+135*packs(state)+' namnlappar · '+price(state)
- for(const link of document.querySelectorAll('#home .cta[href="#design"]')){
-  if(link.textContent!==text)link.textContent=text
- }
-}
 function save(){
-updateDesignLinks()
 $('bag').setAttribute('aria-label',cart.length?'Varukorg, '+packCount()+' paket':'Varukorg')
 $('count').textContent=packCount()||'';try{
 if(cart.length)sessionStorage.tuwie135=JSON.stringify(cart);else sessionStorage.removeItem('tuwie135')
@@ -198,14 +190,7 @@ function removeItem(i){cart.splice(i,1);if(edit===i)edit=-1;else if(edit>i)edit-
 function show(page,message){
  if(page==='cart')window.openBasket(message)
 }
-function route(){
- const d=location.hash==='#design'
- $('studio').hidden=!d
- $('home').hidden=d
- if(!d)updateDesignLinks()
- scrollTo(0,0)
- if(['#guide','#questions','#motiv','#inspiration','#egen'].includes(location.hash))document.querySelector(location.hash).scrollIntoView()
-}
+function route(){let d=location.hash==='#design';$('studio').hidden=!d;$('home').hidden=d;scrollTo(0,0);if(['#guide','#questions','#motiv','#inspiration','#egen'].includes(location.hash))document.querySelector(location.hash).scrollIntoView()}
 onhashchange=route;route();save()
 function object(i){
  const scene=$('scene'),photo=scene.parentElement
