@@ -34,12 +34,19 @@ $('earlier').onclick=()=>{offset-=midM.matches&&!countM.matches?4:6;paint()}
 $('later').onclick=()=>{offset+=midM.matches&&!countM.matches?4:6;paint()}
 for(let m of [countM,midM])m.onchange=()=>{offset=0;paint()}
 window.addEventListener('hashchange',()=>{if(!$('home').hidden)paint()})
-;['Ryggsäcken','Regnjackan','Vattenflaskan'].forEach((text,i)=>{
+;const lookSpecs=[
+ {text:'Ryggsäcken',ic:19,col:1,scene:0,sub:'Slät namnlapp på ytterficka eller rem'},
+ {text:'Regnjackan',ic:17,col:0,scene:2,sub:'Fästs på den insydda tvättrådsetiketten'},
+ {text:'Vattenflaskan',ic:101,col:2,scene:1,sub:'Tål disk och daglig användning'}
+]
+lookSpecs.forEach(({text,ic,col,scene,sub},i)=>{
  let b=document.createElement('button')
- b.innerHTML='<span><img loading="lazy" decoding="async" src="motiv'+i+'.webp" srcset="storlekar/motiv'+i+'_384.webp 384w, motiv'+i+'.webp '+(i===1?582:581)+'w" sizes="(max-width:620px) 77vw, 29vw" alt=""></span>'+'<span class="lookRow"><span class="lookTitle">'+text+'</span><svg class="ico ico-arrow-ne" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span>'
- b.onclick=()=>{design(starter([19,17,101][i],[1,0,2][i],$('quick').value.trim()||'Alma Lind'));pickedView=true;object([0,2,1][i])}
+ b.className='lookCard'
+ b.innerHTML='<span class="lookStage lookStage-'+i+'" aria-hidden="true"><span class="lookSurface"></span><span class="lookLabel">'+label(starter(ic,col,'Alma Lind'))+'</span></span><span class="lookRow"><span class="lookTitle">'+text+'</span><svg class="ico ico-arrow-ne" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span><span class="lookSub">'+sub+'</span>'
+ b.onclick=()=>{design(starter(ic,col,$('quick').value.trim()||'Alma Lind'));pickedView=true;object(scene)}
  $('looks').append(b)
 })
+if($('guideLabel'))$('guideLabel').innerHTML=label(starter(17,0,'Alma Lind'))
 function compareNames(){
  $('trio').replaceChildren()
  ;[33,17,101].forEach((ic,j)=>{let b=document.createElement('button'),v=starter(ic,[1,0,2][j],$('quick').value.trim()||'Lou Berg');v.pattern=[6,0,8][j];b.innerHTML=label(v);b.setAttribute('aria-label','Anpassa '+options.icons[ic]);b.onclick=()=>design(v);$('trio').append(b)})
