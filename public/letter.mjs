@@ -1,6 +1,6 @@
 import './pricing.js'
 import './commerce.js'
-import {orderDesign} from './order-design.mjs?v=42'
+import {orderDesign} from './order-design.mjs?v=43'
 export function letter({number,items,fast,time,test=true,terms=[],firstName,shipment=false}){
  if(!/^[A-Z0-9]{4,32}$/.test(number))throw Error()
  const date=new Date(time).toLocaleDateString('sv-SE',{dateStyle:'long',timeZone:'Europe/Stockholm'})
