@@ -286,9 +286,13 @@ window.updatePin?.();$('star').title='Spara eller ta bort valt motiv som favorit
 $('faves').textContent=favorites.length?'Favoriter ('+favorites.length+')':'Favoriter';$('faves').setAttribute('aria-pressed',onlyFav)
 $('none').setAttribute('aria-pressed',!state.photo&&state.icons===6)
 }
+// Arkiverade mönster behåller sina nummer i tidigare sparade varukorgar.
+const activePatterns=patterns.map((_,i)=>i).filter(i=>![7,12,21,25].includes(i))
 function textures(){
 $('textures').replaceChildren()
-patterns.forEach((v,i)=>{
+activePatterns.forEach(i=>{
+if(i===26&&!state.photo&&state.icons===6)return
+const v=patterns[i]
 let b=document.createElement('button');b.title=v;b.setAttribute('aria-label',v);b.setAttribute('aria-pressed',(state.pattern||0)===i);b.innerHTML='<svg viewBox="0 0 56 40">'+bg({...state,pattern:i},56,40,6,true)+'</svg>';b.onclick=()=>change({pattern:i});$('textures').append(b)
 })
 $('colorname').textContent='Färg · '+options.colors[state.colors];$('patternname').textContent='Bakgrund · '+patterns[state.pattern||0]
@@ -301,7 +305,9 @@ $('plus').hidden=!state.second||!!state.full
 $('creative').querySelector('.names').hidden=!!state.full
 
 }
-function change(o){if("icons" in o)Object.assign(o,{photo:null,full:false});historyList.push({...state});if(historyList.length>60)historyList.shift();Object.assign(state,o);draw()}
+function change(o){if("icons" in o)Object.assign(o,{photo:null,full:false});historyList.push({...state});if(historyList.length>60)historyList.shift();Object.assign(state,o)
+if(state.pattern===26&&!state.photo&&state.icons===6)state.pattern=0
+draw()}
 function tab(i){window.stepTo?.(false,false);active=i;['motifpanel','backpanel','typepanel','customPanel'].forEach((id,j)=>{$(id).hidden=i!==j;$('tabs').children[j].setAttribute('aria-pressed',i===j)});syncUI()}
 function resetUI(){
 $('line2').value=state.second||'';onlyFav=false;$('search').value='';category='Alla motiv';strip.scrollLeft=0;page=Math.max(0,Math.floor(order.indexOf(state.icons)/20));tab(state.photo?3:0)
@@ -316,7 +322,7 @@ $('faves').onclick=()=>{onlyFav=!onlyFav;page=0;category='Alla motiv';strip.scro
 $('none').onclick=()=>change({icons:6})
 $('tile').oninput=e=>{state.tile=+e.target.value;$('preview').innerHTML=label(state);window.refreshLabel?.()}
 const pick=a=>Math.floor(Math.random()*a)
-$('shuffle').onclick=()=>{change({icons:order[pick(order.length)],colors:pick(palette.length),pattern:1+pick(patterns.length-1),fonts:pick(font.length)});let a=active;resetUI();tab(a)}
+$('shuffle').onclick=()=>{change({icons:order[pick(order.length)],colors:pick(palette.length),pattern:activePatterns[1+pick(activePatterns.length-1)],fonts:pick(font.length)});let a=active;resetUI();tab(a)}
 $('undo').onclick=()=>{let a=active;state={...historyList.pop(),name:state.name,second:state.second};resetUI();tab(a);draw()}
 resetUI();draw()
 connectUpload()
