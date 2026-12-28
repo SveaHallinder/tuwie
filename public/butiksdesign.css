@@ -1066,9 +1066,7 @@ h2+p,h1+p{margin-top:12px}
 #studio .work,#studio .stage,#studio #creative{min-width:0}
 .tuwieFoot .footIcons img{object-fit:contain;aspect-ratio:44/28}
 .tuwieFoot :is(a,button):not(.footSignature){display:inline-flex;align-items:center;gap:8px;text-align:left}
-#consentBox .actions button,.policyBox .cta{border-radius:10px;font:500 16px/1.25 Switzer,Arial,sans-serif;min-height:52px}
-#consentBox .actions{grid-template-columns:repeat(auto-fit,minmax(min(100%,148px),1fr))}
-#consentBox a{display:inline-flex;min-height:44px;align-items:center}
+.policyBox .cta{border-radius:var(--r-control);font:500 15px/1.25 Switzer,Arial,sans-serif;min-height:52px}
 #consentBox #preferences label{min-height:44px}
 @media(min-width:600px) and (max-width:820px){
  #home #looks{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
