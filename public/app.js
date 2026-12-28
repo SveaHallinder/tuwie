@@ -18,13 +18,48 @@ const options={colors:['Vanilj','Persika','Himmel','Salvia','Syren','Smörgul','
 palette.push('#fcbbc8','#bfe6dc','#f8c892','#eeeb99','#c9d1ff','#ddd9d2','#e27d5f','#abd8f1','#16243d','#2f5d50','#762943','#543485','#225695','#322c2b')
 options.colors.push('Rosa','Mint','Aprikos','Citron','Isblå','Sand','Korall','Blå','Marin','Skog','Vinröd','Plommon','Hav','Svart')
 options.side=['Vänster','Höger']
-const groups=['Mat','Djur','Fordon','Djur','Natur','Djur','','Natur','Djur','Hobby','Fantasi','Mat','Hav','Natur']
-const extraCategories=[],searchTerms=[]
-for(const [id,[name,category,extra,terms]] of catalog.entries()){extraCategories[art.length]=extra;searchTerms[art.length]=terms;art.push('<image href="bilder/'+id+'.webp" width="64" height="64"/>');options.icons.push(name);groups.push(category)}
+// Behåll gamla motivnummer i sparade designer. Kollektionen använder bildfilernas nummer.
+const catalogStart=art.length
+const motifId=file=>catalogStart+file
+for(const [id,[name]] of catalog.entries()){
+ art.push('<image href="bilder/'+id+'.webp" width="64" height="64"/>')
+ options.icons.push(name)
+}
+const originalPages=[
+ [428,444,400,384,367,417,393,362,451,388,433,375,454,414,403,453,440,381,449,436],
+ [429,430,431,386,419,432,434,435,418,415,437,438,439,412,413,416,387,448,450,455],
+ [445,446,447,452,458,441,442,443,456,457,360,389,427,374,424,425,383,408,390,371],
+ [361,363,368,369,370,391,409,410,411,422,373,376,377,378,379,380,382,420,421,423],
+ [401,402,404,405,406,407,426,385,365,364,366,372,459,398,392,394,395,396,397,399]
+]
+const order=originalPages.flat().map(motifId)
+const featured=originalPages[0].map(motifId)
+const defaultMotif=featured[0]
+const motifGroups={
+ Djur:[384,385,386,412,413,414,415,416,417,418,419,428,429,430,431,432,433,434,435,436,437,438,439,452,453,455,459],
+ Sagor:[387,440,441,442,443,444,445,446,447,448,449,450,451,452,453,454,455,456,457,458],
+ Dinosaurier:[392,393,394,395,396,397,398,399],
+ Fordon:[375,400,401,402,403,404,405,406,407,426],
+ Hav:[364,365,366,367,372,375,459],
+ Fjärilar:[373,376,377,378,379,380,381,382,420,421,422,423],
+ 'Blommor och bär':[361,363,368,369,370,371,374,383,388,390,391,408,409,410,411,424,425],
+ Detaljer:[360,362,389,426,427]
+}
+const groupNames=Object.keys(motifGroups)
+const fitsGroup=(i,group)=>motifGroups[group]?.includes(i-catalogStart)
+const fold=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+const motifSearch=new Map(order.map(i=>{
+ const [name,style,extra,terms]=catalog[i-catalogStart]
+ const tags=groupNames.filter(group=>fitsGroup(i,group))
+ if(tags.includes('Blommor och bär'))tags.push('natur')
+ if(tags.includes('Sagor'))tags.push('fantasi')
+ if(i===motifId(375))tags.push('segelbåt båt')
+ return [i,fold([name,style,extra,terms,...tags].join(' '))]
+}))
 art[67]='<path fill="#e1a446" d="M5 42L7 32L14 35L19 25L27 32L36 24L39 37Z"/><path fill="#549179" d="M2 41Q14 44 19 36Q26 28 37 34L39 15Q40 3 52 4Q64 5 62 16Q61 22 51 20L50 42Q49 50 44 51V59H35L34 53H26L25 59H16L17 51Q7 49 2 41"/><circle cx="51" cy="11" r="1.8" fill="#16243d"/><circle cx="50" cy="15" r="2" fill="#e27d5f"/><path d="M55 15q2 3 5 0" fill="none" stroke="#16243d" stroke-width="1.3"/><path d="M36 25L54 27L53 32L36 30Z M40 29L32 44L28 39L37 28Z" fill="#d45138"/><circle cx="21" cy="42" r="3" fill="#efb84a"/><circle cx="29" cy="39" r="2" fill="#efb84a"/>'
 art[157]='<path fill="#2f6858" d="M8 33L6 10L18 17L21 5L30 17Q48 11 55 25Q65 43 48 53Q22 65 7 47L2 39Z"/><path fill="#edb24d" d="M18 22L8 4L24 15M38 16L45 3L47 20M15 36Q15 23 37 31L26 42Z"/><path d="M8 41Q21 39 28 52Q13 55 8 41" fill="#94c29f"/><circle cx="42" cy="27" r="2.5"/><circle cx="40" cy="33" r="3" fill="#ef9376"/><path d="M49 32Q53 37 58 31" fill="none" stroke="#16243d" stroke-width="2"/><path d="M58 31Q56 24 61 19Q66 29 58 31" fill="#df6445"/>'
 const font=['Solway,serif','Inter,sans-serif','monospace','Cormorant,serif','Tomatoku,sans-serif','Oblata,serif'],icon=i=>'<svg viewBox="0 0 64 64">'+art[i]+'</svg>'
-let state={name:'Alma Lind',colors:0,icons:17,fonts:0,sizes:0,qty:0},cart=[],edit=-1
+let state={name:'Alma Lind',colors:0,icons:defaultMotif,fonts:0,sizes:0,qty:0},cart=[],edit=-1
 try{cart=JSON.parse(sessionStorage.tuwie135||localStorage.tuwie135||localStorage.lillaCart||'[]').map(s=>({...s,packs:s.packs===2?2:1,sizes:0,qty:0}))}catch{}
 const ctx=document.createElement('canvas').getContext('2d')
 let selectedRow=0
@@ -195,26 +230,30 @@ $('mobile').onclick=()=>{
  $('modal').showModal();$('modal').scrollTop=0
 }
 
-$('rain').innerHTML=icon(13)
+$('rain').innerHTML=icon(motifId(384))
 Promise.allSettled([document.fonts.ready,...font.slice(3).map(face=>document.fonts.load("600 52px "+face))]).then(()=>{draw();document.querySelectorAll('article .label').forEach((el,i)=>{if(cart[i])el.outerHTML=label(cart[i])})})
 let page=0,historyList=[],favorites=[],onlyFav=false,active=0
-try{favorites=JSON.parse(localStorage.lillaFav||'[]')}catch{}
+const archivedFavorites=[]
+try{
+ for(const i of new Set(JSON.parse(localStorage.lillaFav||'[]'))){
+  if(order.includes(i))favorites.push(i)
+  else if(Number.isInteger(i)&&art[i]&&i!==6)archivedFavorites.push(i)
+ }
+}catch{}
+function toggleFavorite(i){
+ if(!order.includes(i))return
+ favorites=favorites.includes(i)?favorites.filter(n=>n!==i):[...favorites,i]
+ try{localStorage.lillaFav=JSON.stringify([...archivedFavorites,...favorites])}catch{}
+ gallery()
+}
 let category='Alla motiv'
 const strip=$('chips')
 function edge(){strip.classList.toggle('more',strip.scrollLeft+strip.clientWidth+1<strip.scrollWidth)}
 strip.addEventListener('scroll',edge,{passive:true})
 new ResizeObserver(edge).observe(strip)
-for(let n of ['Alla motiv','Lilla','Akvarell','Djurungar','Sagor','Fjärilar','Dinosaurier','Fordon','Blommor','Djur','Natur','Fantasi','Sport','Mat','Hav','Hobby','Vingar','Symboler']){
-let b=document.createElement('button');b.textContent=n==='Alla motiv'?'Alla':n==='Lilla'?'Utvalda':n;b.dataset.group=n;b.onclick=()=>{category=n;page=0;onlyFav=false;$('search').value='';gallery();strip.scrollLeft+=b.getBoundingClientRect().left-strip.getBoundingClientRect().left+(b.offsetWidth-strip.clientWidth)/2};$('chips').append(b)}
+for(let n of ['Alla motiv','Utvalda',...groupNames]){
+let b=document.createElement('button');b.textContent=n==='Alla motiv'?'Alla':n;b.dataset.group=n;b.onclick=()=>{category=n;page=0;onlyFav=false;$('search').value='';gallery();strip.scrollLeft+=b.getBoundingClientRect().left-strip.getBoundingClientRect().left+(b.offsetWidth-strip.clientWidth)/2};$('chips').append(b)}
 $('openArt').onclick=()=>{location.hash='design';tab(3)}
-const all=art.map((_,i)=>i).filter(i=>i!==6)
-const isDino=i=>extraCategories[i]==='Dinosaurier'||['Dinosaurie','Tyrannosaurus','Långhals'].includes(options.icons[i])
-const flowerNames=['Blomma','Blå anemon','Körsbärsblom','Gul hibiskus','Rosenskära','Rosa azalea','Blå hortensia','Förgätmigej','Rosa pion']
-const isFlower=i=>extraCategories[i]==='Blommor'||flowerNames.includes(options.icons[i])
-const fitsGroup=(i,group)=>groups[i]===group||((group==='Sagor'||group==='Fantasi')&&(extraCategories[i]==='Sagor'||/enhörning/i.test(options.icons[i])))||(group==='Djur'&&extraCategories[i]==='Djurungar')||((group==='Blommor'||group==='Natur')&&isFlower(i))||extraCategories[i]===group||((group==='Dinosaurier'||group==='Djur')&&isDino(i))||(group==='Fjärilar'||group==='Vingar')&&extraCategories[i]!=='Djurungar'&&/fjäril/i.test(options.icons[i])
-const featured=[442,458,446,462,454,451,406,466,390,468,414,426,457,465,440,17,429,374,435,398,378,427,407,439,391,416,423,428,14,405,421,375,399,417,16,396,377,403,370,19,26,371,372,31,20,368,15,373,18,0,7,11,23,21,22,369]
-const order=[...new Set([...featured,...all])]
-const fold=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 // Keep the full vector artwork used for labels and printing intact.
 function tileIcon(i){
  const path=art[i].match(/^<image href="(bilder\/\d+\.webp)"/)
@@ -223,10 +262,9 @@ function tileIcon(i){
 function gallery(){
 let key=fold($('search').value.trim()),cat=category
 for(let b of $('chips').children)b.setAttribute('aria-pressed',!onlyFav&&cat===b.dataset.group)
-let list=order.filter(i=>{
-let n=options.icons[i],tags=(isDino(i)?'dinosaurier dino ':'')+(extraCategories[i]||'')+' '+(searchTerms[i]||'')+' '+(['Häst','Galopphäst','Ridning','Ponny med bläs','Dalahäst'].includes(n)?'ponny häst ridning ':'')+(['Valp','Tax','Pudel','Vovve'].includes(n)?'hund ':'')+(n==='Kisse'?'katt ':'')
-return (!onlyFav||favorites.includes(i))&&(cat==='Alla motiv'||cat==='Lilla'&&featured.includes(i)||fitsGroup(i,cat))&&fold(n+' '+tags+' '+groups[i]+(/fjäril/i.test(n)?' fjärilar':'')+(isFlower(i)?' blomma blommor':'')).includes(key)
-})
+const source=cat==='Utvalda'?featured:order
+const list=source.filter(i=>(!onlyFav||favorites.includes(i))&&
+ (cat==='Alla motiv'||cat==='Utvalda'||fitsGroup(i,cat))&&motifSearch.get(i).includes(key))
 let pages=Math.max(1,Math.ceil(list.length/20));page=Math.max(0,Math.min(pages-1,page))
 $('icons').replaceChildren()
 list.slice(page*20,page*20+20).forEach(i=>{
@@ -245,7 +283,7 @@ $('position').parentNode.hidden=list.length<=20
 $('position').textContent=list.length?(page*20+1)+'–'+Math.min(list.length,page*20+20)+' av '+list.length:''
 $('prev').disabled=!page;$('next').disabled=page===pages-1
 if(state.photo||state.icons===6){$('star').textContent=state.photo?'Egen bild':'Inget motiv'}else{$('star').innerHTML='<svg class="ico ico-heart" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5 4.3 13a5.2 5.2 0 0 1 7.4-7.4l.3.3.3-.3a5.2 5.2 0 0 1 7.4 7.4Z"/></svg><span></span>';$('star').lastChild.textContent=options.icons[state.icons]}
-window.updatePin?.();$('star').title='Spara eller ta bort valt motiv som favorit';$('star').disabled=!!state.photo||state.icons===6
+window.updatePin?.();$('star').title='Spara eller ta bort valt motiv som favorit';$('star').disabled=!!state.photo||!order.includes(state.icons)
 $('faves').textContent=favorites.length?'Favoriter ('+favorites.length+')':'Favoriter';$('faves').setAttribute('aria-pressed',onlyFav)
 $('none').setAttribute('aria-pressed',!state.photo&&state.icons===6)
 }
@@ -274,7 +312,7 @@ $('plus').onclick=()=>{$('line2').value='';state.second='';draw();$('line2').foc
 $('line2').oninput=e=>{state.second=e.target.value;draw()}
 $('prev').onclick=()=>{page--;gallery()};$('next').onclick=()=>{page++;gallery()}
 $('search').oninput=()=>{page=0;gallery()}
-$('star').onclick=()=>{let i=state.icons;favorites=favorites.includes(i)?favorites.filter(n=>n!==i):[...favorites,i];try{localStorage.lillaFav=JSON.stringify(favorites)}catch{}gallery()}
+$('star').onclick=()=>toggleFavorite(state.icons)
 $('faves').onclick=()=>{onlyFav=!onlyFav;page=0;category='Alla motiv';strip.scrollLeft=0;$('search').value='';gallery()}
 $('none').onclick=()=>change({icons:6})
 $('tile').oninput=e=>{state.tile=+e.target.value;$('preview').innerHTML=label(state);window.refreshLabel?.()}

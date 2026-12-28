@@ -7,7 +7,7 @@ window.refreshLabel=()=>{
 }
 window.updatePin=()=>{
  const saved=favorites.includes(state.icons)
- $('pin').hidden=!!state.photo||state.icons===6
+ $('pin').hidden=!!state.photo||!order.includes(state.icons)
  $('pin').setAttribute('aria-pressed',saved)
  $('pin').setAttribute('aria-label',saved?'Ta bort från favoriter':'Spara som favorit')
  $('star').setAttribute('aria-pressed',saved)
