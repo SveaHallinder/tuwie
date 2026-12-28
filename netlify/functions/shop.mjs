@@ -1,0 +1,160 @@
+import {authorized} from '../../lib/admin.mjs'
+import {sandbox,hasSandbox} from '../../lib/sandbox.mjs'
+import {letter} from '../../public/letter.mjs'
+import {getStore} from '@netlify/blobs'
+import Stripe from 'stripe'
+import {createHash} from 'node:crypto'
+import {normalize,dispatch,pressReady,lookup} from '../../lib/press.mjs'
+import {policies} from '../../lib/policies.mjs'
+const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}})
+const hash=s=>createHash('sha256').update(s).digest()
+function readiness(e,origin){
+ return [
+ ['Butikens adress',origin===e.SHOP_ORIGIN],
+
+ ['Stripe och betalningsbesked',!!(e.SHOP_STRIPE?.startsWith('sk_live_')&&e.SHOP_WEBHOOK?.startsWith('whsec_'))],
+ ['Ordermejl',!!(e.SHOP_RESEND&&e.SHOP_FROM&&e.SHOP_EMAIL)],
+ ['Säljaruppgifter och moms',!!(e.SHOP_SELLER&&e.SHOP_ADDRESS&&e.SHOP_PHONE&&e.SHOP_VAT==='included'&&e.SHOP_REG&&e.SHOP_EMAIL===TuwieConfig.email&&!Object.values(TuwieConfig).some(value=>String(value).includes('[')))],
+ ['Integritet och lagring',!!(e.SHOP_RETENTION&&e.SHOP_TRANSFERS)],
+ ['Markbladets uppgifter och godkänt prov',!!pressReady(e)],
+ ['Markbladet har bekräftat skarp produktion',e.PREPRI_LIVE==='yes'],
+ ['Slutkontroll godkänd',e.SHOP_APPROVED==='yes'],
+ ['Försäljning aktiverad',e.SHOP_OPEN==='yes']]
+}
+async function mail(o,e){
+ const message=letter({number:o.number,time:o.time,test:false,terms:o.terms,items:o.lines})
+ const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+e.SHOP_RESEND,'Content-Type':'application/json','Idempotency-Key':'receipt/'+o.number},body:JSON.stringify({from:e.SHOP_FROM,reply_to:e.SHOP_EMAIL,to:[o.email],...message}),signal:AbortSignal.timeout(9000)})
+ if(!r.ok||!(await r.json()).id)throw Error()
+}
+export async function paid(db,s,e,send=mail,print=dispatch){
+ const id=s.metadata?.tuwie
+ if(!/^[a-f0-9]{32}$/.test(id))return
+ const draft=await db.get('cart/'+id,{type:'json'})
+ if(!draft||draft.session!==s.id||!s.livemode||s.currency!=='sek'||s.amount_total!==Tuwie.cost(draft.images.length)*100||s.payment_status!=='paid')throw Error()
+ const ship=s.collected_information?.shipping_details,email=s.customer_details?.email
+ if(ship?.address?.country!=='SE'||!email)throw Error()
+ const number='TW'+id.slice(0,14).toUpperCase(),key='paid/'+id
+ const info={id,number,total:s.amount_total/100,approval:draft.approval,time:Date.now(),status:'Ny',lines:draft.images.map(()=>({size:3,qty:3})),paid:true}
+ await db.setJSON(key,{...info,terms:draft.terms,ship:{name:ship.name,address:ship.address},email},{onlyIfNew:true,metadata:info})
+ const o={...draft,...await db.get(key,{type:'json'})}
+ const jobs=await Promise.allSettled(['mail','print'].map(async task=>{
+ const name=task+'/'+id
+ if(await db.get(name))return
+ if(task==='mail'){
+ if(Date.now()-o.time>23*3600000)throw Error()
+ await send(o,e)
+ }else{
+ if(!pressReady(e)||e.PREPRI_LIVE!=='yes')throw Error()
+ const claim=await db.setJSON('attempt/'+id,{time:Date.now()},{onlyIfNew:true})
+ if(!claim.modified)throw Error()
+ await print(o,e)
+ }
+ await db.setJSON(name,{time:Date.now()})
+ }))
+ if(jobs.some(j=>j.status==='rejected'))throw Error()
+}
+export async function route(req,e,store=()=>getStore({name:'tuwie-purchases',consistency:'strong'}),stripe=()=>new Stripe(e.SHOP_STRIPE)){
+ const u=new URL(req.url),q=u.searchParams,live=readiness(e,u.origin).every(([,ready])=>ready)
+ if(q.has('sandbox')&&!q.has('admin')){
+ if(!q.has('hook')||req.method!=='POST')return reply({},401)
+ const result=await sandbox(req,e,store())
+ return reply(result,result.status||200)
+ }
+ if(q.has('admin')){
+ if(!await authorized(req))return reply({},401)
+ if(q.has('sandbox')){
+ if(q.has('hook'))return reply({},400)
+ const result=await sandbox(req,e,store())
+ return reply(result,result.status||200)
+ }
+ if(q.has('readiness')&&req.method==='GET')return reply({checks:readiness(e,u.origin),statusApi:!!e.PREPRI_API_KEY,sandboxReady:hasSandbox(e)&&u.origin===e.SHOP_TEST_ORIGIN})
+ const db=store(),id=q.get('id')
+ if(!id&&req.method==='GET'){
+ const [orders,mail,print]=await Promise.all(['paid','mail','print'].map(async name=>(await db.list({prefix:name+'/'})).blobs))
+ const sent=new Set(mail.map(b=>b.key.slice(5))),uploaded=new Set(print.map(b=>b.key.slice(6)))
+ const list=[]
+ for(let i=0;i<orders.length;i+=12){
+ const batch=await Promise.all(orders.slice(i,i+12).map(b=>db.getMetadata(b.key)))
+ for(const row of batch)if(row?.metadata){
+ const item=row.metadata
+ list.push({...item,mail:sent.has(item.id),print:uploaded.has(item.id)})
+ }
+ }
+ return reply(list.sort((a,b)=>b.time-a.time))
+ }
+ if(!/^[a-f0-9]{32}$/.test(id))return reply({},400)
+ const row=await db.getWithMetadata('paid/'+id,{type:'json'})
+ if(!row)return reply({},404)
+ if(q.has('press')&&req.method==='GET')return reply(await lookup(row.data.number,e))
+ if(req.method==='PATCH'){
+ const {status}=await req.json()
+ if(!['Ny','Pågår','Klar','Skickad'].includes(status))return reply({},400)
+ if(row.data.shippedAt)return reply({},409)
+ const shippedAt=status==='Skickad'?Date.now():null
+ const result=await db.setJSON('paid/'+id,{...row.data,status,shippedAt},{metadata:{...row.metadata,status,shippedAt},onlyIfMatch:row.etag})
+ return reply({},result.modified?200:409)
+ }
+ if(req.method!=='GET')return reply({},405)
+ const draft=await db.get('cart/'+id,{type:'json'})
+ return reply({...row.data,terms:row.data.terms||draft?.terms,removed:!draft,images:(draft?.images||[]).map(b=>'data:image/png;base64,'+b),mail:!!await db.get('mail/'+id),print:!!await db.get('print/'+id)})
+ }
+ if(req.method==='GET'){
+ if(q.has('check')){
+ const id=q.get('check')
+ if(!/^[a-f0-9]{32}$/.test(id))return reply({},400)
+ const r=await store().getMetadata('paid/'+id)
+ if(!r?.metadata)return reply({number:null})
+ const {seller,email}=policies(e,live)
+ return reply({number:r.metadata.number,packs:r.metadata.lines.length,total:r.metadata.total,seller,email})
+ }
+ return reply(policies(e,live))
+ }
+ if(req.method!=='POST')return reply({},405)
+ if(q.has('hook')){
+ if(u.origin!==e.SHOP_ORIGIN||!e.SHOP_WEBHOOK||!e.SHOP_STRIPE)return reply({},503)
+ let event
+ try{event=stripe().webhooks.constructEvent(await req.text(),req.headers.get('stripe-signature'),e.SHOP_WEBHOOK)}catch{return reply({},400)}
+ if(!event.livemode)return reply({})
+ const s=event.data.object
+ if(event.type==='checkout.session.completed'&&s.payment_status==='paid')await paid(store(),s,e)
+ if(event.type==='checkout.session.expired'&&/^[a-f0-9]{32}$/.test(s.metadata?.tuwie)){
+ const db=store(),id=s.metadata.tuwie
+ if((await db.get('cart/'+id,{type:'json'}))?.session===s.id&&!await db.getMetadata('paid/'+id)){await db.setJSON('expired/'+id,{time:Date.now()});await db.delete('cart/'+id);await db.delete('approval/'+id)}
+ }
+ return reply({})
+ }
+ if(!live||req.headers.get('origin')!==u.origin)return reply({},403)
+ const raw=await req.text()
+ if(raw.length>3800000)return reply({},413)
+ let payload
+ try{payload=JSON.parse(raw)}catch{return reply({},400)}
+ const {uid,items,approval}=payload||{}
+ if(approval?.proof!==true||approval?.terms!==true||approval?.version!==Tuwie.version)return reply({},400)
+ if(!/^[a-f0-9]{32}$/.test(uid)||!Array.isArray(items)||!items.length||items.length>10||items.some(i=>!i||i.low||i.size!==3||i.qty!==3))return reply({},400)
+ let images
+ try{images=items.map(i=>normalize(i.image))}catch{return reply({invalidImage:true},400)}
+ if(images.join('').length>3799000)return reply({},413)
+ const db=store()
+ const id=hash(uid+JSON.stringify(images)).toString('hex').slice(0,32)
+ const key='cart/'+id
+ if(await db.getMetadata('paid/'+id))return reply({paid:id},409)
+ if(await db.getMetadata('expired/'+id))return reply({expired:true},410)
+ const prior=await db.get(key,{type:'json'})
+ if(prior){
+ const session=await stripe().checkout.sessions.retrieve(prior.session)
+ if(!session.livemode||session.metadata?.tuwie!==id||session.amount_total!==Tuwie.cost(images.length)*100||session.currency!=='sek')throw Error()
+ if(session.payment_status==='paid'||session.status==='complete')return reply({paid:id},409)
+ if(session.status==='expired')return reply({expired:true},410)
+ if(session.status!=='open'||!session.url)throw Error()
+ return reply({url:session.url,id})
+ }
+ const acceptance={proof:true,terms:true,version:Tuwie.version,termsDigest:hash(JSON.stringify(policies(e,true).terms)).toString('hex'),acceptedAt:new Date().toISOString()}
+ await db.setJSON('approval/'+id,acceptance,{onlyIfNew:true})
+ const accepted=await db.get('approval/'+id,{type:'json'})
+ const session=await stripe().checkout.sessions.create({mode:'payment',payment_method_types:['card'],shipping_address_collection:{allowed_countries:['SE']},locale:'sv',metadata:{tuwie:id,proof:'yes',custom_terms:'yes',terms_version:accepted.version,terms_digest:accepted.termsDigest,accepted_at:accepted.acceptedAt},line_items:[{price_data:{currency:'sek',unit_amount:Tuwie.cost(images.length)*100,tax_behavior:'inclusive',product_data:{name:'Tuwie · '+images.length+' paket · '+images.length*135+' namnlappar',description:'30 × 13 mm · Tre ark i A5 per paket · Moms och brevfrakt i Sverige ingår'}},quantity:1}],success_url:u.origin+'/?tack='+id,cancel_url:u.origin+'/?avbruten=1#design'},{idempotencyKey:'checkout/'+id})
+ if(!session.url||!session.livemode)throw Error()
+ await db.setJSON(key,{session:session.id,images,approval:accepted,terms:policies(e,true).terms},{onlyIfNew:true})
+ if((await db.get(key,{type:'json'}))?.session!==session.id)throw Error()
+ return reply({url:session.url,id})
+}
+export default async req=>{try{return await route(req,process.env)}catch{return reply({error:'Kunde inte slutföra åtgärden'},503)}}

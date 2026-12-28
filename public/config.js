@@ -1,0 +1,23 @@
+globalThis.TuwieConfig=Object.freeze({
+ seller:'Svea Hallinder, enskild firma',
+ registration:'[ORGANISATIONSNUMMER]',
+ vat:'[MOMSREGISTRERINGSNUMMER]',
+ address:'Kärrstigen 7 A, 183 51 Täby',
+ email:'[E-POST]',
+ phone:'[TELEFON]',
+ date:'[DATUM]',
+ care:'[SKÖTSELRÅD: bekräfta eller ersätt med de slutliga skötselråden.]',
+ delivery:'[LEVERANSTID: ange den totala normala leveranstiden.]',
+ provider:'[E-POSTLEVERANTÖR]',
+ processors:'[ÖVRIGA LEVERANTÖRER, t.ex. bokföring]',
+ processing:'[BESKRIV VAD LEVERANTÖREN GÖR]',
+ logTime:'[LOGGTID]',
+ printDays:'[30]',
+ backupDays:'[30]',
+ abandonedDays:'[7]',
+ supportMonths:'[12]',
+ consentMonths:'[12]',
+ stripeCookies:'[STRIPE COOKIES]',
+ stripeTime:'[LAGRINGSTID FÖR STRIPE]',
+ fTax:false
+})

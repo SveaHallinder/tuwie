@@ -1,0 +1,30 @@
+.policyPage{max-width:740px;padding:48px 24px 86px;margin:auto;color:#352d26;font:17px/1.65 Switzer,Arial,sans-serif;overflow-wrap:anywhere}
+.policyPage h1,.policyPage h2,#consentBox h2{font:400 clamp(38px,6vw,64px)/1.1 Boska,Georgia,serif;letter-spacing:-.03em;margin:40px 0 20px}
+.policyPage h2,#consentBox h2{font-size:32px}
+.policyPage p{margin-bottom:20px}
+.policyPage>a:last-child,#consentBox a{text-decoration:underline}
+footer .legalLinks{display:flex;flex-wrap:wrap;grid-column:1/-1;gap:12px 24px;align-items:center}
+footer small{overflow-wrap:anywhere;line-height:1.75}
+#consentBox{position:fixed;inset:auto 0 16px;margin:auto;width:min(620px,94vw);max-height:90dvh;padding:24px;background:#faf8f3;color:#352d26;border:1px solid #ded7cf;border-radius:20px;box-shadow:0 12px 48px #352d261c;font:15px/1.45 Switzer,Arial,sans-serif}
+#consentBox::backdrop{background:#352d2626}
+#consentBox h2{margin:0 0 10px}
+#consentBox .actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
+#consentBox button{border:1px solid #352d26;border-radius:40px;padding:10px;font:500 14px Switzer,sans-serif;min-height:44px}
+#consentBox button:hover{background:#352d26;color:white}
+#preferences label{display:block;margin:14px 0}
+#preferences input,.bundle input,#purchase .approval input{width:18px;height:18px;flex:none;accent-color:#352d26;appearance:auto;padding:0;margin:0}
+.bundle,#purchase .approval{display:flex;align-items:center;gap:10px;padding:14px 12px;border:1px solid #ded7cf;border-radius:14px;margin:8px 0;cursor:pointer;text-align:left;font-size:15px}
+.bundle:has(:checked){border-color:#352d26;background:#f3eee6}
+.bundle b{margin-left:auto;font-weight:500;white-space:nowrap}
+#purchase .approval{align-items:flex-start;margin:12px 0;line-height:1.5}
+#purchase .cta:disabled{opacity:.42;cursor:not-allowed}
+#purchase a{text-decoration:underline}
+@media(max-width:540px){#consentBox .actions{grid-template-columns:1fr}#consentBox{padding:18px}}
+.policyPage ul,.policyPage ol{list-style:revert;padding-left:1.35em;margin:20px 0}
+.policyPage li{margin:8px 0}
+.policyPage a:not(.word){text-decoration:underline;text-underline-offset:3px}
+.policyPage strong,.policyPage th{font-weight:550}
+.tableWrap{margin:18px 0 30px;overflow:auto}
+.policyPage table{border-collapse:collapse;font-size:15px;text-align:left;width:100%}
+.policyPage th,.policyPage td{vertical-align:top;padding:12px;border-bottom:1px solid #ded7cf;min-width:132px}
+.policyPage th{background:#f3eee6}
