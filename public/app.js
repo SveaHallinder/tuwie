@@ -27,14 +27,68 @@ const font=['Solway,serif','Inter,sans-serif','monospace','Cormorant,serif','Tom
 let state={name:'Alma Lind',colors:0,icons:17,fonts:0,sizes:0,qty:0},cart=[],edit=-1
 try{cart=JSON.parse(sessionStorage.tuwie135||localStorage.tuwie135||localStorage.lillaCart||'[]').map(s=>({...s,packs:s.packs===2?2:1,sizes:0,qty:0}))}catch{}
 const ctx=document.createElement('canvas').getContext('2d')
+const validInk=value=>typeof value==='string' && /^#[0-9a-f]{6}$/i.test(value)
+const textInk=s=>validInk(s.textColor)?s.textColor:s.colors>=15?'#ffffff':'#16243d'
+const scaleOf=s=>Number.isFinite(s.textScale)?Math.min(120,Math.max(60,s.textScale)):100
+function luminance(hex){
+ const channels=hex.slice(1).match(/../g).map(pair=>{
+  const c=parseInt(pair,16)/255
+  return c<=.04045?c/12.92:((c+.055)/1.055)**2.4
+ })
+ return channels[0]*.2126+channels[1]*.7152+channels[2]*.0722
+}
+const inkChoices={'Marinblå':'#16243d','Svart':'#151515','Skogsgrön':'#225549','Blå':'#255da0','Plommon':'#613974','Hallon':'#a52654','Rost':'#a44427','Vit':'#ffffff'}
+for(const [name,color] of Object.entries(inkChoices)){
+ const b=document.createElement('button')
+ b.type='button'
+ b.title=name
+ b.setAttribute('aria-label',name)
+ b.dataset.ink=color
+ b.style.backgroundColor=color
+ b.onclick=()=>change({textColor:color})
+ $('inks').append(b)
+}
+$('inks').insertAdjacentHTML('beforeend','<label title="Egen färg"><input type="color" id="customInk" aria-label="Egen textfärg"></label>')
+$('autoInk').onclick=()=>change({textColor:null})
+$('resetScale').onclick=()=>change({textScale:100})
+function bindAdjustment(id,key,read){
+ const input=$(id)
+ let adjusting=false
+ input.oninput=()=>{
+  const patch={[key]:read(input.value)}
+  if(!adjusting){adjusting=true;change(patch)}
+  else{Object.assign(state,patch);refreshText()}
+ }
+ input.onchange=input.onblur=()=>{adjusting=false}
+}
+bindAdjustment('customInk','textColor',String)
+bindAdjustment('textScale','textScale',Number)
+function refreshText(){
+ const ink=textInk(state),scale=scaleOf(state)
+ $('autoInk').setAttribute('aria-pressed',!validInk(state.textColor))
+ for(const b of $('inks').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.ink===state.textColor)
+ $('customInk').value=ink
+ $('customInk').parentElement.classList.toggle('picked',validInk(state.textColor)&&!Object.values(inkChoices).includes(ink))
+ const a=luminance(ink),b=luminance(palette[state.colors]||'#ffffff')
+ $('inkHint').hidden=(Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=3
+ $('textScale').value=scale
+ $('scaleHint').textContent='Varje rad anpassas så att hela texten får plats.'
+ $('scaleValue').value=scale+' %'
+ $('preview').innerHTML=label(state)
+ window.refreshLabel?.()
+}
 function label(s){
 let name=s.name.trim()||'Ditt namn',f=font[s.fonts],w=108*30/13,withIcon=!!s.photo||s.icons!==6
 if(s.photo&&s.full)return fullLabel(s,w)
 ctx.font='600 52px '+f
 let rows=[name];if(s.second?.trim())rows.push(s.second.trim())
-let x=w/2+(withIcon?(s.side?-40:40):0),ink=s.colors>=15?'#fff':'#16243d'
+let x=w/2+(withIcon?(s.side?-40:40):0),ink=textInk(s)
 let txt=rows.map((line,i)=>{
-let size=Math.min(rows.length>1?38:52,52*(w-(withIcon?122:40))/Math.max(ctx.measureText(line).width,1))
+const limit=52*(w-(withIcon?122:40))/Math.max(ctx.measureText(line).width,1)
+const normal=Math.min(rows.length>1?38:52,limit)
+const desired=normal*scaleOf(s)/100
+const size=Math.min(desired,limit,rows.length>1?40:63)
+if(s===state&&size<desired) $('scaleHint').textContent='Texten har nått maxstorleken på minst en rad.'
 return '<text x="'+x+'" y="'+(rows.length===1?55:i?77:33)+'" dominant-baseline="central" text-anchor="middle" fill="'+ink+'" font-weight="600" font-size="'+size+'" font-family="'+f+'">'+line.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</text>'}).join('')
 return '<svg class="label" role="img" aria-label="Namnlapp" viewBox="0 0 '+w+' 108">'+bg(s,w,108)+(withIcon?'<g transform="translate('+(s.side?w-89:15)+' 17) scale(1.15)">'+illustration(s)+'</g>':'')+txt+'</svg>'
 }
@@ -45,9 +99,9 @@ $('directPrice').textContent=price(state)
 document.querySelector('.bundle b').textContent=addedPrice(1,packCount()-(edit<0?0:packs(cart[edit])))+' kr'
 $('directCount').textContent=packs(state)*135+' namnlappar'
 
-$('preview').innerHTML=label(state)
+refreshText()
 for(let key in options)if(!['icons','sizes','qty'].includes(key))Array.from($(key).children).forEach((b,i)=>b.setAttribute('aria-pressed',(state[key]||0)===i))
-window.refreshLabel?.();syncUI();$('add').textContent=(edit<0?'Lägg i varukorgen':'Spara ändringar')+' · '+price(state)
+syncUI();$('add').textContent=(edit<0?'Lägg i varukorgen':'Spara ändringar')+' · '+price(state)
 }
 for(let key in options)if(!['icons','sizes','qty'].includes(key))options[key].forEach((v,i)=>{
 let b=document.createElement('button');b.title=v;b.setAttribute('aria-label',v);b.textContent=v
