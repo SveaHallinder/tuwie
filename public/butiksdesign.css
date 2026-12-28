@@ -194,15 +194,15 @@ header nav:last-child{gap:8px}
 #bag svg,#love svg,#mobile svg{width:24px;height:24px}
 #count:not(:empty){top:2px;right:0;font-size:14px;font-weight:500;pointer-events:none}
 
-/* 3. TYPOGRAPHY SCALE — Boska headings (400, -0.026em), Switzer body (400-500) */
+/* 3. TYPOGRAPHY SCALE — Boska headings (500, -0.026em), Switzer body (400-500) */
 .coast .intro h1{
- font:400 var(--t-display)/1.06 Boska,Georgia,serif;
+ font:500 var(--t-display)/1.06 Boska,Georgia,serif;
  letter-spacing:-.026em;
  margin:0;
  color:var(--ink);
 }
 #home h2,#studio h1,#modal h2,#purchase.drawerBuy h2{
- font:400 var(--t-h2)/1.08 Boska,Georgia,serif;
+ font:500 var(--t-h2)/1.08 Boska,Georgia,serif;
  letter-spacing:-.026em;
  color:var(--ink);
 }
@@ -543,7 +543,7 @@ h2+p,h1+p{margin-top:12px}
  color:var(--ink);
 }
 #looks .lookTitle{
- font:400 var(--t-h3)/1.2 Boska,Georgia,serif;
+ font:500 var(--t-h3)/1.2 Boska,Georgia,serif;
  letter-spacing:-.026em;
  color:var(--ink);
 }

@@ -18,7 +18,7 @@ const links=pages.map(([slug,title])=>'<a href="/'+slug+'">'+title+'</a>').join(
 for(const [slug,title,rows,key] of pages){
  const body=rows.map(([h,p])=>'<h2>'+esc(h)+'</h2><p>'+esc(p)+'</p>').join('')
  writeFileSync('public/'+slug+'.html',`<!doctype html><html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} | Tuwie</title>
-<link rel="canonical" href="https://tuwie.se/${slug}"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/butik.css"><link rel="stylesheet" href="/legal.css">
+<link rel="canonical" href="https://tuwie.se/${slug}"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/butik.css"><link rel="stylesheet" href="/legal.css?v=2026122892">
 <body><main class="policyPage"><a class="word" href="/">Tuwie</a><h1>${title}</h1><section data-policy="${key}">${body}</section><a href="/">← Till butiken</a></main>
 <footer><div class="legalLinks">${links}<button type="button" data-consent>Cookieinställningar</button></div></footer><script src="/policy.js"></script><script src="/consent.js"></script></body></html>`)
 }
