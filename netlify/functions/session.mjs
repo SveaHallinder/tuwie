@@ -1,4 +1,4 @@
-import {identity,allowed,verified,authorized,cookie,credential} from '../../lib/admin.mjs'
+import {confirmAddress,identity,allowed,verified,authorized,cookie,credential} from '../../lib/admin.mjs'
 function reply(status,set){
  const headers={'Cache-Control':'private, no-store'}
  if(set)headers['Set-Cookie']=set
@@ -21,7 +21,9 @@ export default async function session(req){
   }
   if(typeof password!=='string'||password.length<12||Buffer.byteLength(password)>72)return reply(400)
   let result
-  if(action==='login'&&allowed(email)){
+  if(action==='email_change'){
+   result=await confirmAddress(email,password,token)
+  }else if(action==='login'&&allowed(email)){
    result=await identity('/token',new URLSearchParams({grant_type:'password',username:email,password}))
   }else if(token&&typeof token==='string'&&['invite','recovery'].includes(action)){
    result=await identity('/verify',action==='invite'?{type:'signup',token,password}:{type:'recovery',token})
