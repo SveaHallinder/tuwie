@@ -1,79 +1,27 @@
-footer.tuwieFoot{
- display:block;
- background:#F2EDE4;
- color:#31271F;
- padding:var(--section-y,48px) var(--pad-x, 72px);
- font:400 14px/1.5 Switzer,Arial,sans-serif;
- border-top:1px solid rgba(53,45,38,.14);
+.tuwieFoot {
+  margin: var(--section) var(--gutter) 0;
+  padding: 48px 0 32px;
+  border-top: var(--line);
+  font-size: 14px;
 }
-.tuwieFoot a:hover,.tuwieFoot button:hover{color:inherit;text-decoration:underline;text-underline-offset:4px}
-.tuwieFoot .footTop{
- display:grid;
- grid-template-columns:1.75fr repeat(3,1fr);
- gap:32px;
- align-items:start;
- padding-bottom:40px;
- border-bottom:1px solid rgba(53,45,38,.14);
+.footTop { display: grid; grid-template-columns: repeat(3,1fr); gap: 32px }
+.footTop > div { display: grid; align-content: start; justify-items: start; gap: 8px }
+.footTop strong { margin-bottom: 4px }
+.tuwieFoot :is(a,button) { text-align: left; text-decoration: none }
+.footPay, .footIcons { display: flex; align-items: center; flex-wrap: wrap; gap: 8px }
+.footPay { margin: 48px 0 24px; gap: 16px 32px; color: var(--secondary) }
+.footIcons { display: grid; grid-template-columns: repeat(8, 36px); filter: grayscale(1); mix-blend-mode: multiply }
+.footIcons :is(img,b) { width: 36px; height: 22px; object-fit: contain; line-height: 22px }
+.footIcons .appleIcon { object-view-box: inset(17% 0) }
+.footIcons .linkIcon { text-align: center; font-weight: 500 }
+@media (max-width: 383px) {
+  .footIcons { grid-template-columns: repeat(4,36px) }
 }
-.tuwieFoot .footTop>div{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
-.tuwieFoot .footTop strong{font-weight:500;margin-bottom:4px;color:#31271F}
-.tuwieFoot .footTop button{text-align:left}
-.tuwieFoot .footIntro p{
- font:500 var(--t-h2, 40px)/1.08 Boska,Georgia,serif;
- margin:0 0 12px;
- color:#31271F;
-}
-.tuwieFoot .footIntro em{font:inherit;}
-.tuwieFoot .footNav,.tuwieFoot .footIcons{
- display:flex;
- align-items:center;
- flex-wrap:wrap;
-}
-.tuwieFoot .footPay{display:grid;gap:12px;margin-top:24px;color:var(--muted)}
-.tuwieFoot .footIcons{gap:12px;isolation:isolate;background:var(--tile)}
-.footIcons img,.footIcons .linkIcon{
- display:block;
- width:44px;
- height:28px;
- object-fit:contain;
-}
-.footIcons img{
- mix-blend-mode:multiply;
- filter:grayscale(1) contrast(1.6);
-}
-.footIcons img:is([alt="Visa"],[alt="American Express"],[alt="Discover"]){filter:grayscale(1) invert(1) brightness(1.6) contrast(1.4)}
-.footIcons img[alt="Mastercard"]{filter:grayscale(1) invert(1)}
-.footIcons img[alt="Klarna"]{filter:grayscale(1) contrast(3)}
-.footIcons .linkIcon{font:500 14px/28px Switzer,Arial,sans-serif;color:var(--ink);text-align:center}
-.tuwieFoot .footNav,.tuwieFoot .legalLinks{
- margin:28px 0 0;
- font-size:14px;
- color:#62584F;
- gap:8px 24px;
-}
-.tuwieFoot small{font:inherit;color:inherit;padding:0;border:0}
-.tuwieFoot .footNav span{margin-left:auto}
-.tuwieFoot .footSignature{
- display:block;
- margin:48px 0 0;
- width:min(58%,760px);
- aspect-ratio:844/240;
- background:#352D26;
- mask:url('/tuwie-mark.png') left center / contain no-repeat;
-}
-@media(max-width:760px){
- footer.tuwieFoot{padding:48px var(--gutter-x, 20px) 40px}
- .tuwieFoot .footTop{
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:28px 20px;
-  font-size:14px;
- }
- .tuwieFoot .footIntro{grid-column:1/-1}
- .tuwieFoot .footTop>div{gap:8px}
- .tuwieFoot .footNav{gap:8px 16px}
- .tuwieFoot .footSignature{width:100%;margin-top:40px}
- .tuwieFoot .footNav span{margin-left:0}
-}
-@media(max-width:500px){
- .tuwieFoot .footIcons{display:grid;grid-template-columns:repeat(4,44px)}
+.footNav { border-top: var(--line); padding-top: 24px; color: var(--secondary) }
+.footNav span { margin-left: auto }
+.tuwieFoot .footSignature { width: 112px; margin-top: 64px }
+@media(max-width: 740px) {
+  .footTop { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px 16px }
+  .footNav span { margin-left: 0 }
+  .tuwieFoot .footSignature { margin-top: 48px }
 }
