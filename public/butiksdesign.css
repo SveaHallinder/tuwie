@@ -1162,82 +1162,30 @@ body :is(button,a,summary,select,input):focus-visible{outline:2px solid var(--fo
  #studio .packDetails{padding:16px}
 }
 
-#studio .stage .photo[data-view="0"] #preview{width:min(24cqw,42cqh);transform:translateY(-13%)}
-#studio .surfaceNote{display:none;margin:0;padding:10px 12px;text-align:center;font-size:14px;line-height:1.35;color:var(--ink);text-wrap:balance}
+/* Scale the sticker with the cover image, including the cropped axis.
+   Estimated references: 240 mm backpack, 70 mm bottle, 12 mm snap. */
+#studio .stage .photo{container-type:size}
+#studio .stage .photo #preview{max-width:none;transition:none}
+#studio .stage .photo[data-view="0"] img{object-position:center 42%}
+#studio .stage .photo[data-view="0"] #preview{width:max(12cqw,9.6cqh);transform:translateY(-28%)}
+#studio .stage .photo[data-view="1"] img{object-position:center 50%}
+#studio .stage .photo[data-view="1"] #preview{width:max(14.5cqw,14.5cqh);transform:translate(-50%,12%)}
+#studio .stage .photo[data-view="2"] img{object-position:center 50%}
+#studio .stage .photo[data-view="2"] #preview{width:max(13.4cqw,13.4cqh);transform:rotate(4deg)}
+#studio .photo:not([data-view="3"]) #preview .label{filter:drop-shadow(0 1px 1px #28170735)}
+#studio .stage .photo[data-view="3"]{background:var(--tile)}
+#studio .stage .photo[data-view="3"] #preview{width:min(50cqw,93cqh,264px);transform:none}
+.scaleCaption{display:none;position:absolute;bottom:16px;inset-inline:0;text-align:center;color:var(--muted);font:400 14px/1.5 Switzer,Arial,sans-serif}
+.photo[data-view="3"] .scaleCaption{display:block}
+#studio .surfaceNote{display:none;margin:0;padding:12px;text-align:center;font-size:14px;line-height:1.5;color:var(--ink);text-wrap:balance}
 #studio .photo[data-view="0"] ~ .surfaceNote{display:block}
-@media(max-width:820px){
- #studio:has(.photo[data-view="0"]) .work :is(input,button){scroll-margin-top:330px}
-
- #studio .stage .photo[data-view="0"] img{object-position:center 20%}
- #studio .stage .photo[data-view="0"] #preview{width:min(45cqw,94cqh);transform:translateY(32%)}
- #studio .stage .photo[data-view="2"] img{object-position:center 11%}
- #studio .stage .photo[data-view="2"] #preview{width:min(49cqw,98cqh);transform:translate(6%,17%) rotate(4deg)}
-}
-/* Keep the live SVG and its backing photo on the same coordinate system.
-   Only the preview is styled here. The artwork sent to print is untouched. */
-#studio .stage .photo[data-view="3"]{
- --frame:min(112cqw,205cqh);
- background:#eaf0e7
-}
-#studio .stage .photo[data-view="3"]:before{
- content:"";position:absolute;inset:0;
- background:linear-gradient(90deg,#eaf0e7 50%,#dbe4d6 50%) calc(50% - var(--frame)*.01) 0 / calc(var(--frame)*.14) 100%
-}
-#studio .stage .photo[data-view="3"] picture{
- mask-image:linear-gradient(transparent,#000 12% 88%,transparent)
-}
-#studio .stage .photo[data-view="1"]{--frame:max(159cqw,136cqh)}
-#studio .stage .photo:is([data-view="1"],[data-view="3"]) picture{
- inset:50% auto auto 50%;width:var(--frame);height:auto;transform:translate(-50%,-50%);aspect-ratio:3/2
-}
-#studio .stage .photo[data-view="1"] picture{
- aspect-ratio:800/1220;transform:translate(-67.1%,-34.1%)
-}
-#studio .stage .photo:is([data-view="1"],[data-view="3"]) picture img{transform:none;object-fit:fill}
-#studio .stage .photo[data-view="3"] #preview{
- width:calc(var(--frame)*.641);transform:perspective(var(--frame)) rotateX(4deg) scaleY(.975);
-}
-#studio .stage .photo[data-view="1"] #preview{
- width:calc(var(--frame)*.183);transform:rotate(-16.5deg)
-}
-#studio .stage .photo:is([data-view="1"],[data-view="3"]) #preview{
- border-radius:7.22% / 16.66%;box-shadow:0 2px 4px #39281024
-}
-#studio .stage .photo:is([data-view="1"],[data-view="3"]) #preview .label{filter:none}
-.photo:is([data-view="1"],[data-view="3"]) #preview:after{
- content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
- background:linear-gradient(128deg,#ffffff22 4%,transparent 42%,#44352009);
- box-shadow:inset 0 1px 2px #ffffff70,inset 0 -1px 2px #46352016
-}
-.photo[data-view="1"] #preview:after{background:linear-gradient(90deg,#1023370d,#fff2 25%,transparent 65%,#10233717)}
-#objects .miniScene{
- display:grid;place-items:center;position:relative;overflow:hidden;
- height:clamp(48px,5vw,86px);width:100%;border-radius:8px
-}
-#objects .miniScene img{position:absolute;height:auto;top:50%;left:50%;transform:translate(-50%,-50%)}
-#objects [data-scene="1"] img{transform:translate(-50%,-34.1%)}
-#objects .miniLabel{position:relative;width:65%}
-#objects [data-scene="1"] .miniLabel{width:19%;transform:translateX(90%) rotate(-16.5deg)}
+#objects .miniScene{display:grid;place-items:center;height:clamp(48px,5vw,86px);width:100%;border-radius:8px;background:var(--tile)}
+#objects .miniLabel{width:53%}
 #objects .miniLabel .label{filter:none}
 @media(max-width:820px){
+ #studio:has(.photo[data-view="0"]) .work :is(input,button){scroll-margin-top:330px}
  #objects .miniScene{display:none}
- /* Lay the portrait shot on its side. Sample the plain surface directly
-    below the original print before positioning the customer's artwork. */
- #studio .stage .photo[data-view="1"]{--frame:100cqw}
- #studio .stage .photo[data-view="1"] picture{
-  top:48%;left:51.6%;transform-origin:67.1% 34.1%;transform:translate(-67.1%,-34.1%) rotate(-90deg)
- }
- #studio .stage .photo[data-view="1"] picture:after{
-  content:"";position:absolute;inset:0;background:url(motiv2.webp?v=2) 0 0 / 100% 100% no-repeat;
-  transform:translate(-4.5%,-10%);
-  -webkit-mask-image:radial-gradient(ellipse 13% 7% at 71.6% 44.1%,black 70%,transparent);
-  mask-image:radial-gradient(ellipse 13% 7% at 71.6% 44.1%,black 70%,transparent)
- }
- #studio .stage .photo[data-view="1"] #preview{left:1.6%;top:-2%;width:clamp(150px,44cqw,225px)}
- #studio:has(#pack:not([hidden])) .stage{position:relative}
- #studio .stage .photo[data-view="3"]{--frame:min(120cqw,214cqh)}
- #studio .stage .photo[data-view="3"] picture{top:52%}
- #studio .stage .photo[data-view="3"] #preview{top:2%}
+ .scaleCaption{bottom:8px}
 }
 .packImages{margin:22px auto;display:flex;align-items:center;justify-content:center;gap:7%}
 .packImages #proof{margin:0;width:61%}
@@ -1251,7 +1199,7 @@ body :is(button,a,summary,select,input):focus-visible{outline:2px solid var(--fo
  .packImages .sheetExample{width:100%;max-width:420px;aspect-ratio:1.13;object-fit:cover}
 }
 
-#studio #objects .miniScene img{aspect-ratio:auto;height:auto;width:100%}
+
 #home #looks .lookStage{padding:0;aspect-ratio:4/5}
 #home #looks .lookStage img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
 #studio #rowTools .legend{margin-top:24px}
