@@ -42,7 +42,7 @@ window.addEventListener('hashchange',()=>{if(!$('home').hidden)paint()})
 lookSpecs.forEach(({text,ic,col,scene},i)=>{
  let b=document.createElement('button')
  b.className='lookCard'
- b.innerHTML='<span class="lookStage lookStage-'+i+'" aria-hidden="true"><span class="lookSurface"></span><span class="lookLabel">'+label(starter(ic,col,'Alma Lind'))+'</span></span><span class="lookRow"><span class="lookTitle">'+text+'</span><svg class="ico ico-arrow-ne" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span>'
+ b.innerHTML='<span class="lookStage lookStage-'+i+'" aria-hidden="true"><span class="lookLabel">'+label(starter(ic,col,'Alma Lind'))+'</span></span><span class="lookRow"><span class="lookTitle">'+text+'</span><svg class="ico ico-arrow-ne" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span>'
  b.onclick=()=>{design(starter(ic,col,$('quick').value.trim()||'Alma Lind'));pickedView=true;object(scene)}
  $('looks').append(b)
 })
