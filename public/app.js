@@ -43,7 +43,7 @@ function draw(){
 for(const el of document.querySelectorAll('input[name=packs]'))el.checked=Number(el.value)===packs(state)
 $('directPrice').textContent=price(state)
 document.querySelector('.bundle b').textContent=addedPrice(1,packCount()-(edit<0?0:packs(cart[edit])))+' kr'
-$('directCount').textContent=packs(state)*135+' namnlappar'
+$('directCount').textContent=packs(state)*135+' namnlappar'
 
 $('preview').innerHTML=label(state)
 for(let key in options)if(!['icons','sizes','qty'].includes(key))Array.from($(key).children).forEach((b,i)=>b.setAttribute('aria-pressed',(state[key]||0)===i))
@@ -58,15 +58,20 @@ if(key==='icons')b.innerHTML=i!==6?icon(i):'∅'
 if(key==='fonts')b.style.fontFamily=font[i]
 b.onclick=()=>{change({[key]:i})};$(key).append(b)
 })
-$('name').oninput=e=>{state.name=e.target.value;e.target.setCustomValidity('');draw()}
-function design(s,index=-1){window.stepTo?.(false,false);historyList=[];state={...s};resetUI();edit=index;$('name').value=s.name;$('name').setCustomValidity('');$('modal').close();location.hash='#design';draw();scrollTo(0,0)}
+function nameError(message){
+ $('nameHint').textContent=message
+ $('name').setAttribute('aria-invalid',String(!!message))
+ if(message)$('name').focus()
+}
+$('name').oninput=e=>{state.name=e.target.value;nameError('');draw()}
+function design(s,index=-1){window.stepTo?.(false,false);historyList=[];state={...s};resetUI();edit=index;$('name').value=s.name;nameError('');$('modal').close();location.hash='#design';draw();scrollTo(0,0)}
 
 function save(){
 $('bag').setAttribute('aria-label',cart.length?'Varukorg, '+packCount()+' paket':'Varukorg')
 $('count').textContent=packCount()||'';try{
 if(cart.length)sessionStorage.tuwie135=JSON.stringify(cart);else sessionStorage.removeItem('tuwie135')
 localStorage.removeItem('tuwie135');localStorage.removeItem('lillaCart');return true}catch{return false}}
-$('add').onclick=()=>{if(!(state.photo&&state.full)&&!state.name.trim()){$('name').setCustomValidity('Skriv ett namn först.');$('name').reportValidity();return}
+$('add').onclick=()=>{if(!(state.photo&&state.full)&&!state.name.trim()){nameError('Skriv ett namn först.');return}
 state.packs=packs(state);let old=cart.slice();if(edit<0)cart.push({...state});else cart[edit]={...state};if(!save()){cart=old;save();tab(3);$('notice').textContent='Varukorgen är full eller lokal lagring är avstängd. Frigör plats och försök igen.';return}const message=edit<0?'Tillagd i varukorgen':'Din ändring är sparad';edit=-1;draw();show('cart',message)}
 function removeItem(i){cart.splice(i,1);if(edit===i)edit=-1;else if(edit>i)edit--;save();draw();show('cart')}
 function show(page,message){
