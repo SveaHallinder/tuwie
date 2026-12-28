@@ -1,5 +1,5 @@
 .policyPage{max-width:740px;padding:48px 24px 88px;margin:auto;color:#352d26;font:17px/1.65 Switzer,Arial,sans-serif;overflow-wrap:anywhere}
-.policyPage h1,.policyPage h2,#consentBox h2{font:500 clamp(38px,6vw,64px)/1.1 Boska,Georgia,serif;letter-spacing:-.026em;margin:40px 0 20px}
+.policyPage h1,.policyPage h2,#consentBox h2{font:500 clamp(38px,6vw,64px)/1.1 Boska,Georgia,serif;margin:40px 0 20px}
 .policyPage h2,#consentBox h2{font-size:var(--t-h2,30px)}
 .policyPage p{margin-bottom:20px}
 .policyPage>a:last-child,#consentBox a{text-decoration:underline}

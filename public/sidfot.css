@@ -20,11 +20,11 @@ footer.tuwieFoot{
 .tuwieFoot .footTop button{text-align:left}
 .tuwieFoot .footIntro p{
  font:500 var(--t-h2, 40px)/1.08 Boska,Georgia,serif;
- letter-spacing:-.026em;
+
  margin:0 0 12px;
  color:#31271F;
 }
-.tuwieFoot .footIntro em{font:inherit;letter-spacing:inherit}
+.tuwieFoot .footIntro em{font:inherit;}
 .tuwieFoot .footFeatures,.tuwieFoot .footNav,.tuwieFoot .footIcons,.tuwieFoot .footPay span{
  display:flex;
  align-items:center;
@@ -58,7 +58,7 @@ footer.tuwieFoot{
  background:#E6E0D6;
  color:#352D26;
  font:500 14px/1 Switzer,Arial,sans-serif;
- letter-spacing:-.01em;
+
 }
 .tuwieFoot .footNav,.tuwieFoot .legalLinks{
  margin:28px 0 0;
