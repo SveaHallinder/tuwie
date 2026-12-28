@@ -1,0 +1,5 @@
+payment-icons 1.2.1, MPL 2.0. Original SVG files from https://www.npmjs.com/package/payment-icons
+Apple Pay via Simple Icons 13.21.0 CC0, https://simpleicons.org/
+
+Klarna via Simple Icons 13.21.0 CC0, https://simpleicons.org/
+Google Pay via SVG Logos, Gil Barbara, @iconify-json/logos 1.2.21 CC0, https://github.com/gilbarbara/logos

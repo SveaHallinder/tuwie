@@ -1,0 +1,5 @@
+# Temporary guard while production functions and build settings are being recovered.
+[build]
+  ignore = "exit 0"
+  command = "echo 'Incomplete server source. Publication blocked.' >&2 && exit 1"
+  publish = "public"
