@@ -152,7 +152,7 @@ b.onclick=()=>change({icons:i});$('icons').append(b)
 })
 $('position').textContent=list.length?(page*20+1)+' till '+Math.min(list.length,page*20+20)+' av '+list.length:onlyFav?'Inga favoriter här':'Inga träffar'
 $('prev').disabled=!page;$('next').disabled=page===pages-1
-$('star').textContent=state.photo?'Egen bild':state.icons===6?'Inget motiv':(favorites.includes(state.icons)?'♥ ':'♡ ')+options.icons[state.icons]
+if(state.photo||state.icons===6){$('star').textContent=state.photo?'Egen bild':'Inget motiv'}else{$('star').innerHTML='<svg class="ico ico-heart" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5 4.3 13a5.2 5.2 0 0 1 7.4-7.4l.3.3.3-.3a5.2 5.2 0 0 1 7.4 7.4Z"/></svg><span></span>';$('star').lastChild.textContent=options.icons[state.icons]}
 window.updatePin?.();$('star').title='Spara eller ta bort valt motiv som favorit';$('star').disabled=!!state.photo||state.icons===6
 $('faves').textContent='Favoriter ('+favorites.length+')';$('faves').setAttribute('aria-pressed',onlyFav)
 $('none').setAttribute('aria-pressed',!state.photo&&state.icons===6)

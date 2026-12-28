@@ -36,7 +36,7 @@ for(let m of [countM,midM])m.onchange=()=>{offset=0;paint()}
 window.addEventListener('hashchange',()=>{if(!$('home').hidden)paint()})
 ;['Ryggsäcken','Regnjackan','Vattenflaskan'].forEach((text,i)=>{
  let b=document.createElement('button')
- b.innerHTML='<span><img loading="lazy" decoding="async" src="motiv'+i+'.webp" srcset="storlekar/motiv'+i+'_384.webp 384w, motiv'+i+'.webp '+(i===1?582:581)+'w" sizes="(max-width:620px) 77vw, 29vw" alt=""></span>'+text+' <i>↗</i>'
+ b.innerHTML='<span><img loading="lazy" decoding="async" src="motiv'+i+'.webp" srcset="storlekar/motiv'+i+'_384.webp 384w, motiv'+i+'.webp '+(i===1?582:581)+'w" sizes="(max-width:620px) 77vw, 29vw" alt=""></span>'+'<span class="lookRow"><span class="lookTitle">'+text+'</span><svg class="ico ico-arrow-ne" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span>'
  b.onclick=()=>{design(starter([19,17,101][i],[1,0,2][i],$('quick').value.trim()||'Alma Lind'));pickedView=true;object([0,2,1][i])}
  $('looks').append(b)
 })

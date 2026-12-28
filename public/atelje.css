@@ -123,7 +123,7 @@ dialog article .label{max-width:285px;margin:auto}
 #modal article button{font-size:13px}
 #modal #content>.cta{width:100%;margin-top:20px}
 #modal .saved{padding-left:0;background:transparent}
-#modal .saved:before{content:'✓  '}
+#modal .saved:before{content:'';display:inline-block;width:16px;height:16px;margin-right:6px;vertical-align:-3px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat}
 #modal article .spread{border-top:1px solid var(--line);padding-top:12px}
 #modal .close{background:var(--paper);border-radius:50%}
 #studio .stage .photo[data-view="1"]{background-position:center}
