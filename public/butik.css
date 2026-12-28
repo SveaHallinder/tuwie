@@ -85,7 +85,8 @@
  .campaign img{position:absolute;inset:0;height:100%;object-position:center top}
  .intro{
   display:flex;flex-direction:column;align-items:center;text-align:center;
-  min-height:clamp(480px,min(164vw,100svh - 192px),720px);
+  /* Lämna utrymme för ansiktena ovanför knappen även i liggande läge. */
+  min-height:clamp(max(540px,76vw),min(168vw,100svh - 192px),720px);
   width:100%;padding:16px var(--gutter) 32px
  }
  .intro h1{font:var(--display)}
@@ -121,8 +122,11 @@
  #home .cta{width:100%;padding-inline:16px}
  .intro .cta{max-width:320px}
 }
-@media(max-width:374px),(max-width:820px) and (max-height:799px){
+@media(max-width:379px),(max-width:820px) and (max-height:831px){
  .intro h1{font:var(--heading)}
+}
+@media(max-width:820px) and (max-height:759px){
+ .intro{padding-top:8px}
 }
 #filters{scroll-snap-type:x proximity}
 #filters button{scroll-snap-align:start;transition:opacity 180ms var(--ease)}
