@@ -6,12 +6,12 @@ document.body.append(panel)
 let express=false,removed,receipt,fields={},card='ok'
 const total=()=>Tuwie.cost(packCount())
 const count=()=>135*packCount()
-const rowPrice=(s,i)=>addedPrice(packs(s),cart.slice(0,i).reduce((n,v)=>n+packs(v),0))+' kr'
+const rowPrice=(s,i)=>addedPrice(packs(s),cart.slice(0,i).reduce((n,v)=>n+packs(v),0))+'\u00A0kr'
 const fee=()=>0
 const row=(a,b)=>'<div class="pair"><span>'+a+'</span><span>'+b+'</span></div>'
 const btn=(a,t,c='quiet')=>'<button type="button" class="'+c+'" data-act="'+a+'">'+t+'</button>'
 const close=btn('close','<svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="srBuy">Stäng</span>','xBuy')
-const money=()=>row(packCount()+' paket · '+count()+' st',total()+' kr')+row('Brev inom Sverige','Fri frakt')+'<div class="sumBuy">'+row('Totalt inkl. moms',total()+fee()+' kr')+'</div>'
+const money=()=>row(packCount()+' paket · '+count()+' st',total()+'\u00A0kr')+row('Brev inom Sverige','Fri frakt')+'<div class="sumBuy">'+row('Totalt inkl. moms',total()+fee()+'\u00A0kr')+'</div>'
 const product=(s,i,change)=>'<div class="itemBuy"><div class="sampleBuy">'+label(s)+'</div><div>'+row('<b>'+options.sizes[s.sizes]+' · '+packs(s)*135+' st</b>','<b>'+rowPrice(s,i)+'</b>')+'<small>'+measures[s.sizes]+' · '+(s.photo?'Egen bild':s.icons===6?'Utan motiv':options.icons[s.icons])+'</small>'+(change?'<div class="controlsBuy">'+btn('edit'+i,'Ändra')+btn('del'+i,'Ta bort')+'</div>':'')+'</div></div>'
 // Only the editable basket uses the name as its heading.
 function basketItem(s,i){
@@ -21,7 +21,7 @@ function basketItem(s,i){
  const motif=s.photo?'Egen bild':s.icons===6?'Utan motiv':options.icons[s.icons]
  return '<div class="itemBuy"><div class="sampleBuy">'+label(s)+'</div><div>'+
   row(title.outerHTML,'<b>'+rowPrice(s,i)+'</b>')+
-  '<small>'+packs(s)+' paket · '+135*packs(s)+' namnlappar · '+measures[s.sizes]+' · '+motif+'</small>'+
+  '<small class="basketSpec"><span>'+packs(s)+' paket · '+135*packs(s)+' namnlappar · '+measures[s.sizes]+'</span><span>'+motif+'</span></small>'+
   '<div class="controlsBuy">'+btn('edit'+i,'Ändra')+btn('del'+i,'Ta bort')+'</div></div></div>'
 }
 const list=change=>cart.map((s,i)=>change?basketItem(s,i):product(s,i,false)).join('')
@@ -35,7 +35,7 @@ function render(page,body){
  panel.scrollTop=0
 }
 function basket(msg=''){
- render('drawerBuy','<div class="topBuy">'+close+'<h2 id="purchaseTitle">Din <em>varukorg</em></h2></div><div class="scrollBuy">'+(msg?'<div class="feedbackBuy" role="status"><svg class="ico ico-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>'+msg+'</span>'+(removed?btn('undo','Ångra'):'')+'</div>':'')+(cart.length?list(true)+'<p>Två paket för 349 kr gäller även med olika namn.</p>'+btn('new','<svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Skapa en till','moreBuy'):'<div class="emptyBuy">'+icon(17)+'<h2>Här var det tomt</h2><p>Välj ett motiv och skriv ett namn för att skapa din första lapp.</p>'+btn('new','Skapa namnlappar <svg class="ico ico-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>','cta')+'</div>')+'</div>'+(cart.length?'<div class="baseBuy">'+row('<b>Delsumma · '+count()+' lappar</b>','<b>'+total()+' kr</b>')+'<small>Moms och brevfrakt i Sverige ingår.</small>'+btn('pay',selling?'Till kassan <svg class="ico ico-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>':'Till testkassan <svg class="ico ico-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>','cta')+btn('close','Fortsätt designa')+'</div>':''))
+ render('drawerBuy','<div class="topBuy">'+close+'<h2 id="purchaseTitle">Din <em>varukorg</em></h2></div><div class="scrollBuy">'+(msg?'<div class="feedbackBuy" role="status"><svg class="ico ico-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>'+msg+'</span>'+(removed?btn('undo','Ångra'):'')+'</div>':'')+(cart.length?list(true)+'<p>Två paket för 349&nbsp;kr gäller även med olika namn.</p>'+btn('new','<svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Skapa en till','moreBuy'):'<div class="emptyBuy">'+icon(17)+'<h2>Här var det tomt</h2><p>Välj ett motiv och skriv ett namn.</p>'+btn('new','Skapa namnlappar <svg class="ico ico-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>','cta')+'</div>')+'</div>'+(cart.length?'<div class="baseBuy">'+row('<b>Delsumma · '+count()+' lappar</b>','<b>'+total()+'&nbsp;kr</b>')+'<small>Moms och brevfrakt i Sverige ingår.</small>'+btn('pay',selling?'Till kassan <svg class="ico ico-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>':'Till testkassan <svg class="ico ico-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>','cta')+btn('close','Fortsätt designa')+'</div>':''))
 }
 window.openBasket=msg=>{removed=null;basket(msg)}
 const inputs=[['mail','Mejladress','alma@example.com'],['person','Förnamn och efternamn','Alma Lind'],['street','Gatuadress','Exempelvägen 12'],['zip','Postnummer','123 45'],['city','Ort','Stockholm']]
@@ -92,7 +92,7 @@ function checkout(){
 }
 function update(){
  $('moneyBuy').innerHTML=money()
- $('finishBuy').textContent='Slutför testköp · '+(total()+fee())+' kr'
+ $('finishBuy').textContent='Slutför testköp · '+(total()+fee())+'\u00A0kr'
  $('declineBuy').textContent=''
 }
 panel.onchange=e=>{

@@ -1,3 +1,4 @@
+function softHyphen(s){return s.replace(/Regnbågsenhörning/g,'Regnbågs\u00ADenhörning').replace(/Blomsterälva/g,'Blomster\u00ADälva').replace(/Tyrannosaurus/g,'Tyranno\u00ADsaurus').replace(/tyrannosaurus/g,'tyranno\u00ADsaurus').replace(/Leopardunge/g,'Leopard\u00ADunge').replace(/Rosettnalle/g,'Rosett\u00ADnalle').replace(/Goldenvalp/g,'Golden\u00ADvalp').replace(/Fjärilsflicka/g,'Fjärils\u00ADflicka').replace(/Brandbil/g,'Brand\u00ADbil').replace(/Grävmaskin/g,'Gräv\u00ADmaskin')}
 const starter=(icons,colors=0,name='Alma Lind')=>({name,icons,colors,fonts:0,sizes:0,qty:0,pattern:0})
 $('fox').innerHTML=label(starter(17))
 $('fox').onclick=()=>design(starter(17))
@@ -20,8 +21,7 @@ function paint(){
  $('tiles').replaceChildren()
  items.slice(offset,offset+n).forEach((i,j)=>{
  let part=document.createElement('div')
- part.innerHTML='<button class="choose"><span>'+tileIcon(i)+'</span>'+options.icons[i]+'</button><button class="heart" aria-label="Favorit '+options.icons[i]+'" aria-pressed="'+favorites.includes(i)+'">'+$('love').innerHTML+'</button>'
- part.firstChild.classList.toggle('wrapWord',!options.icons[i].includes(' '))
+ part.innerHTML='<button class="choose"><span>'+tileIcon(i)+'</span><b class="motifName">'+softHyphen(options.icons[i])+'</b></button><button class="heart" aria-label="Favorit '+options.icons[i]+'" aria-pressed="'+favorites.includes(i)+'">'+$('love').innerHTML+'</button>'
  part.firstChild.onclick=()=>design(starter(i,[0,1,2,4,8,0][j],$('quick').value.trim()||'Alma Lind'))
  part.lastChild.onclick=()=>{favorites=favorites.includes(i)?favorites.filter(x=>x!==i):[...favorites,i];try{localStorage.lillaFav=JSON.stringify(favorites)}catch{}paint();gallery()}
  $('tiles').append(part)})
@@ -35,14 +35,14 @@ $('later').onclick=()=>{offset+=midM.matches&&!countM.matches?4:6;paint()}
 for(let m of [countM,midM])m.onchange=()=>{offset=0;paint()}
 window.addEventListener('hashchange',()=>{if(!$('home').hidden)paint()})
 ;const lookSpecs=[
- {text:'Ryggsäcken',ic:19,col:1,scene:0,sub:'Slät namnlapp på ytterficka eller rem'},
- {text:'Regnjackan',ic:17,col:0,scene:2,sub:'Fästs på den insydda tvättrådsetiketten'},
- {text:'Vattenflaskan',ic:101,col:2,scene:1,sub:'Tål disk och daglig användning'}
+ {text:'Ryggsäcken',ic:19,col:1,scene:0},
+ {text:'Regnjackan',ic:17,col:0,scene:2},
+ {text:'Vattenflaskan',ic:101,col:2,scene:1}
 ]
-lookSpecs.forEach(({text,ic,col,scene,sub},i)=>{
+lookSpecs.forEach(({text,ic,col,scene},i)=>{
  let b=document.createElement('button')
  b.className='lookCard'
- b.innerHTML='<span class="lookStage lookStage-'+i+'" aria-hidden="true"><span class="lookSurface"></span><span class="lookLabel">'+label(starter(ic,col,'Alma Lind'))+'</span></span><span class="lookRow"><span class="lookTitle">'+text+'</span><svg class="ico ico-arrow-ne" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span><span class="lookSub">'+sub+'</span>'
+ b.innerHTML='<span class="lookStage lookStage-'+i+'" aria-hidden="true"><span class="lookSurface"></span><span class="lookLabel">'+label(starter(ic,col,'Alma Lind'))+'</span></span><span class="lookRow"><span class="lookTitle">'+text+'</span><svg class="ico ico-arrow-ne" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span>'
  b.onclick=()=>{design(starter(ic,col,$('quick').value.trim()||'Alma Lind'));pickedView=true;object(scene)}
  $('looks').append(b)
 })
