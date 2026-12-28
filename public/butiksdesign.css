@@ -83,17 +83,14 @@ header nav:last-child{gap:var(--space)}
 .stage .photo picture,.stage .photo picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .stage .photo[data-view="0"] img{object-position:center 45%}
 #studio .stage .photo #preview{position:relative}
-#studio .stage .photo[data-view="0"] #preview{width:min(31cqw,50cqh);transform:translateY(-13%) rotate(-5deg)}
-/* A stitched fabric tag behind the live label, never part of the print. */
-.photo[data-view="0"] #preview:before,.photo[data-view="0"] #preview:after{content:"";position:absolute;pointer-events:none}
-.photo[data-view="0"] #preview:before{inset:-28% -7% -17%;border-radius:1% 1% 2% 2%;
- background:repeating-linear-gradient(90deg,#6e532609 0 1px,transparent 1px 2px),linear-gradient(176deg,#cfc3ae,#fff7e9 16%,#eee5d9 82%,#fff9ef);
- box-shadow:inset 0 1px 2px #513f2b66,0 3px 4px #241e1770,1px 7px 9px #241e1733}
-.photo[data-view="0"] #preview:after{inset:-20% -6% auto;border-top:1.5px dashed #aa9981;filter:drop-shadow(0 1px white)}
+#studio .stage .photo[data-view="0"] #preview{width:min(24cqw,42cqh);transform:translateY(-13%)}
+#studio .surfaceNote{display:none;margin:0;padding:10px 12px;text-align:center;font-size:14px;line-height:1.35;color:var(--ink);text-wrap:balance}
+#studio .photo[data-view="0"] ~ .surfaceNote{display:block}
 @media(max-width:820px){
+ #studio:has(.photo[data-view="0"]) .work :is(input,button){scroll-margin-top:330px}
  #studio .stage .photo{height:200px;overflow:clip}
  #studio .stage .photo[data-view="0"] img{object-position:center 20%}
- #studio .stage .photo[data-view="0"] #preview{width:min(45cqw,94cqh);transform:translateY(32%) rotate(-5deg)}
+ #studio .stage .photo[data-view="0"] #preview{width:min(45cqw,94cqh);transform:translateY(32%)}
  #studio .stage .photo[data-view="2"] img{object-position:center 11%}
  #studio .stage .photo[data-view="2"] #preview{width:min(49cqw,98cqh);transform:translate(6%,17%) rotate(4deg)}
  #studio #objects button{padding-inline:8px}
