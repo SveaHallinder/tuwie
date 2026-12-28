@@ -198,7 +198,7 @@ body:not(:has(script[data-netlify-site-id])) #studio #dock{padding-bottom:calc(1
 #studio #direct{padding:12px 16px;border-radius:12px;background:#f1ede5;font-size:16px}
 #studio #direct small{display:block;color:#62584f;font-size:13px;margin-top:4px}
 #direct>strong,.packLine strong:last-child{white-space:nowrap}
-#studio #direct strong,.packLine strong{font-weight:550}
+#studio #direct strong,.packLine strong{font-weight:500}
 .packDetails{padding:clamp(16px,2vw,30px);margin-top:20px;background:#f2eee6;border-radius:12px}
 .packLine{font-size:clamp(16px,1.4vw,21px)}
 .packDetails p{margin:8px 0 0;font-size:15px;color:#62584f;line-height:1.55}
