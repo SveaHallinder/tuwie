@@ -34,24 +34,55 @@ $('earlier').onclick=()=>{offset-=midM.matches&&!countM.matches?4:6;paint()}
 $('later').onclick=()=>{offset+=midM.matches&&!countM.matches?4:6;paint()}
 for(let m of [countM,midM])m.onchange=()=>{offset=0;paint()}
 window.addEventListener('hashchange',()=>{if(!$('home').hidden)paint()})
-;const lookSpecs=[
- {text:'Ryggsäcken',ic:19,col:1,scene:0},
- {text:'Regnjackan',ic:17,col:0,scene:2},
- {text:'Vattenflaskan',ic:101,col:2,scene:1}
+
+// Use the same artwork and colours on the sample and in the editor.
+const lookSpecs=[
+ {text:'Ryggsäcken',name:'Alma',ic:462,col:0,scene:0,src:'storlekar/1_720.webp',set:'storlekar/1_480.webp 480w, storlekar/1_720.webp 720w'},
+ {text:'Regnjackan',name:'Leo',ic:473,col:2,scene:2,src:'storlekar/3_720.webp',set:'storlekar/3_720.webp 720w, 3.webp 1254w'},
+ {text:'Vattenflaskan',name:'Liam',ic:467,col:12,scene:1,src:'motiv2.webp?v=2',set:'storlekar/motiv2_384.webp?v=2 384w, motiv2.webp?v=2 800w'}
 ]
-lookSpecs.forEach(({text,ic,col,scene},i)=>{
- let b=document.createElement('button')
- b.className='lookCard'
- const image='motiv'+i,version=i===2?'?v=2':''
- const width=[581,582,800][i]
- b.innerHTML=`<span class="lookStage"><img loading="lazy" decoding="async" src="${image}.webp${version}" srcset="storlekar/${image}_384.webp${version} 384w, ${image}.webp${version} ${width}w" sizes="(max-width:620px) 77vw, 29vw" alt=""></span>`+'<span class="lookRow"><span class="lookTitle">'+text+'</span><svg class="ico ico-arrow-ne" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span>'
- b.onclick=()=>{design(starter(ic,col,$('quick').value.trim()||'Alma Lind'));pickedView=true;object(scene)}
- $('looks').append(b)
-})
-if($('guideLabel'))$('guideLabel').innerHTML=label(starter(17,0,'Alma Lind'))
-function compareNames(){
- $('trio').replaceChildren()
- ;[33,17,101].forEach((ic,j)=>{let b=document.createElement('button'),v=starter(ic,[1,0,2][j],$('quick').value.trim()||'Lou Berg');v.pattern=[6,0,8][j];b.innerHTML=label(v);b.setAttribute('aria-label','Anpassa '+options.icons[ic]);b.onclick=()=>design(v);$('trio').append(b)})
+
+// A sample keeps its own fallback name until a visitor types one.
+const previews=new Map()
+const deferred='IntersectionObserver' in window?new IntersectionObserver(entries=>{
+ for(const entry of entries)if(entry.isIntersecting){
+  deferred.unobserve(entry.target)
+  previews.get(entry.target)()
+ }
+},{rootMargin:'350px'}):null
+function sample(target,control,{ic,col,name,scene=3}){
+ const selection=()=>starter(ic,col,$('quick').value.trim()||name)
+ const render=()=>{target.innerHTML=label(selection())}
+ previews.set(target,render)
+ if(deferred)deferred.observe(target)
+ else render()
+ control.addEventListener('click',e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return
+  e.preventDefault()
+  design(selection())
+  pickedView=true
+  object(scene)
+ })
 }
-$('quick').oninput=compareNames
-paint();compareNames();route()
+lookSpecs.forEach(spec=>{
+ const {text,scene,src,set}=spec
+ const b=document.createElement('button')
+ b.className='lookCard'
+ b.dataset.view=scene
+ b.innerHTML='<span class="lookStage" aria-hidden="true"><span class="lookPhoto"><img loading="lazy" decoding="async" src="'+src+'" srcset="'+set+'" sizes="(max-width:599px) 92vw, (max-width:1440px) 31vw, 416px" alt=""><span class="lookLabel"></span></span></span><span class="lookRow"><span class="lookTitle">'+text+'</span><svg class="ico ico-arrow-ne" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span>'
+ $('looks').append(b)
+ sample(b.querySelector('.lookLabel'),b,spec)
+})
+
+const nameExamples=[[398,1],[412,3],[457,4]]
+for(const [ic,col] of nameExamples){
+ const button=document.createElement('button')
+ button.setAttribute('aria-label','Anpassa '+options.icons[ic])
+ $('trio').append(button)
+ sample(button,button,{ic,col,name:'Lou Berg'})
+}
+sample($('guideLabel'),document.querySelector('#guide .cta'),{ic:450,col:0,name:'Wilma'})
+$('quick').oninput=()=>{
+ for(const [target,render] of previews)if(target.firstChild)render()
+}
+paint();route()
