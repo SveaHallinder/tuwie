@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 const png=PNG.sync.write({width:709,height:307,data:Buffer.alloc(709*307*4,255)},{colorType:2})
 
 const data={total:199,approval:{proof:true,terms:true,version:'1'},uid:'a'.repeat(32),items:[{image:'data:image/png;base64,'+png.toString('base64'),size:3,qty:3}]}
-const env={SHOP_ORIGIN:'https://demo.invalid',SHOP_OPEN:'yes',SHOP_APPROVED:'yes',SHOP_VAT:'included',SHOP_REG:'demo',SHOP_STRIPE:'sk_live_fake',SHOP_WEBHOOK:'whsec_fake',PREPRI_LIVE:'yes',PREPRI_APPROVED:'yes',PREPRI_HOST_SHA256:'a'.repeat(64)}
+const env={SHOP_ORIGIN:'https://demo.invalid',SHOP_OPEN:'yes',SHOP_APPROVED:'yes',SHOP_VAT:'included',SHOP_REG:'0000000000',SHOP_VAT_STATUS:'pending',SHOP_STRIPE:'sk_live_fake',SHOP_WEBHOOK:'whsec_fake',PREPRI_LIVE:'yes',PREPRI_APPROVED:'yes',PREPRI_HOST_SHA256:'a'.repeat(64)}
 env.PREPRI_PASSWORD='fake'
 for(const k of ['FROM','EMAIL','PHONE','ADDRESS','SELLER','RETENTION','TRANSFERS','RESEND'])env['SHOP_'+k]='demo'
 env.SHOP_SELLER='Svea Hallinder'
@@ -17,8 +17,12 @@ const request=(q='',body)=>new Request(env.SHOP_ORIGIN+'/'+q,{headers:{origin:en
 assert.equal((await route(request('',JSON.stringify(data)),{})).status,403)
 assert.equal((await route(request('?admin'),env)).status,401)
 assert.equal((await route(request('?hook','{}'),env)).status,400)
-const stripe=()=>({checkout:{sessions:{create:async opts=>{assert.equal(opts.line_items[0].price_data.unit_amount,19900);return {id:'123',livemode:true,url:'https://checkout.stripe.com/demo'}}}}})
+env.SHOP_STRIPE_VAT_RATE='txr_example'
+const taxRates={retrieve:async id=>({id,active:true,livemode:true,inclusive:true,percentage:25,country:'SE'})}
+const stripe=()=>({taxRates,checkout:{sessions:{create:async opts=>{assert.equal(opts.line_items[0].price_data.unit_amount,19900);return {id:'123',amount_total:19900,total_details:{amount_tax:3980},livemode:true,url:'https://checkout.stripe.com/demo'}}}}})
 assert.equal((await route(request('',JSON.stringify({...data,total:0})),env,()=>db,stripe)).status,409)
+const wrong=()=>({taxRates:{retrieve:async id=>({...await taxRates.retrieve(id),inclusive:false})}})
+assert.equal((await route(request('',JSON.stringify(data)),env,()=>db,wrong)).status,503)
 const {id}=await (await route(request('',JSON.stringify(data)),env,()=>db,stripe)).json()
 const s={metadata:{tuwie:id},id:'123',livemode:true,currency:'sek',amount_total:19900,payment_status:'paid',collected_information:{shipping_details:{name:'A&B',address:{line1:'Test',postal_code:'123 45',city:'Test',country:'SE'}}},customer_details:{email:'test@example.com'}}
 const retry=state=>route(request('',JSON.stringify(data)),env,()=>db,()=>({checkout:{sessions:{retrieve:async key=>{
@@ -114,14 +118,15 @@ for(const approval of [undefined,{proof:false,terms:true,version:'1'},{proof:tru
 for(const [n,amount] of [[2,34900],[3,54800],[4,69800]]){
  const cart={...data,uid:String(n).repeat(32),items:Array(n).fill(data.items[0]),total:amount/100}
  let called=false
- const payment=()=>({checkout:{sessions:{create:async opts=>{
+ const payment=()=>({taxRates,checkout:{sessions:{create:async opts=>{
   called=true
+  assert.deepEqual(opts.line_items[0].tax_rates,[env.SHOP_STRIPE_VAT_RATE])
   assert.equal(opts.line_items[0].price_data.unit_amount,amount)
   assert.equal(opts.line_items[0].quantity,1)
   assert.equal(opts.metadata.proof,'yes')
   assert.equal(opts.metadata.custom_terms,'yes')
   assert(Number.isFinite(Date.parse(opts.metadata.accepted_at)))
-  return {id:'mock'+n,url:'https://checkout.stripe.com/demo',livemode:true}
+  return {id:'mock'+n,amount_total:amount,total_details:{amount_tax:amount/5},url:'https://checkout.stripe.com/demo',livemode:true}
  }}}})
  const res=await route(request('',JSON.stringify(cart)),env,()=>db,payment)
  assert.equal(res.status,200);assert(called)
@@ -150,3 +155,19 @@ assert.equal(previous.prices[0],199)
 assert.equal(TuwiePricing.total(10),1745)
 assert.equal((await route(request('',JSON.stringify({...data,items:Array(11).fill(data.items[0])})),env,()=>db,stripe)).status,400)
 console.log('PASS historical prices and order limits')
+
+const {policies,sellerReady}=await import('../lib/policies.mjs')
+const registered={...env,SHOP_VAT_STATUS:'registered',SHOP_VAT_ID:'SE000000000001'}
+assert(sellerReady(env))
+assert(!sellerReady({...env,SHOP_REG:''}))
+assert(!sellerReady({...registered,SHOP_VAT_ID:'SE111111111101'}))
+assert(!sellerReady({...registered,SHOP_VAT_ID:''}))
+assert(sellerReady(registered))
+assert.match(policies(registered,true).seller,/Momsnummer SE000000000001/)
+assert.doesNotMatch(JSON.stringify(policies(registered,false)),/0000000000|Momsnummer|Organisationsnummer/)
+assert.doesNotMatch(JSON.stringify(policies(env,true)),/Momsnummer|undefined/)
+assert.match(JSON.stringify(policies(env,false).privacy),/återkalla/)
+assert.deepEqual([1,2,3,4].map(n=>Tuwie.vatOre(Tuwie.cost(n))),[3980,6980,10960,13960])
+assert.match(Tuwie.breakdown(199),/39,80 kr.*159,20 kr/)
+assert.match(Tuwie.breakdown(349),/69,80 kr.*279,20 kr/)
+console.log('PASS company, VAT and privacy')
