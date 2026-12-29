@@ -44,22 +44,60 @@ function sheetPreview(design,id){
  </svg>`
 }
 const lookSpecs=[
- {text:'Ryggsäcken',image:'backpack',file:398,col:3,scene:0,name:'Noah'},
- {text:'Kläderna',image:'troja-alma',file:448,col:0,scene:2,name:'Alma'},
- {text:'Gummistövlarna',image:'stovlar-ebbe',file:418,col:8,scene:3,name:'Ebbe'},
+ {text:'Träleksaken',image:'traleksak-astrid',file:452,col:2,name:'Astrid'},
+ {text:'Skorna',image:'skor-elsa',file:384,col:1,name:'Elsa'},
  {text:'Vattenflaskan',image:'flaska-saga',file:432,col:4,scene:1,name:'Saga'},
- {text:'Pennorna',image:'pennor',width:1920,height:1080,file:418,col:8,scene:3,name:'Ebbe'},
- {text:'Matlådan',image:'matlada-noah',width:2048,height:1024,file:398,col:3,scene:3,name:'Noah'}
+ {text:'Trollstaven',image:'trollstav-alma',file:448,col:0,name:'Alma'},
+ {text:'Sandhinken',image:'hink-noah',file:398,col:3,name:'Noah'},
+ {text:'Kläderna',image:'troja-alma',file:448,col:0,scene:2,name:'Alma'},
+ {text:'Anteckningsboken',image:'bok-saga',file:432,col:4,name:'Saga'},
+ {text:'Gummistövlarna',image:'stovlar-ebbe',file:418,col:8,name:'Ebbe'},
+ {text:'Strandhinken',image:'hink-wilma',file:436,col:0,name:'Wilma'},
+ {text:'Ryggsäcken',image:'backpack',file:398,col:3,scene:0,name:'Noah'},
+ {text:'Pennorna',image:'pennor',width:1920,height:1080,file:418,col:8,name:'Ebbe'},
+ {text:'Lastbilen',image:'lastbil-noah',file:398,col:3,name:'Noah'},
+ {text:'Matlådan',image:'matlada-noah',width:2048,height:1024,file:398,col:3,name:'Noah'},
+ {text:'Kängorna',image:'kanga-wilma',file:436,col:0,name:'Wilma'}
 ]
-lookSpecs.forEach(({text,image,width=1080,height=1350,file,col,scene,name})=>{
- let b=document.createElement('button')
- b.className=width>height?'lookCard landscape':'lookCard'
- const sample=starter(motifId(file),col,name)
+function openLook({file,col,name,scene=3}){
+ design(starter(motifId(file),col,$('quick').value.trim()||name))
+ pickedView=true
+ object(scene)
+}
+document.querySelector('#guide .laundry').onclick=()=>openLook({file:384,col:1,name:'Elsa',scene:2})
+const looks=$('looks')
+for(const look of lookSpecs){
+ const {text,image,width=1080,height=1350,file,name}=look
+ const b=document.createElement('button')
+ b.type='button'
+ b.className='lookCard'
  b.innerHTML=`<span class="lookStage"><span class="lookPhoto ${image}"><img loading="lazy" decoding="async" width="${width}" height="${height}" src="original/${image}.webp" alt=""></span></span><span class="lookTitle">${text}</span>`
- b.setAttribute('aria-label',text+' · Anpassa namnlappen med motivet '+options.icons[sample.icons])
- b.onclick=()=>{design({...sample,name:$('quick').value.trim()||name});pickedView=true;object(scene)}
- $('looks').append(b)
-})
+ b.setAttribute('aria-label',text+' · Anpassa namnlappen för '+name+' med motivet '+options.icons[motifId(file)])
+ b.onclick=()=>openLook(look)
+ looks.append(b)
+}
+const lookNav=$('lookNav')
+const [prevLook,nextLook]=lookNav.querySelectorAll('button')
+function updateLooks(){
+ const width=looks.clientWidth
+ if(!width)return
+ const end=looks.scrollWidth-width
+ lookNav.hidden=end<=1
+ prevLook.disabled=looks.scrollLeft<1
+ nextLook.disabled=looks.scrollLeft>=end-1
+ lookNav.style.setProperty('--visible',width/looks.scrollWidth)
+ lookNav.style.setProperty('--offset',Math.max(0,Math.min(end,looks.scrollLeft))/looks.scrollWidth*100+'%')
+}
+function moveLooks(direction){
+ const step=looks.children[1].offsetLeft-looks.children[0].offsetLeft
+ const pageSize=Math.max(1,Math.round(looks.clientWidth/step))
+ looks.scrollBy({left:direction*pageSize*step})
+}
+prevLook.onclick=()=>moveLooks(-1)
+nextLook.onclick=()=>moveLooks(1)
+looks.addEventListener('scroll',updateLooks,{passive:true})
+new ResizeObserver(updateLooks).observe(looks)
+updateLooks()
 function renderExamples(){
  const sample=starter(defaultMotif,0,'Agnes')
  const slot='<rect x="3" y="3" width="58" height="58" fill="none" stroke="#62584f" stroke-dasharray="3 3"/><path d="M22 32h20M32 22v20" stroke="#62584f" stroke-width="1.5"/>'
