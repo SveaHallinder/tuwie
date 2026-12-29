@@ -1,0 +1,146 @@
+/* Mobil (högst 820 px): en gemensam vänsterkant, text och knapp samlade på hero-fotot.
+   Desktop från 821 px påverkas inte. */
+
+@media (max-width: 820px) {
+  :root { --gutter: 20px; }
+
+  /* Sidhuvud: ikonernas streck hamnar på samma kant som innehållet (20 px). */
+  header { padding-left: 8px; padding-right: 12px; }
+  #mobile { margin-left: 0; width: 44px; }
+  header nav:last-child { margin-right: -4px; }
+  header nav:last-child button { width: 44px; }
+
+  /* Hero: rubrik, ingress och knapp samlade på samma foto. Bildfilen byts inte. */
+  .coast { display: grid; grid-template-columns: minmax(0, 1fr); position: relative; overflow: hidden; }
+  .campaign {
+    grid-area: 1 / 1;
+    position: relative;
+    align-self: stretch;
+    margin: 0;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .campaign img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 30%;
+  }
+  .intro {
+    grid-area: 1 / 1;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: stretch;
+    min-height: clamp(540px, calc(100svh - 156px), 680px);
+    width: 100%;
+    padding: 32px var(--gutter) 24px;
+    text-align: left;
+    color: var(--paper);
+    background: linear-gradient(to top, rgba(36, 29, 24, 0.78) 0%, rgba(36, 29, 24, 0.74) 18%, rgba(36, 29, 24, 0.62) 32%, rgba(36, 29, 24, 0.4) 42%, rgba(36, 29, 24, 0.18) 50%, rgba(36, 29, 24, 0.06) 56%, rgba(36, 29, 24, 0) 62%, rgba(36, 29, 24, 0) 100%);
+  }
+  .intro h1 {
+    font: 400 clamp(40px, 11.3vw, 46px) / 1.04 Newsreader, Georgia, serif;
+    letter-spacing: -0.02em;
+    text-align: left;
+    color: var(--paper);
+  }
+  .intro p {
+    margin: 8px 0 0;
+    font: var(--body);
+    color: var(--paper);
+    text-align: left;
+  }
+  .intro .cta {
+    display: flex;
+    width: 100%;
+    max-width: none;
+    height: 52px;
+    margin-top: 24px;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .intro .cta:hover { background: var(--surface); color: var(--ink); }
+  .intro .cta:focus-visible { outline-color: var(--paper); outline-offset: 3px; }
+
+  /* Låt hela köpknappen synas även vid första besöket. */
+  #consentBox { padding-block: 8px max(8px, env(safe-area-inset-bottom)); }
+  #consentBox .actions { margin-top: 0; }
+
+  /* Fördelar: två kolumner, varje rad på en rad. */
+  .careBar {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 16px;
+    padding: 20px var(--gutter) 24px;
+    background: var(--paper);
+  }
+  .careBar li { justify-content: flex-start; align-items: center; gap: 8px; }
+  .careBar li > span > span { display: inline; }
+  .careBar svg { width: 18px; height: 18px; }
+
+  /* Designern: förhandsvisningen krymper så att namn, flikar och en motivrad syns ovanför köpraden. */
+  #studio {
+    --largeStage: 232px;
+    --smallStage: 196px; /* Måste vara ett rent px-värde: atelje.js läser det med parseInt. */
+    padding-bottom: calc(176px + env(safe-area-inset-bottom));
+  }
+  .stage .photo { height: calc(var(--largeStage) - 76px); }
+  .surfaceNote { min-height: 0; padding: 2px 0 6px; }
+  #objects { min-height: 40px; }
+  .stageActions { top: 4px; }
+  .names { margin-top: 12px; }
+  #nameHint:empty { display: none; }
+  #tabs { margin-top: 16px; margin-bottom: 4px; }
+  /* Håll understrykningen inom raden när skärmen vrids och flikarna mäts om. */
+  #tabs, #objects { overflow-x: clip; overflow-clip-margin: 8px; }
+  /* Ge motivnamnen plats ovanför den fasta köpraden på korta skärmar. */
+  #icons button :first-child { max-height: max(76px, calc(100svh - var(--largeStage) - 460px)); }
+  #dock { padding: 10px var(--gutter) max(8px, env(safe-area-inset-bottom)); }
+  .bundle { padding-block: 8px; min-height: 44px; }
+  .packInfo { margin: 4px 0 8px; }
+  #add { height: 48px; }
+  .pre { margin-top: 4px; }
+
+  /* Meny: stängkrysset hamnar på samma vänsterkant som länkarna (20 px). */
+  #menu .close { margin-left: -12px; width: 44px; justify-content: center; }
+
+  /* Kassa: postnummer och ort lika breda så felmeddelandet inte bryts ord för ord.
+     Platshållare läses som exempel, inte som ifyllt. */
+  .fieldsBuy { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  #purchase input::placeholder { color: var(--muted); opacity: 0.6; }
+}
+
+@media (max-width: 820px) and (max-height: 760px) {
+  #studio { --largeStage: 176px; --smallStage: 152px; }
+  .stage .photo { height: calc(var(--largeStage) - 64px); }
+  .names { margin-top: 8px; }
+  .names input:not([type]) { height: 48px; }
+  #tabs { margin-top: 12px; }
+  #dock { padding-top: 8px; }
+}
+
+@media (max-width: 375px) {
+  #studio .bundle { display: flex; grid-template-columns: none; padding: 8px; gap: 6px; align-items: center; }
+  #studio .bundle input { grid-row: auto; }
+  #studio .bundle b { margin-left: auto; }
+  #studio .bundle span, #studio .bundle b { white-space: nowrap; }
+}
+
+/* Smal mobil (under 360 px): paketvalen staplas så att "349 kr" inte klipps. */
+@media (max-width: 359px) {
+  .careBar { grid-template-columns: 1fr; }
+  #studio { padding-bottom: calc(230px + env(safe-area-inset-bottom)); }
+  #studio #pack { flex-direction: column; gap: 6px; }
+  #studio .bundle { width: 100%; }
+  #studio .bundle b { margin-left: auto; }
+}
+
+/* Surfplatta: låt inte köpknappen i heron bli orimligt bred. */
+@media (min-width: 481px) and (max-width: 820px) {
+  #home .intro .cta { width: auto; min-width: 200px; align-self: flex-start; padding: 0 32px; }
+}
