@@ -45,7 +45,46 @@ with sync_playwright() as pw:
     def content(selector):return p.inner_text(selector).replace('\xa0',' ')
     p.goto(base+('/?stripeprov=1' if trial else '/'))
     p.get_by_text('Endast nödvändiga',exact=True).click()
+    if mode=='demo':
+     # Example text must only illustrate designs, even after changing the motif.
+     for selector in ['#tiles .choose','#looks .lookCard','#trio button']:
+      p.locator(selector).first.click()
+      assert p.input_value('#name')==''
+      p.click('#add')
+      assert p.locator('#name:focus[aria-invalid=true]').count() and not p.locator('#purchase[open]').count()
+      p.goto(base+'/')
+     # A customer may actually have the same name as a former sample.
+     p.fill('#quick','Alma Lind')
+     p.locator('#trio button').first.click()
+     assert p.input_value('#name')=='Alma Lind'
+     p.click('#add');p.click('[data-act=pay]')
+     p.wait_for_selector('#finishBuy')
+     # Carts saved by the old designer might still carry the example automatically.
+     p.evaluate('''() => {
+      const saved=JSON.parse(sessionStorage.tuwie135)
+      delete saved[0].nameConfirmed
+      sessionStorage.tuwie135=JSON.stringify(saved)
+     }''')
+     p.goto(base+'/?legacy=1#varukorg')
+     p.click('[data-act=pay]')
+     p.wait_for_selector('#name:focus')
+     assert 'Kontrollera namnet' in content('#nameHint') and not p.locator('#purchase[open]').count()
+     p.click('#add');p.click('[data-act=pay]')
+     p.wait_for_selector('#finishBuy')
+     p.evaluate("sessionStorage.removeItem('tuwie135')")
+     p.goto(base+'/')
+     p.click('#openArt')
+     p.set_input_files('#upload','../test/fixtures/Leo.png')
+     p.click('#asFull');p.click('#add')
+     p.wait_for_selector('.basketName')
+     assert 'Egen bild' in content('.basketName')
+     p.evaluate("sessionStorage.removeItem('tuwie135')")
+     p.goto(base+'/?fresh=1')
     p.click('.intro .cta')
+    assert not p.input_value('#name')
+    p.fill('#name','   ');p.click('#add')
+    assert p.locator('#name:focus[aria-invalid=true]').count() and not sent
+    assert not p.is_visible('#purchase') and not p.evaluate('sessionStorage.tuwie135')
     p.fill('#name','Demo Q')
     assert p.is_checked('[name=packs][value="1"]')
     if n==2 and mode!="split":p.check('[name=packs][value="2"]')

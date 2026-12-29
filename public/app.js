@@ -59,7 +59,7 @@ const motifSearch=new Map(order.map(i=>{
 art[67]='<path fill="#e1a446" d="M5 42L7 32L14 35L19 25L27 32L36 24L39 37Z"/><path fill="#549179" d="M2 41Q14 44 19 36Q26 28 37 34L39 15Q40 3 52 4Q64 5 62 16Q61 22 51 20L50 42Q49 50 44 51V59H35L34 53H26L25 59H16L17 51Q7 49 2 41"/><circle cx="51" cy="11" r="1.8" fill="#16243d"/><circle cx="50" cy="15" r="2" fill="#e27d5f"/><path d="M55 15q2 3 5 0" fill="none" stroke="#16243d" stroke-width="1.3"/><path d="M36 25L54 27L53 32L36 30Z M40 29L32 44L28 39L37 28Z" fill="#d45138"/><circle cx="21" cy="42" r="3" fill="#efb84a"/><circle cx="29" cy="39" r="2" fill="#efb84a"/>'
 art[157]='<path fill="#2f6858" d="M8 33L6 10L18 17L21 5L30 17Q48 11 55 25Q65 43 48 53Q22 65 7 47L2 39Z"/><path fill="#edb24d" d="M18 22L8 4L24 15M38 16L45 3L47 20M15 36Q15 23 37 31L26 42Z"/><path d="M8 41Q21 39 28 52Q13 55 8 41" fill="#94c29f"/><circle cx="42" cy="27" r="2.5"/><circle cx="40" cy="33" r="3" fill="#ef9376"/><path d="M49 32Q53 37 58 31" fill="none" stroke="#16243d" stroke-width="2"/><path d="M58 31Q56 24 61 19Q66 29 58 31" fill="#df6445"/>'
 const font=['Solway,serif','Inter,sans-serif','monospace','Cormorant,serif','Tomatoku,sans-serif','Oblata,serif'],icon=i=>'<svg viewBox="0 0 64 64">'+art[i]+'</svg>'
-let state={name:'Alma Lind',colors:0,icons:defaultMotif,fonts:0,sizes:0,qty:0},cart=[],edit=-1
+let state={name:'',colors:0,icons:defaultMotif,fonts:0,sizes:0,qty:0},cart=[],edit=-1
 try{cart=JSON.parse(sessionStorage.tuwie135||localStorage.tuwie135||localStorage.lillaCart||'[]').map(s=>({...s,packs:s.packs===2?2:1,sizes:0,qty:0}))}catch{}
 const ctx=document.createElement('canvas').getContext('2d')
 let selectedRow=0
@@ -171,7 +171,10 @@ b.onclick=()=>{change({[key]:i})};$(key).append(b)
 function nameError(message){
  $('nameHint').textContent=message
  $('name').setAttribute('aria-invalid',String(!!message))
- if(message)$('name').focus()
+ if(message){
+  $('name').focus({preventScroll:true})
+  $('name').scrollIntoView({block:'center',behavior:'instant'})
+ }
 }
 $('name').oninput=e=>{state.name=e.target.value;nameError('');draw()}
 function design(s,index=-1){selectedRow=0;historyList=[];state={...s};resetUI();edit=index;$('name').value=s.name;nameError('');$('modal').close();location.hash='#design';draw();scrollTo(0,0)}
@@ -182,6 +185,7 @@ $('count').textContent=packCount()||'';try{
 if(cart.length)sessionStorage.tuwie135=JSON.stringify(cart);else sessionStorage.removeItem('tuwie135')
 localStorage.removeItem('tuwie135');localStorage.removeItem('lillaCart');return true}catch{return false}}
 $('add').onclick=()=>{if(!(state.photo&&state.full)&&!state.name.trim()){nameError('Skriv ett namn först.');return}
+state.nameConfirmed=!(state.photo&&state.full)
 state.packs=packs(state);let old=cart.slice();if(edit<0)cart.push({...state});else cart[edit]={...state};if(!save()){cart=old;save();tab(3);$('notice').textContent='Varukorgen är full eller lokal lagring är avstängd. Frigör plats och försök igen.';return}const message=edit<0?'Tillagd i varukorgen':'Din ändring är sparad';edit=-1;draw()
 $('bag').classList.add('added')
 $('bag').onanimationend=()=>$('bag').classList.remove('added')
@@ -300,6 +304,7 @@ $('scale').hidden=!state.pattern||state.pattern>=27;$('tile').value=state.tile||
 }
 function syncUI(){
 photoUI()
+if(state.photo&&state.full)nameError('')
 $('undo').disabled=!historyList.length;gallery();if(active===1)textures()
 $('plus').hidden=!state.second||!!state.full
 $('creative').querySelector('.names').hidden=!!state.full

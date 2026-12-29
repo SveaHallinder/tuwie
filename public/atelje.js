@@ -33,7 +33,6 @@ $('showSheet').onclick=()=>review('<h2>Ditt ark</h2><div id="packSheet" class="s
  '</div><p>45 lappar per ark · '+measures[0]+'</p><p>Vill du ha olika namn? Lägg ett paket i taget i varukorgen. Samma pris gäller.</p>'+
  '<p>Fri frakt i Sverige. Trycks i Skene på 3–5 arbetsdagar. Postgång tillkommer. Brevet går inte att spåra.</p>')
 for(const control of ['panX','panY','zoom'])$(control).addEventListener('input',refreshLabel)
-$('name').addEventListener('focus',()=>{if($('name').value==='Alma Lind')$('name').select()})
 $('studio').addEventListener('keydown',e=>{
  if(e.key!=='Enter'||e.isComposing)return
  if(e.target.id==='name'){e.preventDefault();$('line2').focus()}
