@@ -35,6 +35,6 @@ for(const [slug,title,rows,key] of pages){
 ${styles}
 <body>${header}${menu}
 <main class="policyPage"><h1>${title}</h1><section data-policy="${key}">${body}</section><a href="/">Till butiken</a></main>
-${footer}<script src="/help.js?v=40"></script><script src="/policy.js"></script><script src="/consent.js?v=40"></script></body></html>`)
+${footer}<script src="/help.js?v=40"></script><script src="/policy.js?v=41"></script><script src="/consent.js?v=40"></script></body></html>`)
 }
 writeFileSync('public/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['',...pages.map(p=>p[0])].map(p=>'<url><loc>https://tuwie.se/'+p+'</loc></url>').join('')+'</urlset>')

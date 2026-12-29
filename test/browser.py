@@ -17,7 +17,7 @@ with sync_playwright() as pw:
   for mode,n in [('demo',2),('payment',1),('payment',2),('sandbox',2),('split',2)]:
    trial=mode=='sandbox'
    live=mode!='demo'
-   errors=[];sent=[];external=[]
+   errors=[];sent=[];external=[];missing_status=False
    p=b.new_page(viewport={'width':width,'height':844})
    p.set_default_timeout(5000)
    p.on('pageerror',lambda e: errors.append(str(e)))
@@ -38,6 +38,7 @@ with sync_playwright() as pw:
      if r.request.method=='POST':
       sent.append(r.request.post_data_json)
       return r.fulfill(json=dict(id=uid,url='https://checkout.stripe.com/demo'))
+     if missing_status:return r.fulfill(json={})
      return r.fulfill(json=dict(live=live,seller='Exempelbutik'))
     return r.continue_()
    p.route('**/*',respond)
@@ -45,6 +46,13 @@ with sync_playwright() as pw:
     def content(selector):return p.inner_text(selector).replace('\xa0',' ')
     p.goto(base+('/?stripeprov=1' if trial else '/'))
     p.get_by_text('Endast nödvändiga',exact=True).click()
+    def check_offers(available):
+     p.evaluate('() => shopData')
+     offers=json.loads(p.text_content('#productData'))['offers']
+     assert [o['price'] for o in offers]==[199,349]
+     assert all(o.get('availability')==('https://schema.org/InStock' if available else None) for o in offers)
+     assert not p.locator('img[alt="Klarna"]').count()
+    check_offers(live and not trial)
     if mode=='demo':
      # Example text must only illustrate designs, even after changing the motif.
      for selector in ['#tiles .choose','#looks .lookCard','#trio button']:
@@ -78,6 +86,13 @@ with sync_playwright() as pw:
      p.click('#asFull');p.click('#add')
      p.wait_for_selector('.basketName')
      assert 'Egen bild' in content('.basketName')
+     missing_status=True
+     p.goto(base+'/?offline=1#varukorg')
+     check_offers(False)
+     p.click('[data-act=pay]')
+     p.wait_for_selector('.feedbackBuy')
+     assert 'Ladda om' in content('.feedbackBuy') and not sent
+     missing_status=False
      p.evaluate("sessionStorage.removeItem('tuwie135')")
      p.goto(base+'/?fresh=1')
     p.click('.intro .cta')
@@ -101,6 +116,7 @@ with sync_playwright() as pw:
     p.click('[data-act=pay]')
     button='#realPay' if live else '#finishBuy'
     p.wait_for_selector(button)
+    assert not p.locator('.paymentNote img[alt="Klarna"]').count()
     assert p.is_enabled(button)
     if width<=820:
      assert not p.locator('.summaryBuy').evaluate('el=>el.open')
@@ -147,6 +163,10 @@ with sync_playwright() as pw:
     if not trial:p.wait_for_function('!sessionStorage.tuwie135 && !localStorage.tuwie135')
     for path in ['/kopvillkor','/integritetspolicy','/cookies','/admin']:
      p.goto(base+path)
+     if path!='/admin':
+      if live:p.wait_for_function("document.querySelector('.footPay span').textContent==='Betalning via Stripe'")
+      assert ('Testläge' in content('.footPay'))== (not live)
+      assert not p.locator('.footIcons img[alt="Klarna"]').count()
      assert p.locator('footer .legalLinks a').count()==3
      p.click('[data-consent]')
      p.get_by_text('Acceptera alla',exact=True).click()
