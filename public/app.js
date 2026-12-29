@@ -173,7 +173,7 @@ function nameError(message){
  $('name').setAttribute('aria-invalid',String(!!message))
  if(message)$('name').focus()
 }
-$('name').oninput=e=>{state.name=e.target.value;nameError('');draw()}
+$('name').oninput=e=>{state.name=e.target.value;nameError('');refreshText()}
 function design(s,index=-1){selectedRow=0;historyList=[];state={...s};resetUI();edit=index;$('name').value=s.name;nameError('');$('modal').close();location.hash='#design';draw();scrollTo(0,0)}
 
 function save(){
@@ -245,6 +245,7 @@ function toggleFavorite(i){
 }
 let category='Alla motiv'
 const strip=$('chips')
+const mobileCategory=$('mobileCategory')
 for(const n of ['Alla motiv','Utvalda',...groupNames]){
  const b=document.createElement('button')
  b.textContent=n==='Alla motiv'?'Alla':n
@@ -253,38 +254,69 @@ for(const n of ['Alla motiv','Utvalda',...groupNames]){
  if(n==='Alla motiv')strip.prepend(b)
  else strip.append(b)
 }
+for(const n of ['Alla motiv','Utvalda',...groupNames,'Favoriter']){
+ const opt=document.createElement('option');opt.value=n;opt.textContent=n;mobileCategory.append(opt)
+}
+mobileCategory.onchange=()=>{
+ onlyFav=mobileCategory.value==='Favoriter';category=onlyFav?'Alla motiv':mobileCategory.value;page=0;$('search').value='';gallery()
+}
+$('mobileNone').onclick=()=>$('none').click()
 $('openArt').onclick=()=>{location.hash='design';tab(3);requestAnimationFrame(()=>window.revealPanel?.())}
 // Keep the full vector artwork used for labels and printing intact.
 function tileIcon(i){
  const path=art[i].match(/^<image href="(bilder\/\d+\.webp)"/)
  return path?`<img alt="" loading="lazy" decoding="async" src="${path[1]}" width="64" height="64">`:icon(i)
 }
-function gallery(){
-let key=fold($('search').value.trim()),cat=category
-for(let b of $('chips').children)b.setAttribute('aria-pressed',!onlyFav&&cat===b.dataset.group&&state.icons!==6)
-const source=cat==='Utvalda'?featured:order
-const list=source.filter(i=>(!onlyFav||favorites.includes(i))&&
- (cat==='Alla motiv'||cat==='Utvalda'||fitsGroup(i,cat))&&motifSearch.get(i).includes(key))
-let pages=Math.max(1,Math.ceil(list.length/20));page=Math.max(0,Math.min(pages-1,page))
-$('icons').replaceChildren()
-list.slice(page*20,page*20+20).forEach(i=>{
-let b=document.createElement('button');b.innerHTML=tileIcon(i);b.title=options.icons[i];b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',!state.photo&&state.icons===i);const caption=document.createElement('span')
-caption.textContent=typeof softHyphen==='function'?softHyphen(b.title):b.title
-b.append(caption)
-b.onclick=()=>change({icons:i});$('icons').append(b)
-})
-if(!list.length){
- const empty=document.createElement('div');empty.className='emptyMotifs'
- empty.innerHTML=onlyFav?'<p>Tryck på hjärtat vid ett motiv så hittar du det här.</p>':'<p>Inga motiv matchar din sökning.</p><button type="button" class="link clearSearch">Rensa sökningen</button>'
- const clr=empty.querySelector('.clearSearch');if(clr)clr.onclick=()=>{$('search').value='';category='Alla motiv';onlyFav=false;page=0;gallery();$('search').focus()}
- $('icons').append(empty)
+// Keep visible tiles mounted while the name or selection changes. Rebuild only when
+// the filtered page really changes, so taps, focus and decoded images are retained.
+let renderedMotifs=''
+const setPressed=(element,value)=>{
+ const next=String(!!value)
+ if(element.getAttribute('aria-pressed')!==next)element.setAttribute('aria-pressed',next)
 }
-$('position').parentNode.hidden=list.length<=20
-$('position').textContent=list.length?(page*20+1)+'–'+Math.min(list.length,page*20+20)+' av '+list.length:''
-$('prev').disabled=!page;$('next').disabled=page===pages-1
-window.updatePin?.()
-$('faves').textContent=favorites.length?'Favoriter ('+favorites.length+')':'Favoriter';$('faves').setAttribute('aria-pressed',onlyFav)
-$('none').setAttribute('aria-pressed',!state.photo&&state.icons===6)
+function gallery(){
+ const key=fold($('search').value.trim()),cat=category
+ for(const b of strip.children)if(b.dataset.group)setPressed(b,!onlyFav&&cat===b.dataset.group&&state.icons!==6)
+ const source=cat==='Utvalda'?featured:order
+ const list=source.filter(i=>(!onlyFav||favorites.includes(i))&&
+  (cat==='Alla motiv'||cat==='Utvalda'||fitsGroup(i,cat))&&motifSearch.get(i).includes(key))
+ const pages=Math.max(1,Math.ceil(list.length/20));page=Math.max(0,Math.min(pages-1,page))
+ const visible=list.slice(page*20,page*20+20)
+ const signature=visible.length?visible.join(','):onlyFav?'empty-favorites':'empty-search'
+ const grid=$('icons')
+ if(signature!==renderedMotifs){
+  renderedMotifs=signature
+  const fragment=document.createDocumentFragment()
+  for(const i of visible){
+   const b=document.createElement('button');b.type='button';b.dataset.motif=i;b.innerHTML=tileIcon(i)
+   b.title=options.icons[i];b.setAttribute('aria-label',b.title)
+   const caption=document.createElement('span')
+   caption.textContent=typeof softHyphen==='function'?softHyphen(b.title):b.title
+   b.append(caption);b.onclick=()=>change({icons:i});fragment.append(b)
+  }
+  if(!visible.length){
+   const empty=document.createElement('div');empty.className='emptyMotifs'
+   empty.innerHTML=onlyFav?'<p>Tryck på hjärtat vid ett motiv så hittar du det här.</p>':'<p>Inga motiv matchar din sökning.</p><button type="button" class="link clearSearch">Rensa sökningen</button>'
+   const clr=empty.querySelector('.clearSearch');if(clr)clr.onclick=()=>{$('search').value='';category='Alla motiv';onlyFav=false;page=0;gallery();$('search').focus()}
+   fragment.append(empty)
+  }
+  grid.replaceChildren(fragment)
+ }
+ for(const b of grid.querySelectorAll('button[data-motif]'))setPressed(b,!state.photo&&state.icons===Number(b.dataset.motif))
+ $('position').parentNode.hidden=list.length<=20
+ const position=list.length?(page*20+1)+'–'+Math.min(list.length,page*20+20)+' av '+list.length:''
+ if($('position').textContent!==position)$('position').textContent=position
+ $('prev').disabled=!page;$('next').disabled=page===pages-1
+ window.updatePin?.()
+ const favText=favorites.length?'Favoriter ('+favorites.length+')':'Favoriter'
+ if($('faves').textContent!==favText)$('faves').textContent=favText
+ const favOption=mobileCategory.options[mobileCategory.options.length-1]
+ if(favOption.textContent!==favText)favOption.textContent=favText
+ const mobileValue=onlyFav?'Favoriter':cat
+ if(mobileCategory.value!==mobileValue)mobileCategory.value=mobileValue
+ setPressed($('faves'),onlyFav)
+ const noMotif=!state.photo&&state.icons===6
+ setPressed($('none'),noMotif);setPressed($('mobileNone'),noMotif)
 }
 // Arkiverade mönster behåller sina nummer i tidigare sparade varukorgar.
 const activePatterns=patterns.map((_,i)=>i).filter(i=>![7,12,21,25].includes(i))
@@ -313,13 +345,14 @@ function resetUI(){
 $('line2').value=state.second||'';onlyFav=false;$('search').value='';category='Alla motiv';window.showGroup?.(strip.firstElementChild);page=Math.max(0,Math.floor(order.indexOf(state.icons)/20));tab(state.photo?3:0)
 }
 Array.from($('tabs').children).forEach((b,i)=>b.onclick=()=>{tab(i);window.revealPanel?.()})
-$('plus').onclick=()=>{$('line2').value='';state.second='';draw();$('line2').focus()}
-$('line2').oninput=e=>{state.second=e.target.value;draw()}
+function updateSecond(){refreshText();$('plus').hidden=!state.second||!!state.full}
+$('plus').onclick=()=>{$('line2').value='';state.second='';updateSecond();$('line2').focus()}
+$('line2').oninput=e=>{state.second=e.target.value;updateSecond()}
 function turn(delta){
  page+=delta
  gallery()
  $('panels').scrollTop=0
- window.revealPanel?.()
+ window.revealPanel?.(true)
 }
 $('prev').onclick=()=>turn(-1)
 $('next').onclick=()=>turn(1)
@@ -332,3 +365,4 @@ $('shuffle').onclick=()=>{change({icons:order[pick(order.length)],colors:pick(pa
 $('undo').onclick=()=>{let a=active;state={...historyList.pop(),name:state.name,second:state.second};resetUI();tab(a);draw()}
 resetUI();draw()
 connectUpload()
+

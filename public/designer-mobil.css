@@ -1,46 +1,59 @@
-/* Designern på mobil (högst 820 px): scenvalet ligger i samma kort som förhandsvisningen, kategorierna
-   är en svepbar rad och köpraden är kompakt. Desktop från 821 px påverkas inte. */
+/* Mobile studio: stable preview, a real category picker, generous touch targets.
+   Everything in the desktop workspace remains unchanged. */
+.mobileFilters { display: none; }
 
 @media (max-width: 820px) {
   #studio {
-    --largeStage: 140px;
-    --smallStage: 120px; /* Rent px-värde: atelje.js läser det med parseInt. */
-    padding-bottom: calc(156px + env(safe-area-inset-bottom));
+    --largeStage: 186px;
+    --smallStage: 186px;
+    padding-top: 8px;
+    padding-bottom: calc(164px + env(safe-area-inset-bottom));
   }
-
-  /* Förhandsvisning: bilden överst och scenvalet i en egen list under, i samma kort. */
-  .stage { height: var(--largeStage); }
-  .stage .photo { height: calc(var(--largeStage) - 40px); border-radius: 12px 12px 0 0; clip-path: inset(var(--shrink, 0px) 0 0 round 12px 12px 0 0); }
-  .photo[data-view="3"] #preview { width: 150px; transform: scale(calc(1 - (1 - var(--lens, 1)) * .5)); }
+  .stage {
+    top: 0;
+    height: var(--largeStage);
+    padding-block: 0 8px;
+    background: var(--paper);
+  }
+  .stage .photo {
+    flex: none;
+    height: 130px;
+    border-radius: 14px 14px 0 0;
+    clip-path: none;
+  }
+  .stage #scene { transform: none; }
+  .photo[data-view="3"] #preview {
+    width: min(184px, 72%);
+    transform: translateY(14px);
+  }
+  .stageActions {
+    top: 2px;
+    transform: none;
+    padding: 0;
+    gap: 0;
+  }
+  .stageActions .tools { margin: 0 auto 0 0; gap: 0; }
+  .stageActions button { width: 44px; min-height: 44px; }
   #objects {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0;
-    height: 40px;
-    min-height: 0;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    height: 48px;
+    min-height: 48px;
     margin: 0;
-    padding: 4px;
-    border-radius: 0 0 12px 12px;
+    padding: 2px 4px;
+    border-radius: 0 0 14px 14px;
     background: var(--surface);
   }
   #objects button {
-    position: relative;
-    min-height: 32px;
-    padding: 0 4px;
-    border-radius: 8px;
+    min-height: 44px;
+    padding: 0 2px;
     font: var(--small);
-    color: var(--muted);
+    border-radius: 9px;
   }
-  #objects button::before { content: ""; position: absolute; inset: -4px 0; }
-  #objects button[aria-pressed="true"] {
-    background: var(--paper);
-    color: var(--ink);
-    box-shadow: 0 1px 2px rgb(53 45 38 / 10%);
-  }
+  #objects button[aria-pressed="true"] { background: var(--paper); color: var(--ink); }
   #objects::after { display: none; }
-  /* Bildtexten finns kvar för skärmläsare men tar ingen egen rad. */
   .surfaceNote {
-    display: block;
     position: absolute;
     width: 1px;
     height: 1px;
@@ -52,55 +65,113 @@
     white-space: nowrap;
   }
 
-  /* Namn */
-  .names { margin-top: 8px; gap: 8px; }
-  .names > div { position: relative; }
-  .names label {
-    position: absolute; top: 6px; left: 12px; z-index: 1; margin: 0;
-    font-size: 12px; line-height: 14px; white-space: nowrap; pointer-events: none; color: var(--muted);
+  #creative { min-height: 0; }
+  #creative h1 {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    margin: 22px 0 14px;
+    font: 400 28px/1.15 Newsreader, Georgia, serif;
   }
-  .names label small { font-size: inherit; line-height: inherit; }
-  #plus { top: 4px; }
-  .names input:not([type]) { height: 52px; padding-top: 18px; padding-bottom: 4px; border-radius: 10px; }
-
-  /* Redigeringsflikar: vänsterställda med jämna mellanrum, skilda från scenvalet. */
-  #tabs { justify-content: flex-start; gap: 24px; margin-top: 4px; margin-bottom: 0; }
-  #tabs button { padding-block: 8px; }
-
-  /* Kategorier: en svepbar rad med sökikonen först och toning i kanten.
-     "Förra" och "Fler" behövs inte när raden går att svepa. */
-  .chipline { gap: 4px; margin: 2px 0 6px; }
-  #beforeChip, #afterChip { display: none; }
-  #findToggle { width: 44px; min-width: 44px; margin-left: -12px; }
-  #chips {
-    display: flex;
-    gap: 4px;
-    margin-inline: 0 -20px;
-    padding: 0 20px 0 0;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
-    touch-action: pan-x;
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
-    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
-  }
-  #chips::-webkit-scrollbar { display: none; }
-  #chips button,
-  #chips button[hidden] {
-    display: inline-flex !important; /* [hidden] har display:none !important i butiksdesign.css */
-    align-items: center;
-    flex: none;
-    min-height: 36px;
-    padding: 0 12px;
+  .names { margin: 0; gap: 12px; }
+  .names > div { min-width: 0; }
+  .names label { font: var(--small); font-weight: 500; margin: 0 0 8px; }
+  .names label small { font: inherit; font-weight: 400; color: var(--muted); }
+  .names input:not([type]) {
+    height: 52px;
+    border-color: var(--line);
+    background: #fffdf9;
     border-radius: 10px;
-    opacity: 1;
+    padding: 0 12px;
   }
-  #chips button[aria-pressed="true"] { background: var(--surface); color: var(--ink); }
-  #chips::after { display: none; }
+  .names input:not([type]):focus { border-color: var(--muted); }
+  .names #extra:has(#plus:not([hidden])) input { padding-right: 40px; }
+  #plus { top: 32px; width: 38px; min-height: 44px; }
+  #nameHint:empty { display: none; }
 
-  /* Motiv: kvadratiska plattor, tre per rad, större motiv. */
-  #icons { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  #icons button { gap: 2px; text-align: center; }
+  #tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    margin: 24px 0 18px;
+    padding: 4px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--surface);
+    overflow: visible;
+  }
+  #tabs button {
+    min-height: 44px;
+    padding: 0 2px;
+    font: var(--small);
+    border-radius: 8px;
+  }
+  #tabs button[aria-pressed="true"] {
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 1px 3px rgb(53 45 38 / 8%);
+  }
+  #tabs::after { display: none; }
+  #panels { margin: 0; padding: 0; overflow: visible; }
+  #panels > section { min-height: 0; animation: none; }
+
+  /* Native category picker: every option is accessible, without horizontal scrolling. */
+  #motifpanel .find {
+    display: block;
+    margin: 0 0 16px;
+    padding: 0;
+  }
+  #motifpanel .find label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #search {
+    width: 100%;
+    height: 48px;
+    padding-inline: 14px;
+    background: #fffdf9;
+    border-color: var(--line);
+    border-radius: 10px;
+    font-size: 16px;
+  }
+  .chipline { display: none; }
+  .mobileFilters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .categoryField { min-width: 0; }
+  .categoryField label { display: block; margin: 0 0 8px; font: var(--small); font-weight: 500; }
+  #mobileCategory {
+    width: 100%;
+    min-height: 48px;
+    margin: 0;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background-color: #fffdf9;
+    font: var(--body);
+    color: var(--ink);
+  }
+  #mobileNone {
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font: var(--small);
+    white-space: nowrap;
+  }
+  #mobileNone[aria-pressed="true"] { border-color: var(--ink); background: var(--surface); }
+
+  #icons { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; }
+  #icons button { gap: 6px; min-height: 44px; text-align: center; }
   #icons button span { line-height: 18px; }
   #icons button :first-child {
     width: 100%;
@@ -110,35 +181,40 @@
     padding: 8%;
     border-radius: 12px;
   }
+  #icons button[aria-pressed="true"] img { outline: 2px solid var(--ink); outline-offset: -2px; }
+  #icons .emptyMotifs { grid-column: 1 / -1; }
+  .pager { margin-block: 20px 8px; }
+  #prev, #next { min-height: 44px; padding-inline: 8px; }
+  #colors, #inks { gap: 12px; }
+  #colors button, #inks button, #inks label { width: 44px; }
 
-  /* Köprad: ett segmentval med antal och pris, sedan knappen. */
+  /* Keep the purchase controls within reach without making the editor itself cramped. */
   #dock {
-    padding: 8px var(--gutter) max(8px, env(safe-area-inset-bottom));
-    box-shadow: 0 -8px 16px -12px rgb(53 45 38 / 18%);
+    padding: 10px var(--gutter) max(10px, env(safe-area-inset-bottom));
+    box-shadow: 0 -6px 20px rgb(53 45 38 / 6%);
   }
   #pack {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 4px;
-    padding: 4px;
+    gap: 8px;
+    padding: 0;
     border: 0;
-    border-radius: 12px;
-    background: var(--surface);
   }
   #studio .bundle {
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 5px;
     width: auto;
-    min-height: 36px;
+    min-height: 44px;
     margin: 0;
-    padding: 0 8px;
-    border: 0;
-    border-radius: 8px;
+    padding: 0 6px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
     background: transparent;
     color: var(--muted);
+    font-size: 13px;
   }
   #studio .bundle input {
     position: absolute;
@@ -149,37 +225,30 @@
     opacity: 0;
   }
   #studio .bundle span, #studio .bundle b { white-space: nowrap; }
-  #studio .bundle b::before { content: "·"; margin-right: 4px; font-weight: 400; }
-  #studio .bundle b { margin: 0; font-weight: 500; font-variant-numeric: tabular-nums; }
-  #studio .bundle:has(:checked) { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgb(53 45 38 / 12%); }
+  #studio .bundle b::before { content: "·"; margin-right: 5px; font-weight: 400; }
+  #studio .bundle b { margin: 0; font-weight: 500; }
+  #studio .bundle:has(:checked) { border-color: var(--ink); background: var(--surface); color: var(--ink); }
   #studio .bundle:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 1px; }
-  #dock .packInfo { margin: 4px 0; min-height: 0; }
-  #dock .packInfo small { font-size: 13px; line-height: 18px; color: var(--muted); }
-  #dock #showSheet { position: relative; min-height: 24px; padding: 0; font-size: 13px; }
-  #dock #showSheet::before { content: ""; position: absolute; inset: -8px -8px; }
-  #add { height: 48px; margin: 0; border-radius: 10px; }
-
-  /* Testlägesraden ligger sist i designern. */
-  .work > .pre { margin: 24px 0 16px; text-align: left; color: var(--muted); }
-}
-
-@media (max-width: 820px) and (max-height: 760px) {
-  #studio { --largeStage: 140px; --smallStage: 120px; }
-  .stage .photo { height: calc(var(--largeStage) - 40px); }
-  .names { margin-top: 8px; }
-  .names input:not([type]) { height: 52px; }
-  #tabs { margin-top: 4px; }
-  #dock { padding-top: 8px; }
+  #dock .packInfo { margin: 4px 0 6px; min-height: 0; }
+  #dock .packInfo small { font-size: 12px; line-height: 18px; }
+  #dock #showSheet { min-height: 28px; padding: 0 4px; font-size: 13px; }
+  #add { height: 50px; margin: 0; border-radius: 10px; }
+  .work > .pre { margin: 24px 0 12px; text-align: left; color: var(--muted); }
 }
 
 @media (max-width: 375px) {
-  #studio .bundle { display: flex; padding: 0 4px; gap: 4px; font-size: 13px; }
-}
-
-@media (max-width: 359px) {
-  /* Lämna plats för de två verktygsknapparna på varje sida. */
-  .photo[data-view="3"] #preview { max-width: calc(100% - 168px); }
-  #studio { padding-bottom: calc(156px + env(safe-area-inset-bottom)); }
-  #studio #pack { flex-direction: row; }
   #studio .bundle { font-size: 12px; gap: 3px; }
+  #studio .bundle b::before { margin-right: 3px; }
+  #tabs button { font-size: 13px; }
+  #objects button { font-size: 13px; }
+}
+@media (max-width: 359px) {
+  #studio .bundle { flex-direction: column; gap: 0; line-height: 18px; padding: 4px; }
+  #studio .bundle b::before { content: none; }
+  .names { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  #mobileNone { padding-inline: 10px; }
+  #studio { padding-bottom: calc(180px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 820px) and (max-height: 580px) {
+  .stage { position: relative; top: auto; }
 }

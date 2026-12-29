@@ -61,9 +61,9 @@ function showPage(index){
  $('afterChip').disabled=groupPage>=pages.length-1
  strip.classList.toggle('more',!$('afterChip').disabled)
 }
-window.showGroup=button=>showPage(pages.findIndex(part=>part.includes(button)))
+window.showGroup=button=>{if(!compact.matches)showPage(pages.findIndex(part=>part.includes(button)))}
 function fitGroups(){
- if(!strip.clientWidth)return
+ if(compact.matches||!strip.clientWidth)return
  const first=pages[groupPage]?.[0]||groups[0]
  const gap=parseFloat(getComputedStyle(strip).columnGap)
  for(const button of groups)button.hidden=false
@@ -80,12 +80,14 @@ function fitGroups(){
 $('afterChip').onclick=()=>showPage(groupPage+1)
 $('beforeChip').onclick=()=>showPage(groupPage-1)
 let start
-strip.addEventListener('touchstart',e=>{start=e.touches[0].clientX},{passive:true})
+strip.addEventListener('touchstart',e=>{if(!compact.matches)start=e.touches[0].clientX},{passive:true})
 strip.addEventListener('touchend',e=>{
- const delta=start-e.changedTouches[0].clientX
+ if(compact.matches||start===undefined)return
+ const delta=start-e.changedTouches[0].clientX;start=undefined
  if(Math.abs(delta)>40)showPage(groupPage+Math.sign(delta))
 },{passive:true})
 new ResizeObserver(fitGroups).observe(strip)
+compact.addEventListener('change',()=>{if(!compact.matches)requestAnimationFrame(fitGroups)})
 function markTabs(bar){
  const selection=bar.querySelector('button[aria-pressed=true]:not([hidden])')
  bar.style.setProperty('--left',(selection?.offsetLeft||0)+'px')
@@ -101,24 +103,18 @@ document.fonts.ready.then(()=>{
  fitGroups()
  document.querySelectorAll('.tabs').forEach(markTabs)
 })
-// Låt arbetsytan behålla sitt mått när den fastnålade förhandsvisningen krymper.
-function pinPreview(){
+// The mobile preview is a stable sticky card. Do not constantly read layout
+// and write styles during scrolling; only reposition for panel navigation when needed.
+window.revealPanel=(force=false)=>{
  if(!compact.matches||$('studio').hidden)return
- const stage=document.querySelector('.stage')
- const limit=stage.offsetHeight-parseInt(getComputedStyle(stage).getPropertyValue('--smallStage'))
- const shrink=Math.max(0,Math.min(limit,scrollY-document.querySelector('header').offsetHeight))
- stage.style.setProperty('--shrink',shrink+'px')
- stage.style.setProperty('--lens',1-.48*shrink/Math.max(1,limit))
-}
-window.addEventListener('scroll',pinPreview,{passive:true})
-window.addEventListener('resize',pinPreview)
-window.addEventListener('hashchange',pinPreview)
-window.revealPanel=()=>{
- if(!compact.matches||$('studio').hidden)return
- const space=parseInt(getComputedStyle($('studio')).getPropertyValue('--smallStage'))
- const y=$('tabs').getBoundingClientRect().top+scrollY-space
- scrollTo({top:y,behavior:'instant'})
- pinPreview()
+ const tabs=$('tabs'),stage=document.querySelector('.stage')
+ const sticky=getComputedStyle(stage).position==='sticky'
+ const top=sticky?stage.offsetHeight+12:12
+ const rect=tabs.getBoundingClientRect()
+ const bottom=$('dock').getBoundingClientRect().top
+ if(force||rect.top<top||bottom-rect.bottom<96){
+  scrollTo({top:Math.max(0,scrollY+rect.top-top),behavior:'instant'})
+ }
 }
 refreshLabel()
 updatePin()
