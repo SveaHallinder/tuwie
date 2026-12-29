@@ -1,7 +1,7 @@
 """Isolated UI tests. No network calls to Stripe, mail or production."""
 from playwright.sync_api import sync_playwright
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
-import os, threading, json, pathlib, shutil
+import os, threading, json, pathlib, shutil, subprocess
 os.chdir(pathlib.Path(__file__).resolve().parents[1]/'public')
 class Files(SimpleHTTPRequestHandler):
  def log_message(self,*a):pass
@@ -23,21 +23,27 @@ with sync_playwright() as pw:
    p.on('pageerror',lambda e: errors.append(str(e)))
    p.on('response',lambda r: errors.append(str(r.status)+' '+r.url) if r.status>=400 and r.url!=base+"/.netlify/functions/session" else None)
    p.on('console',lambda m:errors.append('name in console') if 'Demo Q' in m.text else errors.append(m.text[:160]) if m.type=="error" and not (p.url==base+"/admin" and "401" in m.text) else None)
-   uid='a'*32
+   purchase={}
    def respond(r):
     url=r.request.url
     if 'Demo%20Q' in url or 'Demo+Q' in url:errors.append('name in URL')
     if url.startswith('https://checkout.stripe.com/'):
-     return r.fulfill(status=303,headers={'Location':base+('/?testorder=cs_test_0123456789ABCDEF' if trial else '/?tack='+uid)})
+     return r.fulfill(status=303,headers={'Location':base+('/?testorder=cs_test_0123456789ABCDEF' if trial else '/?tack='+purchase['checkout']['id'])})
     if not url.startswith(base):
      external.append(url.split('/')[2]);return r.abort()
     if url==base+'/.netlify/functions/session':return r.fulfill(status=401,json={'ok':False})
     if '/.netlify/functions/shop' in url:
      if 'session=' in url:return r.fulfill(json=dict(confirmed=True,sweden=True,packs=n))
-     if 'check=' in url:return r.fulfill(json=dict(number='TW123456',packs=n,seller='Svea Hallinder',email='demo@example.com'))
+     if 'check=' in url:
+      assert url.endswith('?check='+purchase['checkout']['id'])
+      return r.fulfill(json=purchase['receipt'])
      if r.request.method=='POST':
       sent.append(r.request.post_data_json)
-      return r.fulfill(json=dict(id=uid,url='https://checkout.stripe.com/demo'))
+      if trial:return r.fulfill(json=dict(url='https://checkout.stripe.com/demo'))
+      result=subprocess.run(['node','../test/purchase.mjs',mode],input=r.request.post_data,
+                            text=True,stdout=subprocess.PIPE,timeout=12,check=True)
+      purchase.update(json.loads(result.stdout))
+      return r.fulfill(json=purchase['checkout'])
      if missing_status:return r.fulfill(json={})
      return r.fulfill(json=dict(live=live,seller='Exempelbutik'))
     return r.continue_()
@@ -148,11 +154,12 @@ with sync_playwright() as pw:
     assert p.locator('#purchase').evaluate('(d)=>d.scrollWidth<=d.clientWidth+1')
     p.click(button)
     if live:
-     p.wait_for_selector('.policyBox a[href="/kopvillkor"]')
+     p.wait_for_selector('.policyBox a[href="/kopvillkor"]',timeout=15000)
      assert len(sent)==1 and (sent[0]['packs'] if trial else len(sent[0]['items']))==n
      assert sent[0]['approval']=={'proof':True,'terms':True,'version':'1'}
      assert 'Demo Q' not in json.dumps(sent)
      text=content('.policyBox')
+     if not trial:assert purchase['receipt']['number'] in text
     else:
      p.wait_for_selector('[data-act=preview]')
      text=content('.receiptBuy')
