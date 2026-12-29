@@ -2,10 +2,7 @@
 .campaign{grid-area:1/1;min-width:0}
 .coast{display:grid;grid-template-columns:100%;align-items:center}
 .campaign img{width:100%;height:min(43vw,880px);object-fit:cover;object-position:58% top}
-.intro{
- grid-area:1/1;position:relative;width:50%;
- display:flex;flex-direction:column;align-items:center;text-align:center
-}
+.intro{grid-area:1/1;position:relative;padding-left:var(--gutter);width:fit-content}
 .intro h1{font:var(--display)}
 .intro p{font-size:18px;color:inherit;margin-top:16px}
 #home .cta{min-width:min(160px,100%)}
@@ -14,7 +11,7 @@
  .campaign{position:relative;overflow:clip}
  .campaign:after{
   content:"";position:absolute;pointer-events:none;
-  inset:12% 54% 12% -12%;
+  inset:16% auto 5% -12%;width:max(46%,440px);
   background:rgb(250 248 243 / 62%);filter:blur(min(8vw,128px))
  }
 }
@@ -86,6 +83,7 @@
  .campaign{position:relative;align-self:stretch}
  .campaign img{position:absolute;inset:0;height:100%;object-position:center top}
  .intro{
+  display:flex;flex-direction:column;align-items:center;text-align:center;
   /* Lämna utrymme för ansiktena ovanför knappen även i liggande läge. */
   min-height:clamp(max(540px,76vw),min(168vw,100svh - 192px),720px);
   width:100%;padding:16px var(--gutter) 32px
