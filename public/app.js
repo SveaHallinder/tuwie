@@ -192,7 +192,7 @@ function show(page,message){
 }
 function route(){let d=location.hash==='#design';$('studio').hidden=!d;$('home').hidden=d;scrollTo(0,0);if(['#guide','#questions','#motiv','#inspiration','#egen'].includes(location.hash))document.querySelector(location.hash).scrollIntoView()}
 onhashchange=route;route();save()
-function object(i){
+function object(i,fromGallery=false){
  const scene=$('scene'),photo=scene.parentElement
  const captions=[
   'Fäst lappen på en slät etikett i ryggsäcken.',
@@ -200,33 +200,41 @@ function object(i){
   'Fäst lappen på den insydda tvättrådsetiketten.',
   'Förstorad vy · '+measures[0]
  ]
- const before=scene.querySelector('img:not(.leaving)')
- if(before){
-  before.className='leaving'
-  before.addEventListener('transitionend',()=>before.remove(),{once:true})
-  setTimeout(()=>before.remove(),250)
- }
+ const previous=Number(photo.dataset.view)
  photo.dataset.view=i
  document.querySelector('.surfaceNote').textContent=captions[i]
- if(i!==3){
-  const pic=new Image()
-  pic.alt=''
-  pic.dataset.scene=i
-  pic.src=['1.webp','2.webp','original/jacka.webp'][i]
-  if(i<2){
-   pic.sizes='(max-width:820px) 100vw, 46vw'
-   pic.srcset='storlekar/'+(i+1)+'_720.webp 720w, '+pic.src+' '+(i===0?1122:1254)+'w'
+ // The mobile gallery uses native scrolling; the desktop keeps its original scene.
+ if(compact.matches&&window.selectMobileScene){
+  window.selectMobileScene(i,fromGallery)
+ }else{
+  const before=scene.querySelector('img:not(.leaving)')
+  if(previous!==i||(!before&&i!==3)||(before&&(i===3||Number(before.dataset.scene)!==i))){
+   if(before){
+    before.className='leaving'
+    before.addEventListener('transitionend',()=>before.remove(),{once:true})
+    setTimeout(()=>before.remove(),250)
+   }
+   if(i!==3){
+    const pic=new Image()
+    pic.alt=''
+    pic.dataset.scene=i
+    pic.src=['1.webp','2.webp','original/jacka.webp'][i]
+    if(i<2){
+     pic.sizes='(max-width:820px) 100vw, 46vw'
+     pic.srcset='storlekar/'+(i+1)+'_720.webp 720w, '+pic.src+' '+(i===0?1122:1254)+'w'
+    }
+    scene.prepend(pic)
+   }
   }
-  scene.prepend(pic)
  }
- window.refreshLabel?.()
-Array.from($('objects').children).forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.scene)===i))
+ if(previous!==i||!compact.matches)window.refreshLabel?.()
+ Array.from($('objects').children).forEach(b=>{const value=String(Number(b.dataset.scene)===i);if(b.getAttribute('aria-pressed')!==value)b.setAttribute('aria-pressed',value)})
 }
 Array.from($('objects').children).forEach(b=>b.onclick=()=>{pickedView=true;object(Number(b.dataset.scene))})
 let pickedView=false
 const compact=matchMedia('(max-width:820px)')
 function initialView(){if(!pickedView)object(3)}
-compact.addEventListener('change',initialView)
+compact.addEventListener('change',()=>{object(pickedView?Number(document.querySelector('.photo').dataset.view):3);window.refreshLabel?.()})
 initialView()
 Promise.allSettled([document.fonts.ready,...font.map(face=>document.fonts.load("600 52px "+face))]).then(()=>{draw();document.querySelectorAll('article .label').forEach((el,i)=>{if(cart[i])el.outerHTML=label(cart[i])})})
 let page=0,historyList=[],favorites=[],onlyFav=false,active=0

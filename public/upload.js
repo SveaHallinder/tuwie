@@ -54,5 +54,6 @@ function connectUpload(){
  $('fit').onclick=$('restore').onclick=()=>change(defaultCrop)
  $('cover').onclick=()=>change({cover:true})
  $('removeImg').onclick=()=>{last++;$('notice').textContent='';change({photo:null,full:false})}
- for(let id of ['zoom','panX','panY'])$(id).oninput=e=>{state[id]=+e.target.value;$('preview').innerHTML=label(state)}
+ for(let id of ['zoom','panX','panY'])$(id).oninput=e=>{state[id]=+e.target.value;window.refreshLabel?.()}
 }
+

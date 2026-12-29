@@ -1,20 +1,31 @@
 // Endast scenvyn böjs. Ritningen som används för tryck är alltid plan.
-function onBottle(artwork){
+function onBottle(artwork,artId='bottleArt'){
  const width=108*30/13
  const slice=width/24
  const strips=Array.from({length:24},(_,i)=>{
   const x=slice*i
   const y=3*(1-((i+.5)/12-1)**2)
-  return `<svg x="${x}" y="${y}" width="${slice+.65}" height="108" viewBox="${x} 0 ${slice+.65} 108"><use href="#bottleArt"/></svg>`
+  return `<svg x="${x}" y="${y}" width="${slice+.65}" height="108" viewBox="${x} 0 ${slice+.65} 108"><use href="#${artId}"/></svg>`
  })
  return `<svg viewBox="0 0 ${width} 112" class="label" role="img" aria-label="Namnlapp på flaskan">
-  <defs><g id="bottleArt">${artwork.replace('class="label"','width="'+width+'" height="108"')}</g></defs>
+  ${artwork?'<defs><g id="'+artId+'">'+artwork.replace('class="label"','width="'+width+'" height="108"')+'</g></defs>':''}
   ${strips.join('')}
  </svg>`
 }
+const mobileWidth=108*30/13
+const flatMobileArt='<svg class="label" role="img" aria-label="Din namnlapp" viewBox="0 0 '+mobileWidth+' 108"><use href="#mobileStickerArt"/></svg>'
+// One definition is shared by all four views and the compact preview. Typing updates
+// one SVG, instead of regenerating multiple labels or loading images on each keystroke.
+for(const target of document.querySelectorAll('[data-mobile-art]')){
+ target.innerHTML=target.dataset.mobileArt==='bottle'?onBottle(null,'mobileStickerArt'):flatMobileArt
+}
 window.refreshLabel=()=>{
  const artwork=label(state)
- $('preview').innerHTML=document.querySelector('.photo').dataset.view==='1'?onBottle(artwork):artwork
+ if(compact.matches){
+  $('mobileArt').innerHTML='<g id="mobileStickerArt">'+artwork.replace('class="label"','width="'+mobileWidth+'" height="108"')+'</g>'
+ }else{
+  $('preview').innerHTML=document.querySelector('.photo').dataset.view==='1'?onBottle(artwork):artwork
+ }
 }
 window.updatePin=()=>{
  const saved=favorites.includes(state.icons)
@@ -32,7 +43,6 @@ $('enlarge').onclick=()=>review('<h2>Din namnlapp</h2><div class="bigLabel">'+la
 $('showSheet').onclick=()=>review('<h2>Ditt ark</h2><div id="packSheet" class="sheetExample">'+sheetPreview(state,'packArt')+
  '</div><p>45 lappar per ark · '+measures[0]+'</p><p>Vill du ha olika namn? Lägg ett paket i taget i varukorgen. Samma pris gäller.</p>'+
  '<p>Fri frakt i Sverige. Trycks i Skene på 3–5 arbetsdagar. Postgång tillkommer. Brevet går inte att spåra.</p>')
-for(const control of ['panX','panY','zoom'])$(control).addEventListener('input',refreshLabel)
 $('name').addEventListener('focus',()=>{if($('name').value==='Alma Lind')$('name').select()})
 $('studio').addEventListener('keydown',e=>{
  if(e.key!=='Enter'||e.isComposing)return
@@ -107,9 +117,8 @@ document.fonts.ready.then(()=>{
 // and write styles during scrolling; only reposition for panel navigation when needed.
 window.revealPanel=(force=false)=>{
  if(!compact.matches||$('studio').hidden)return
- const tabs=$('tabs'),stage=document.querySelector('.stage')
- const sticky=getComputedStyle(stage).position==='sticky'
- const top=sticky?stage.offsetHeight+12:12
+ const tabs=$('tabs')
+ const top=$('miniPreview').hidden?12:88
  const rect=tabs.getBoundingClientRect()
  const bottom=$('dock').getBoundingClientRect().top
  if(force||rect.top<top||bottom-rect.bottom<96){
