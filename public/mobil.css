@@ -96,6 +96,8 @@
   .names { margin-top: 12px; }
   #nameHint:empty { display: none; }
   #tabs { margin-top: 16px; margin-bottom: 4px; }
+  /* Håll understrykningen inom raden när skärmen vrids och flikarna mäts om. */
+  #tabs, #objects { overflow-x: clip; overflow-clip-margin: 8px; }
   /* Ge motivnamnen plats ovanför den fasta köpraden på korta skärmar. */
   #icons button :first-child { max-height: max(76px, calc(100svh - var(--largeStage) - 460px)); }
   #dock { padding: 10px var(--gutter) max(8px, env(safe-area-inset-bottom)); }
