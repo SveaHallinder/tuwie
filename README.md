@@ -20,13 +20,13 @@ Kontrollera att rätt version av main ligger live i Netlify efter publicering. V
 
 Kör Node 24, npm ci, node scripts/pages.mjs och npm test. Kör sedan python test/browser.py med Python, Playwright och en Chromiuminstallation. Vid behov anger CHROME sökvägen till Chromium. Webbläsarproven använder en lokal server och simulerade svar. De gör inga köp och skickar inga meddelanden.
 
-Priserna beräknas i public/pricing.js. Ett paket med 135 lappar kostar 199 kr. Två paket kostar 349 kr även med olika namn. Två är förvalt. Varje paket har en egen tryckfil. Kontrollera även startsida, produktdata, villkor, admin, orderhistorik och provkassa efter prisändring. Gamla order använder det pris som gällde när ordern skapades.
+Priserna beräknas i public/pricing.js. Ett paket med 135 lappar kostar 199 kr. Två paket kostar 349 kr även med olika namn. Ett paket är förvalt. Varje paket har en egen tryckfil. Kontrollera även startsida, produktdata, villkor, admin, orderhistorik och provkassa efter prisändring. Gamla order använder det pris som gällde när ordern skapades.
 
 ## Publicering och provdrift
 
 Netlifyprojektet tuwie använder public och konfigurationen i netlify.toml. Skydda hemligheter i Netlifys miljövariabler för funktioner. Lägg aldrig nycklar eller lokala projektinställningar i Git. Provkassan i admin använder Tuwies separata Stripekonto för test. Ett giltigt signerat betalningsbesked krävs för en bekräftad betalning. Provläget skickar varken kundmejl eller tryckorder.
 
-Kontrollera status i admin före säljstart. Säljaren, moms, kontaktuppgifter, radering, personuppgiftsbiträden, skötselråd och villkor behöver vara bekräftade. Uppdatera även webbsidornas statiska reservtext och produkttillgänglighet vid öppning. Bekräfta att betalningshändelser för slutförd och utgången session når rätt funktion i respektive miljö. Kontrollera att skarpa nycklar och testnycklar hålls åtskilda. Slå inte på försäljning eller tryck innan proverna är godkända.
+Kontrollera status i admin före säljstart. Säljaren, moms, kontaktuppgifter, radering, personuppgiftsbiträden, skötselråd och villkor behöver vara bekräftade. Uppdatera även webbsidornas statiska reservtext vid öppning. Produktens båda erbjudanden får automatiskt lagerstatus InStock när butikens server bekräftar att försäljningen är öppen. Kontrollera detta i den renderade sidan. Bekräfta att betalningshändelser för slutförd och utgången session når rätt funktion i respektive miljö. Kontrollera att skarpa nycklar och testnycklar hålls åtskilda. Slå inte på försäljning eller tryck innan proverna är godkända.
 
 Det schemalagda jobbet körs varje timme och tar bort tryckbilder 30 dygn efter bekräftad avsändning. Sparade testorder tas bort 30 dygn efter att de skapades. Radering hos tryckeriet och av lokala exporter hanteras separat. Säkerställ leverans innan ordern markeras som skickad.
 

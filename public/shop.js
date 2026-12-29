@@ -17,7 +17,7 @@ shopData.then(data=>{
   document.querySelector('#studio p.pre').textContent='Stripe i testläge. Använd bara testuppgifter.'
   return
  }
- if(!data?.live)return
+ if(data?.live!==true)return
  shopSeller=data.seller||''
  selling=true
  const info=document.querySelector('.footPay span')
@@ -25,6 +25,11 @@ shopData.then(data=>{
  document.querySelector('#questions details:last-child').innerHTML='<summary>Hur betalar jag?</summary><p>Du betalar med kort hos Stripe. Vi skickar din orderbekräftelse via mejl.</p>'
  document.querySelector('#studio p.pre').textContent='Kontrollera stavning och bild före köp.'
  for(const el of document.querySelectorAll('#studio small'))if(el.textContent.includes('Vid testköp'))el.textContent='Använd bara bilder du får dela. Undvik känsliga uppgifter. När du går till betalning sparas designen hos Tuwie. Efter betalning skickas den till tryckeriet och visas i dina ordermejl.'
+ // Båda paketen är beställningsbara först när butiken har klarat alla kontroller.
+ const productData=$('productData')
+ const product=JSON.parse(productData.textContent)
+ for(const offer of product.offers)offer.availability='https://schema.org/InStock'
+ productData.textContent=JSON.stringify(product)
 })
 async function startPayment(approval){
  const items=[]

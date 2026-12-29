@@ -1,5 +1,6 @@
 function softHyphen(s){return s.replace(/Regnbågsenhörning/g,'Regnbågs\u00ADenhörning').replace(/Blomsterälva/g,'Blomster\u00ADälva').replace(/Tyrannosaurus/g,'Tyranno\u00ADsaurus').replace(/tyrannosaurus/g,'tyranno\u00ADsaurus').replace(/Leopardunge/g,'Leopard\u00ADunge').replace(/Rosettnalle/g,'Rosett\u00ADnalle').replace(/Goldenvalp/g,'Golden\u00ADvalp').replace(/Fjärilsflicka/g,'Fjärils\u00ADflicka').replace(/Brandbil/g,'Brand\u00ADbil').replace(/Grävmaskin/g,'Gräv\u00ADmaskin')}
-const starter=(icons,colors=0,name='Alma Lind')=>({name,icons,colors,fonts:0,sizes:0,qty:0,pattern:0})
+const starter=(icons,colors=0,name='')=>({name,icons,colors,fonts:0,sizes:0,qty:0,pattern:0})
+const quickName=()=>$('quick').value.trim()
 let segment='Utvalda',offset=0
 function loveOpen(){
  if(location.hash==='#design'){tab(0);if(!onlyFav)$('faves').click();window.showGroup?.($('faves'));return}
@@ -21,7 +22,7 @@ function paint(){
  items.slice(offset,offset+n).forEach((i,j)=>{
  let part=document.createElement('div')
  part.innerHTML='<button class="choose"><span>'+tileIcon(i)+'</span><b class="motifName">'+softHyphen(options.icons[i])+'</b></button><button class="heart" aria-label="Favorit '+options.icons[i]+'" aria-pressed="'+favorites.includes(i)+'">'+$('love').innerHTML+'</button>'
- part.firstChild.onclick=()=>design(starter(i,[0,1,2,4,8,0][j],$('quick').value.trim()||'Alma Lind'))
+ part.firstChild.onclick=()=>design(starter(i,[0,1,2,4,8,0][j],quickName()))
  part.lastChild.onclick=()=>{toggleFavorite(i);paint()}
  $('tiles').append(part)})
  if(!items.length)$('tiles').innerHTML='<p>Tryck på hjärtat vid ett motiv så hittar du det här.</p><button class="link" onclick="segment=\'Utvalda\';paint()">Utforska motiv</button>'
@@ -51,13 +52,15 @@ const lookSpecs=[
  {text:'Pennorna',image:'pennor',width:1920,height:1080,file:418,col:8,scene:3,name:'Ebbe'},
  {text:'Matlådan',image:'matlada-noah',width:2048,height:1024,file:398,col:3,scene:3,name:'Noah'}
 ]
-lookSpecs.forEach(({text,image,width=1080,height=1350,file,col,scene,name})=>{
+// Bekräfta möjliga exempelnamn i varukorgar från den tidigare designern.
+const oldSamples=new Set(['Alma Lind','Lou Berg',...lookSpecs.map(s=>s.name)])
+lookSpecs.forEach(({text,image,width=1080,height=1350,file,col,scene})=>{
  let b=document.createElement('button')
  b.className=width>height?'lookCard landscape':'lookCard'
- const sample=starter(motifId(file),col,name)
+ const sample=starter(motifId(file),col)
  b.innerHTML=`<span class="lookStage"><span class="lookPhoto ${image}"><img loading="lazy" decoding="async" width="${width}" height="${height}" src="original/${image}.webp" alt=""></span></span><span class="lookTitle">${text}</span>`
  b.setAttribute('aria-label',text+' · Anpassa namnlappen med motivet '+options.icons[sample.icons])
- b.onclick=()=>{design({...sample,name:$('quick').value.trim()||name});pickedView=true;object(scene)}
+ b.onclick=()=>{design({...sample,name:quickName()});pickedView=true;object(scene)}
  $('looks').append(b)
 })
 function renderExamples(){
@@ -71,8 +74,8 @@ function compareNames(){
  $('trio').replaceChildren()
  ;[384,428,375].forEach((file,j)=>{
   const ic=motifId(file),b=document.createElement('button')
-  const v=starter(ic,[1,0,2][j],$('quick').value.trim()||'Lou Berg')
-  b.innerHTML=label(v)
+  const v=starter(ic,[1,0,2][j],quickName())
+  b.innerHTML=label({...v,name:v.name||'Lou Berg'})
   b.setAttribute('aria-label','Anpassa '+options.icons[ic])
   b.onclick=()=>design(v)
   $('trio').append(b)

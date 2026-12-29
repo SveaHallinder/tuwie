@@ -7,6 +7,10 @@ const read=f=>readFileSync('public/'+f,'utf8')
 const doc=read('index.html')
 const product=Array.from(doc.matchAll(/application\/ld\+json">(.+?)<\/script>/g),m=>JSON.parse(m[1])).find(v=>v['@type']==='Product')
 assert.deepEqual(product.offers.map(o=>o.price),[199,349])
+assert.ok(product.offers.every(offer=>!('availability' in offer)))
+for(const page of ['index','cookies','kopvillkor','integritetspolicy']){
+ assert.doesNotMatch(read(page+'.html'),/klarna/i)
+}
 assert.match(doc,/name="packs" value="1" checked/)
 assert.match(doc,/name="packs" value="2">/)
 assert.deepEqual([1,2,3,4].map(Tuwie.cost),[199,349,548,698])

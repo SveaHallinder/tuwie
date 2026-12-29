@@ -1,9 +1,11 @@
 ;async function currentPolicy(){
  const box=document.querySelector('[data-policy]'),key=box.dataset.policy
- if(!key)return
  const res=await fetch('/.netlify/functions/shop',{cache:'no-store'})
  if(!res.ok)return
- const rows=(await res.json())[key]
+ const data=await res.json()
+ if(data.live===true)document.querySelector('.footPay span').textContent='Betalning via Stripe'
+ if(!key)return
+ const rows=data[key]
  if(!rows?.length)return
  const fragment=document.createDocumentFragment()
  for(const [title,copy] of rows){

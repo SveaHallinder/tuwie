@@ -205,7 +205,30 @@ panel.onclick=e=>{
  save();draw();basket('Paketet togs bort')
  }
  if(a==='undo'){cart.splice(removed.i,0,removed.item);edit=removed.edit;removed=null;save();draw();basket()}
- if(a==='pay'){removed=null;shopData.then(()=>{if(panel.open&&cart.length)checkout()})}
+ if(a==='pay'){
+  const index=cart.findIndex(s=>!(s.photo&&s.full)&&(!s.name.trim()||(!s.nameConfirmed&&oldSamples.has(s.name.trim()))))
+  if(index!==-1){
+   panel.close()
+   const checkName=()=>{
+    nameError('Kontrollera namnet och spara för att gå vidare.')
+    $('name').select()
+   }
+   const inDesigner=location.hash==='#design'
+   if(!inDesigner)window.addEventListener('hashchange',checkName,{once:true})
+   design(cart[index],index)
+   if(inDesigner)checkName()
+   return
+  }
+  removed=null
+  shopData.then(data=>{
+   if(!panel.open||!cart.length)return
+   if(!stripeTrial&&typeof data?.live!=='boolean'){
+    basket('Kassan kunde inte öppnas. Ladda om sidan och försök igen.')
+    return
+   }
+   checkout()
+  })
+ }
  if(a==='cart'){if($('formBuy'))inputs.forEach(([id])=>fields[id]=$('buy'+id).value);basket()}
  if(a==='fill')inputs.forEach(([id,,v])=>{$('buy'+id).value=v;validateField(id)})
  if(a==='restore'){cart=receipt;receipt=null;save();basket('Varukorgen är återställd')}
