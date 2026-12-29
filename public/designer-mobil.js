@@ -1,6 +1,6 @@
 // Mobil: flytta testlägesraden ur den fasta köpraden till slutet av designern.
 // På dator flyttas den tillbaka.
-(()=>{
+;(()=>{
  const dock=document.querySelector('#dock')
  const pre=dock?.querySelector('.pre')
  const work=document.querySelector('#studio .work')
@@ -39,7 +39,7 @@
 
 // Native scroll snapping allows the photos to follow the finger, including momentum.
 // The existing scene buttons and the swipe gesture always share the selected view.
-(()=>{
+;(()=>{
  const scroller=$('sceneGallery')
  const mini=$('miniPreview')
  const stage=document.querySelector('#studio .stage')
@@ -119,7 +119,7 @@
 
 // While editing, free the space taken by the full scene and quantity controls.
 // Hysteresis prevents flicker as the sticky card changes height; only scrollY is read.
-(()=>{
+;(()=>{
  const studio=$('studio'),add=$('add'),dialog=$('quantityDialog')
  const mq=matchMedia('(max-width:820px)')
  let scheduled=false,compactEditing=false
