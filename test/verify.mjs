@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import './mobile-studio.cjs'
 import {readFileSync,existsSync} from 'node:fs'
 import '../public/pricing.js'
 import '../public/commerce.js'
@@ -13,3 +14,4 @@ assert.deepEqual([1,2,3,4].map(Tuwie.cost),[199,349,548,698])
 for(const text of [doc,read('app.js'),read('kassa.js'),read('admin.js'),read('letter.mjs'),JSON.stringify(policies({},false))])assert.doesNotMatch(text,/\b179(?:00)?\b/)
 for(const m of doc.matchAll(/(?:src|href)="\/?([\w./-]+\.(?:js|css|woff2|webp|svg|png))/g))assert.ok(existsSync('public/'+m[1]),m[1])
 console.log('PASS storefront')
+
