@@ -48,6 +48,20 @@
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  let settleTimer,requestedScene=Number(document.querySelector('.photo').dataset.view)
  const selected=()=>Number(document.querySelector('.photo').dataset.view)
+ const prev=$('galleryPrev'),next=$('galleryNext'),dots=Array.from($('galleryDots').children)
+ function updateNavigation(view){
+  const index=slides.findIndex(slide=>Number(slide.dataset.view)===view)
+  prev.disabled=index<=0
+  next.disabled=index>=slides.length-1
+  dots.forEach((dot,i)=>dot.classList.toggle('active',i===index))
+ }
+ function step(delta){
+  const index=slides.findIndex(slide=>Number(slide.dataset.view)===selected())
+  const target=slides[index+delta]
+  if(target){pickedView=true;object(Number(target.dataset.view))}
+ }
+ prev.onclick=()=>step(-1)
+ next.onclick=()=>step(1)
  function go(view,instant){
   if(!mq.matches||!scroller.clientWidth)return
   const index=slides.findIndex(slide=>Number(slide.dataset.view)===view)
@@ -59,6 +73,7 @@
  }
  window.selectMobileScene=(view,fromGallery=false)=>{
   requestedScene=view
+  updateNavigation(view)
   if(!fromGallery)go(view,false)
  }
  const settled=()=>{
@@ -70,6 +85,7 @@
    object(view,true)
   }
   requestedScene=view
+  updateNavigation(view)
  }
  scroller.addEventListener('scroll',()=>{
   clearTimeout(settleTimer)
@@ -78,9 +94,7 @@
  scroller.addEventListener('scrollend',()=>{clearTimeout(settleTimer);settled()})
  scroller.addEventListener('keydown',e=>{
   if(!['ArrowLeft','ArrowRight'].includes(e.key))return
-  const index=slides.findIndex(slide=>Number(slide.dataset.view)===selected())
-  const next=slides[index+(e.key==='ArrowRight'?1:-1)]
-  if(next){e.preventDefault();pickedView=true;object(Number(next.dataset.view))}
+  e.preventDefault();step(e.key==='ArrowRight'?1:-1)
  })
  new ResizeObserver(()=>go(requestedScene,true)).observe(scroller)
  window.addEventListener('hashchange',()=>requestAnimationFrame(()=>{
@@ -98,5 +112,57 @@
   const entry=entries[entries.length-1]
   mini.hidden=!mq.matches||$('studio').hidden||entry.boundingClientRect.bottom>0
  }).observe(stage)
+ updateNavigation(selected())
  go(selected(),true)
+})()
+
+
+// While editing, free the space taken by the full scene and quantity controls.
+// Hysteresis prevents flicker as the sticky card changes height; only scrollY is read.
+(()=>{
+ const studio=$('studio'),add=$('add'),dialog=$('quantityDialog')
+ const mq=matchMedia('(max-width:820px)')
+ let scheduled=false,compactEditing=false
+ const update=()=>{
+  scheduled=false
+  const next=mq.matches&&!studio.hidden&&(compactEditing?scrollY>24:scrollY>104)
+  if(next===compactEditing)return
+  compactEditing=next
+  studio.classList.toggle('editingCompact',next)
+  if(next)add.setAttribute('aria-haspopup','dialog')
+  else add.removeAttribute('aria-haspopup')
+ }
+ const schedule=()=>{if((!mq.matches||studio.hidden)&&!compactEditing)return;if(!scheduled){scheduled=true;requestAnimationFrame(update)}}
+ window.addEventListener('scroll',schedule,{passive:true})
+ window.addEventListener('hashchange',schedule)
+ mq.addEventListener('change',()=>{if(!mq.matches&&dialog.open)dialog.close();schedule()})
+ update()
+ const direct=add.onclick
+ const choices=Array.from(dialog.querySelectorAll('input[name=quantityPacks]'))
+ const current=()=>Number(choices.find(input=>input.checked)?.value||1)
+ const confirm=$('quantityConfirm')
+ function updateConfirm(){
+  const base=packCount()-(edit<0?0:packs(cart[edit]))
+  confirm.textContent=(edit<0?'Lägg i varukorgen':'Spara ändringar')+' · '+addedPrice(current(),base)+' kr'
+ }
+ function openQuantity(){
+  const base=packCount()-(edit<0?0:packs(cart[edit]))
+  $('quantityPrice1').textContent=addedPrice(1,base)+' kr'
+  $('quantityPrice2').textContent=addedPrice(2,base)+' kr'
+  choices.forEach(input=>input.checked=Number(input.value)===packs(state))
+  updateConfirm()
+  dialog.showModal()
+ }
+ choices.forEach(input=>input.addEventListener('change',updateConfirm))
+ $('quantityClose').onclick=()=>dialog.close()
+ $('quantitySheet').onclick=()=>{dialog.close();$('showSheet').click()}
+ confirm.onclick=()=>{
+  state.packs=current()
+  dialog.close()
+  direct()
+ }
+ add.onclick=()=>{
+  if(!mq.matches||!compactEditing||(!(state.photo&&state.full)&&!state.name.trim())){direct();return}
+  openQuantity()
+ }
 })()
