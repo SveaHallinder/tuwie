@@ -117,8 +117,8 @@ document.fonts.ready.then(()=>{
 // and write styles during scrolling; only reposition for panel navigation when needed.
 window.revealPanel=(force=false)=>{
  if(!compact.matches||$('studio').hidden)return
- const tabs=$('tabs')
- const top=$('miniPreview').hidden?12:88
+ const tabs=$('tabs'),stage=document.querySelector('.stage')
+ const top=getComputedStyle(stage).position==='sticky'?stage.offsetHeight+12:$('miniPreview').hidden?12:88
  const rect=tabs.getBoundingClientRect()
  const bottom=$('dock').getBoundingClientRect().top
  if(force||rect.top<top||bottom-rect.bottom<96){

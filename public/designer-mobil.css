@@ -5,8 +5,10 @@
 
 @media (max-width: 820px) {
   #studio {
-    --largeStage: 220px;
-    --smallStage: 72px;
+    --galleryHeight: clamp(148px, 43vw, 202px);
+    --stickyStage: calc(var(--galleryHeight) + 78px);
+    --largeStage: var(--stickyStage);
+    --smallStage: var(--stickyStage);
     padding-top: 16px;
     padding-bottom: calc(172px + env(safe-area-inset-bottom));
   }
@@ -18,14 +20,14 @@
     text-align: left;
   }
   .stage {
-    position: relative;
-    top: auto;
+    position: sticky;
+    top: 0;
     height: auto;
-    margin: 0;
-    padding: 0;
-    background: transparent;
-    box-shadow: none;
-    z-index: 1;
+    margin: 0 calc(-1 * var(--gutter));
+    padding: 8px var(--gutter) 12px;
+    background: var(--paper);
+    box-shadow: 0 6px 12px rgb(53 45 38 / 3%);
+    z-index: 2;
     pointer-events: auto;
   }
   .stage::before { display: none; }
@@ -42,7 +44,7 @@
   #sceneGallery {
     display: flex;
     width: 100%;
-    height: clamp(208px, 58vw, 288px);
+    height: var(--galleryHeight);
     overflow-x: auto;
     overflow-y: hidden;
     scroll-snap-type: x mandatory;
@@ -75,8 +77,8 @@
     user-select: none;
     -webkit-user-drag: none;
   }
-  .gallerySticker { position: relative; z-index: 1; width: min(216px, 72%); }
-  .gallerySlide[data-view="3"] .gallerySticker { transform: translateY(8px); }
+  .gallerySticker { position: relative; z-index: 1; width: min(192px, 70%); }
+  .gallerySlide[data-view="3"] .gallerySticker { transform: translateY(24px); }
   .gallerySlide[data-view="0"] .galleryCanvas img { object-position: center 42%; }
   .gallerySlide[data-view="0"] .gallerySticker { width: max(12cqw, 9.6cqh); transform: translateY(-28%); opacity: .91; }
   .gallerySlide[data-view="1"] .gallerySticker { width: max(14.5cqw, 14.5cqh); transform: translate(-50%, 12%); opacity: .91; }
@@ -92,9 +94,9 @@
 
   .stageActions {
     position: absolute;
-    top: 10px;
-    left: 10px;
-    right: 10px;
+    top: 14px;
+    left: calc(var(--gutter) + 6px);
+    right: calc(var(--gutter) + 6px);
     padding: 0;
     gap: 6px;
     background: none;
@@ -148,14 +150,15 @@
   }
   .mobileSwipeHint {
     display: block;
-    margin: 10px auto 0;
+    margin: 4px auto 0;
     color: var(--muted);
     font: 400 12px/18px Switzer, Arial, sans-serif;
     text-align: center;
   }
 
-  /* Only the small live preview is pinned while editing. The large photos scroll away. */
-  .miniPreviewHolder { display: block; position: sticky; top: 0; height: 0; z-index: 3; }
+  /* Full gallery is pinned on phones. A compact preview is only a fallback in
+     unusually short landscape windows, where the gallery would block the editor. */
+  .miniPreviewHolder { display: none; position: sticky; top: 0; height: 0; z-index: 3; }
   .miniPreview {
     position: absolute;
     top: 0;
@@ -224,7 +227,7 @@
   #tabs::after { display: none; }
   #panels { margin: 0; padding: 0; overflow: visible; }
   #panels > section { min-height: 0; animation: none; }
-  #studio :is(input,button,select) { scroll-margin-block: 84px 184px; }
+  #studio :is(input,button,select) { scroll-margin-block: calc(var(--stickyStage) + 12px) 184px; }
 
   /* Native category picker: every option is accessible, without horizontal scrolling. */
   #motifpanel .find {
@@ -364,5 +367,7 @@
   #icons { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 14px; }
 }
 @media (max-width: 820px) and (max-height: 580px) {
-  .miniPreviewHolder { display: none; }
+  #studio { --galleryHeight: clamp(120px, 30svh, 160px); --stickyStage: 72px; }
+  .stage { position: relative; top: auto; box-shadow: none; }
+  .miniPreviewHolder { display: block; }
 }
